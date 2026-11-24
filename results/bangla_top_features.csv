@@ -1,0 +1,61 @@
+direction,rank,feature,coefficient,pct_fake_articles,pct_real_articles,flag
+fake,1,ভুয়ো,-9.56,6.17,0.01,label word: 'fake' (West Bengal spelling); headlines ABOUT fake news ('ভুয়ো খবর') labelled fake
+fake,2,করোনা,-7.0638,2.34,0.01,"period: COVID-19 (fake items collected after 2019, real ones in 2018)"
+fake,3,পুটু,-6.148,5.82,0.0,
+fake,4,আগস্ট,-6.1439,4.29,6.23,period: month name
+fake,5,সাথে,-5.9712,27.32,9.65,
+fake,6,পড়ুন,-5.7533,5.55,1.59,boilerplate: 'আরও পড়ুন' (read more) link text
+fake,7,ওবামা,-5.5472,5.73,0.06,
+fake,8,দেখুন,-5.3287,6.92,0.94,
+fake,9,মতিবেদক,-5.1739,11.9,0.0,"source: byline of the satire site Motikontho (parody of 'প্রতিবেদক', reporter)"
+fake,10,news,-5.1533,3.62,0.01,source: English 'news' in site names and image file names of fact-check pages
+fake,11,শুক্রবার সেপ্টেম্বর,-4.6049,1.47,1.62,period: weekday
+fake,12,হিলারি,-4.5211,6.06,0.02,
+fake,13,বৃহস্পতিবার সেপ্টেম্বর,-4.3633,1.48,1.75,period: weekday
+fake,14,বাংলানিউজকে,-4.2972,1.43,2.78,source: 'told Banglanews' (outlet Banglanews24)
+fake,15,মতিকণ্ঠ,-4.1722,5.23,0.0,source: satire site Motikontho
+fake,16,মত,-3.8192,12.78,3.79,
+fake,17,মার্চ,-3.6956,4.03,2.11,period: month name
+fake,18,নিউজ,-3.58,6.93,1.71,source: 'news' as part of outlet names (... নিউজ)
+fake,19,আবেগঘন,-3.4572,15.69,0.07,boilerplate: Motikontho satire formula 'আবেগঘন কণ্ঠে বলেন'
+fake,20,ক্লিনটন,-3.445,4.65,0.01,
+fake,21,card,-3.3382,0.95,0.0,boilerplate: HTML class name ('attachment-card-style') left in fact-check pages
+fake,22,খেয়ে,-3.3213,3.37,1.46,
+fake,23,কুন,-3.0462,11.25,0.02,
+fake,24,জাল,-3.0364,2.8,0.72,
+fake,25,শনিবার সেপ্টেম্বর,-3.0131,0.98,1.83,period: weekday
+fake,26,বৃহস্পতিবার,-2.978,8.27,13.09,period: weekday
+fake,27,কারন,-2.9706,6.64,0.15,
+fake,28,খানকির,-2.9547,6.1,0.0,
+fake,29,সংগে,-2.9122,6.48,0.02,
+fake,30,সাথ,-2.8982,3.6,0.01,
+real,1,অক্টোবর,12.0215,3.79,25.12,period: month name
+real,2,ইত্তেফাক,9.8678,0.2,5.46,source: newspaper Ittefaq
+real,3,বিডি,6.5869,0.57,7.42,"source: 'bd' in outlet names (বিডি প্রতিদিন, বিডি লাইভ)"
+real,4,ঢাকাটাইমস,6.5057,0.01,5.36,source: outlet Dhaka Times sign-off
+real,5,রোববার,6.1718,1.14,8.07,period: weekday
+real,6,সোমবার,5.0984,4.29,11.92,period: weekday
+real,7,মঙ্গলবার,5.0207,4.65,12.48,period: weekday
+real,8,এমএস,4.7669,0.12,2.79,boilerplate: editor initials in the sign-off (e.g. 'টিটিএন/এমএস')
+real,9,পিআর,4.7284,0.05,2.57,boilerplate: editor initials in the sign-off
+real,10,জেআইএম,4.6531,0.01,2.46,boilerplate: editor initials in the sign-off
+real,11,ঢাকাটাইমস সেপ্টেম্বর,4.4464,0.0,2.76,source: outlet Dhaka Times sign-off
+real,12,ঘণ্টা,4.302,2.14,11.01,
+real,13,সময় ঘণ্টা,4.2883,0.85,8.27,boilerplate: Banglanews24 sign-off 'বাংলাদেশ সময়: ১৪৩০ ঘণ্টা'
+real,14,আরটিএনএন,4.0521,0.04,2.37,source: news agency RTNN byline
+real,15,বিডি প্রতিদিন,4.009,0.01,2.25,source: outlet Bangladesh Pratidin sign-off
+real,16,বিডি লাইভ,3.8396,0.37,4.94,source: outlet BD Live
+real,17,বাংলাদেশ সময়,3.5385,1.28,9.11,boilerplate: Banglanews24 sign-off 'বাংলাদেশ সময়: ... ঘণ্টা'
+real,18,কোটা,3.5019,0.24,2.07,
+real,19,লাইভ,3.4174,1.66,5.36,
+real,20,রাইজিংবিডি,3.346,0.59,4.65,source: outlet Risingbd
+real,21,দ্য রিপোর্ট,3.2876,0.22,1.86,source: outlet The Report (thereport24)
+real,22,advertisement,3.2828,0.05,1.23,boilerplate: advertisement placeholder
+real,23,এশিয়া,3.1609,1.72,7.66,
+real,24,প্রতিদিন,3.1289,2.96,5.08,
+real,25,আরআইপি,3.1141,0.0,1.37,boilerplate: editor initials in the sign-off
+real,26,ফাইনালে,3.1127,0.41,4.1,
+real,27,মামলার,3.062,2.36,7.88,
+real,28,তনুশ্রী,3.0488,0.03,0.46,
+real,29,ডেস্ক আরটিএনএন,3.0319,0.04,1.38,source: news agency RTNN byline
+real,30,ঢাকাটাইমস অক্টোবর,3.0017,0.0,2.51,source: outlet Dhaka Times sign-off

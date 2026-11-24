@@ -1,0 +1,9 @@
+marker,searched_in,regex,case_sensitive,scope,real_articles,fake_articles,real_with_marker,fake_with_marker,real_pct,fake_pct
+featured image,text,featured image,False,"raw (44,898)",21417,23481,0,8161,0.0,34.8
+image via,text,image via,False,"raw (44,898)",21417,23481,0,6273,0.0,26.7
+VIDEO or WATCH,title,\b(?:VIDEO|WATCH)\b,True,"raw (44,898)",21417,23481,0,6837,0.0,29.1
+said,text,\bsaid\b,False,"raw (44,898)",21417,23481,20059,12780,93.7,54.4
+featured image,text,featured image,False,"deduplicated (39,069)",21169,17900,0,8160,0.0,45.6
+image via,text,image via,False,"deduplicated (39,069)",21169,17900,0,6271,0.0,35.0
+VIDEO or WATCH,title,\b(?:VIDEO|WATCH)\b,True,"deduplicated (39,069)",21169,17900,0,5338,0.0,29.8
+said,text,\bsaid\b,False,"deduplicated (39,069)",21169,17900,19834,9874,93.7,55.2

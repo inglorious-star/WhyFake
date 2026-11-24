@@ -1,0 +1,11 @@
+model,view,n,accuracy,precision,recall,f1
+baseline_full_articles,full,7765,97.99,97.75,98.54,98.14
+baseline_full_articles,title,7765,68.6,97.09,43.03,59.64
+baseline_full_articles,lead2,7670,94.73,95.04,95.32,95.18
+baseline_full_articles,lead4,7670,95.88,95.49,97.04,96.26
+baseline_full_articles,title_unseen,7717,68.68,97.05,42.91,59.51
+app_v3_augmented,full,7765,97.39,97.93,97.2,97.57
+app_v3_augmented,title,7765,92.97,93.9,93.0,93.45
+app_v3_augmented,lead2,7670,95.38,94.15,97.61,95.85
+app_v3_augmented,lead4,7670,96.31,95.52,97.83,96.66
+app_v3_augmented,title_unseen,7717,92.95,93.83,92.97,93.4

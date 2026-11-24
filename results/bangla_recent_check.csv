@@ -1,0 +1,21 @@
+url,source,publish_date,topic,label,text_word_count,known_vocabulary_words,prediction,correct,probability_real,app_verdict,top_words_toward_prediction,top_word_contributions,top_word_cue_types,probability_real_outlet_names_removed
+https://www.prothomalo.com/politics/3ux99lhgmn,Prothom Alo,2026-11-19,politics,1,1261,311,1,1,0.8639,real,মানুষের; প্রধানমন্ত্রী; দেশের,0.272; 0.252; 0.196,-; -; -,0.8639
+https://www.prothomalo.com/business/industry/wlvkta7bkc,Prothom Alo,2026-11-19,economy,1,309,119,1,1,0.8455,real,হামিদ; আবদুল হামিদ; প্রতিদিন,0.292; 0.172; 0.159,-; -; -,0.8455
+https://www.prothomalo.com/bangladesh/a4u2s8k8sy,Prothom Alo,2026-11-19,recent event,1,530,147,0,0,0.4512,uncertain,বাস; বৃহস্পতিবার; বরিশালের,-0.499; -0.146; -0.099,-; time; -,0.4439
+https://www.prothomalo.com/lifestyle/health/q144wwzsx5,Prothom Alo,2025-12-18,health,1,326,99,0,0,0.4914,uncertain,পাশ; চোখ; ঘুম,-0.368; -0.196; -0.182,-; -; -,0.4914
+https://www.bbc.com/bengali/articles/c6x2ek9lxvyvo,BBC Bangla,2026-11-19,politics,1,1614,437,1,1,0.9176,real,বিবিসি; সাঈদ; গ্রেফতার,0.363; 0.331; 0.275,outlet; -; -,0.8971
+https://www.bbc.com/bengali/articles/cm0l3w8xkngxo,BBC Bangla,2026-11-13,health,1,1129,243,1,1,0.8642,real,বলছেন; বিবিসি; তেল,0.746; 0.615; 0.530,-; outlet; -,0.8032
+https://www.bbc.com/bengali/articles/c64gnxe7g7d9o,BBC Bangla,2026-11-19,recent event,1,1621,384,1,1,0.9615,real,গণহত্যা; বিবিসি; মামলার,0.524; 0.500; 0.302,-; outlet; -,0.9469
+https://bangla.thedailystar.net/economy/news-3982326,The Daily Star Bangla,2026-11-18,economy,1,793,227,1,1,0.89,real,সরকারি; রাজস্ব; ঝুঁকি,0.195; 0.185; 0.129,-; -; -,0.89
+https://bangla.thedailystar.net/news/bangladesh/news-3981811,The Daily Star Bangla,2026-11-18,recent event,1,354,108,1,1,0.7948,real,ইরানের; নম্বর; ঘূর্ণিঝড়,0.319; 0.265; 0.218,-; -; -,0.7948
+https://bangla.thedailystar.net/news/bangladesh/politics/news-3982791,The Daily Star Bangla,2026-11-19,politics,1,560,187,0,0,0.3981,fake,ডিসেম্বর; নভেম্বর; আলোচনা,-0.481; -0.414; -0.150,time; time; -,0.3981
+https://rumorscanner.com/fact-check/hasnat-abdullah-gopalganj-control-fake-comment/222281,Rumor Scanner,2026-11-19,politics,0,14,6,0,1,0.2422,fake,মার্চ; ব্যর্থ; সরকার,-1.128; -0.173; -0.143,time; -; -,0.2422
+https://rumorscanner.com/fact-check/women-garments-worker-died-fake-photocard-about-police/222121,Rumor Scanner,2026-11-17,labour/police,0,11,6,0,1,0.4795,uncertain,মেরে; পুলিশ; ফেলেছে,-0.408; -0.184; -0.016,-; -; -,0.4795
+https://rumorscanner.com/fact-check/false-claim-374-hiv-positive-madrasa-students-chittagong/217847,Rumor Scanner,2026-09-17,health,0,13,6,0,1,0.4749,uncertain,মাদ্রাসা; রোগী,-0.621; -0.540,-; -,0.4749
+https://rumorscanner.com/fact-check/india-bangladeshi-patient-doctor-assault-claim-video-husband-beats-wife/218661,Rumor Scanner,2026-10-04,health/international,0,21,11,1,0,0.6957,real,ভারতের; চিকিৎসার; ভারতে,0.413; 0.412; 0.302,-; -; -,0.6957
+https://rumorscanner.com/fact-check/communal-propaganda-spread-about-diwali-using-old-videos-from-jagannath-university/221520,Rumor Scanner,2026-11-08,religion,0,23,10,0,1,0.3154,fake,মাংস; গরুর; মুসলিম,-0.562; -0.438; -0.202,-; -; -,0.3154
+https://rumorscanner.com/fact-check/france-student-movement-false-video/220504,Rumor Scanner,2026-10-26,international,0,27,13,1,0,0.8592,real,ফরাসি; চালানো; ওপর,0.608; 0.575; 0.551,-; -; -,0.8592
+https://rumorscanner.com/fact-check/internet-services-shut-down-many-areas-including-dhaka/204595,Rumor Scanner,2026-04-30,technology,0,16,8,1,0,0.8307,real,জনগণ; সেবা; চরম,0.688; 0.608; 0.416,-; -; -,0.8307
+https://rumorscanner.com/fact-check/claim-ssc-examinees-protest-education-minister-resigns-old-video-from-hsc-examinees/214650,Rumor Scanner,2026-08-11,education,0,10,5,0,1,0.2337,fake,এসএসসি; রাস্তায়; শিক্ষার্থীরা,-0.525; -0.462; -0.279,-; -; -,0.2337
+https://rumorscanner.com/fact-check/claim-neymar-present-at-the-stadium-for-messis-farewell-match/218858,Rumor Scanner,2026-10-07,sports,0,8,4,1,0,0.5912,uncertain,তারকা; স্টেডিয়ামে,0.763; 0.165,-; -,0.5912
+https://rumorscanner.com/fact-check/ai-generated-video-claims-china-robot/159013,Rumor Scanner,2025-07-21,science/technology,0,7,5,0,1,0.2985,fake,মত; করল,-1.612; -0.607,-; -,0.2985

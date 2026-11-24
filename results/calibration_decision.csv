@@ -1,0 +1,19 @@
+rule,language,test_set,condition,before,after,change,condition_met,decision,model,coverage_pct
+1 calibration,en,McIntire,ECE lower after calibration,0.201,0.2959,0.0949,False,,,
+1 calibration,en,Hand: as collected,ECE lower after calibration,0.1304,0.0729,-0.0574,True,,,
+1 calibration,en,Hand: length-matched,ECE lower after calibration,0.1018,0.127,0.0251,False,,,
+1 calibration,en,Hand: verbatim fakes,ECE lower after calibration,0.1164,0.0621,-0.0543,True,,,
+1 calibration,en,ISOT test,macro-F1 at most 1 point lower,98.4907,98.4529,-0.0378,True,,,
+1 calibration,en,McIntire,macro-F1 at most 1 point lower,62.0134,60.3832,-1.6302,False,,,
+1 calibration,en,Hand: as collected,macro-F1 at most 1 point lower,85.9098,87.9808,2.0709,True,,,
+1 calibration,en,Hand: length-matched,macro-F1 at most 1 point lower,78.0,78.9474,0.9474,True,,,
+1 calibration,en,Hand: verbatim fakes,macro-F1 at most 1 point lower,94.7951,93.1548,-1.6403,False,,,
+1 calibration,en,ALL,DECISION,,,,False,keep the uncalibrated model,,
+1 calibration,bn,Bangla holdout,ECE lower after calibration,0.1196,0.0123,-0.1073,True,,,
+1 calibration,bn,Bangla recent (n=20),ECE lower after calibration,0.1965,0.3317,0.1352,False,,,
+1 calibration,bn,Bangla holdout,macro-F1 at most 1 point lower,85.9433,88.5364,2.5931,True,,,
+1 calibration,bn,Bangla recent (n=20),macro-F1 at most 1 point lower,64.9123,60.114,-4.7983,False,,,
+1 calibration,bn,ALL,DECISION,,,,False,keep the uncalibrated model,,
+2 band,en,McIntire,0.35-0.65: Fake precision +5 points vs 0.40-0.60 and coverage >= 60%,62.5032,63.9742,1.471,False,,uncalibrated,79.9426
+2 band,en,McIntire,0.30-0.70: Fake precision +5 points vs 0.40-0.60 and coverage >= 60%,62.5032,65.2515,2.7484,False,,uncalibrated,72.9376
+2 band,en,McIntire,DECISION,,,,False,keep 0.40-0.60,uncalibrated,

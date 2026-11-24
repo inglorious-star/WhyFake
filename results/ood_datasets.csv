@@ -1,0 +1,5 @@
+test_set,n,n_real,n_fake,mean_words_real,mean_words_fake,rows_in_file,dropped_unknown_label,dropped_empty_body,dropped_empty_after_preprocessing,dropped_duplicates,identical_to_an_isot_article,said_real_pct,said_fake_pct,featured_image_real_pct,featured_image_fake_pct,image_via_real_pct,image_via_fake_pct,video_watch_title_real_pct,video_watch_title_fake_pct,fake_rows_dropped_not_verbatim
+McIntire,6267,3153,3114,883.8,698.2,6335,0.0,36.0,0.0,32.0,0.0,75.2,46.7,0.0,2.0,0.0,1.7,0.1,2.5,
+Hand: as collected,100,50,50,451.3,17.2,100,,,,,,92.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+Hand: length-matched,100,50,50,32.4,17.2,100,,,,,,8.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+Hand: verbatim fakes,69,50,19,451.3,19.9,100,,,,,,92.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,31.0

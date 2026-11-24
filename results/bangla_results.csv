@@ -1,0 +1,17 @@
+evaluation,variant,model,accuracy,macro_f1,f1_fake,f1_real,precision_fake,recall_fake,precision_real,recall_real,tn,fp,fn,tp,n_test,accuracy_sd,macro_f1_sd,f1_fake_sd,f1_real_sd,precision_fake_sd,recall_fake_sd,precision_real_sd,recall_real_sd
+holdout,all words,Logistic Regression,91.77,85.94,76.9,94.99,73.11,81.1,96.07,93.94,1536.0,358.0,565.0,8751.0,11210.0,,,,,,,,
+holdout,all words,Naive Bayes,91.48,83.72,72.47,94.96,79.81,66.37,93.39,96.59,1257.0,637.0,318.0,8998.0,11210.0,,,,,,,,
+holdout,all words,Random Forest,93.43,87.74,79.38,96.1,84.55,74.82,95.0,97.22,1417.0,477.0,259.0,9057.0,11210.0,,,,,,,,
+holdout,all words,Linear SVM,91.07,85.2,75.87,94.52,69.8,83.1,96.43,92.69,1574.0,320.0,681.0,8635.0,11210.0,,,,,,,,
+holdout,source/boilerplate/label cues removed,Logistic Regression,90.77,84.49,74.63,94.36,69.66,80.36,95.88,92.88,1522.0,372.0,663.0,8653.0,11210.0,,,,,,,,
+holdout,source/boilerplate/label cues removed,Naive Bayes,90.85,82.56,70.53,94.58,77.33,64.84,93.08,96.14,1228.0,666.0,360.0,8956.0,11210.0,,,,,,,,
+holdout,source/boilerplate/label cues removed,Random Forest,92.32,85.87,76.31,95.42,79.67,73.23,94.65,96.2,1387.0,507.0,354.0,8962.0,11210.0,,,,,,,,
+holdout,source/boilerplate/label cues removed,Linear SVM,89.69,83.14,72.63,93.65,65.84,80.99,95.95,91.46,1534.0,360.0,796.0,8520.0,11210.0,,,,,,,,
+holdout,"all cues removed (incl. dates, COVID)",Logistic Regression,90.34,83.73,73.36,94.1,68.68,78.72,95.54,92.7,1491.0,403.0,680.0,8636.0,11210.0,,,,,,,,
+holdout,"all cues removed (incl. dates, COVID)",Naive Bayes,90.74,82.3,70.07,94.52,77.19,64.15,92.95,96.15,1215.0,679.0,359.0,8957.0,11210.0,,,,,,,,
+holdout,"all cues removed (incl. dates, COVID)",Random Forest,91.9,85.08,75.0,95.17,78.37,71.91,94.38,95.96,1362.0,532.0,376.0,8940.0,11210.0,,,,,,,,
+holdout,"all cues removed (incl. dates, COVID)",Linear SVM,88.99,82.06,70.91,93.21,64.05,79.41,95.6,90.94,1504.0,390.0,844.0,8472.0,11210.0,,,,,,,,
+cv5,all words,Logistic Regression,91.89,86.17,77.28,95.06,73.36,81.65,96.18,93.97,,,,,56046.0,0.32,0.47,0.74,0.21,1.22,0.55,0.11,0.38
+cv5,all words,Naive Bayes,91.72,84.11,73.11,95.11,81.03,66.61,93.45,96.83,,,,,56046.0,0.17,0.33,0.57,0.1,0.71,0.67,0.13,0.14
+cv5,all words,Random Forest,93.52,87.89,79.63,96.14,84.82,75.04,95.04,97.27,,,,,56046.0,0.21,0.43,0.74,0.12,0.42,1.08,0.21,0.07
+cv5,all words,Linear SVM,91.11,85.23,75.9,94.55,69.99,82.92,96.39,92.77,,,,,56046.0,0.22,0.33,0.52,0.14,0.75,0.78,0.16,0.27

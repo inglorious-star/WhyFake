@@ -1,0 +1,5 @@
+model,original,v1,v2,v1_change,v2_change
+Linear SVM,99.56,98.98,98.93,-0.58,-0.63
+Logistic Regression,99.01,98.64,98.63,-0.37,-0.38
+Naive Bayes,95.16,94.55,94.43,-0.61,-0.73
+Random Forest,99.72,98.29,98.14,-1.43,-1.58

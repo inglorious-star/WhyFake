@@ -1,0 +1,37 @@
+# WhyFake / FYDP Phase-II
+
+# Datasets (1.8 GB; third-party licences): download them into data/, see README "Data"
+/data/
+
+# Old apps moved out of the way on 2026-11-24 (see _archive/README.md)
+/_archive/
+
+# Models: keep ONLY what whyfake_app/app.py loads at start-up (about 1 MB in total):
+#   v2 LR (default), original LR (compare mode), Bangla LR (automatic for Bangla text).
+# Everything else in models/ (Phase-I models, v1, NB/RF/SVM, calibrated, v3) is re-created by the scripts.
+/models/*
+!/models/v2/
+/models/v2/*
+!/models/v2/logistic_regression.pkl
+!/models/v2/vectorizer.pkl
+!/models/original/
+/models/original/*
+!/models/original/logistic_regression.pkl
+!/models/original/vectorizer.pkl
+!/models/bangla/
+/models/bangla/*
+!/models/bangla/logistic_regression.pkl
+!/models/bangla/vectorizer.pkl
+# (whyfake_app/models/ with the short-view model, 0.2 MB, is kept as well)
+
+# Caches and local files
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+/whyfake_app/nltk_data/
+.claude/settings.local.json
+.vscode/
+.idea/
+*.log
+Thumbs.db
+desktop.ini

@@ -1,0 +1,15 @@
+k_removed,features_kept,model,accuracy,precision,recall,f1
+0,5000,Logistic Regression,98.5,98.13,99.13,98.63
+0,5000,Random Forest,97.97,97.04,99.27,98.14
+10,4990,Logistic Regression,97.7,97.05,98.75,97.89
+10,4990,Random Forest,96.84,95.82,98.46,97.12
+25,4975,Logistic Regression,97.39,96.77,98.46,97.61
+25,4975,Random Forest,96.61,95.72,98.13,96.91
+50,4950,Logistic Regression,97.3,96.64,98.44,97.53
+50,4950,Random Forest,96.24,95.56,97.59,96.56
+100,4900,Logistic Regression,96.97,96.36,98.11,97.23
+100,4900,Random Forest,95.44,94.47,97.28,95.86
+250,4750,Logistic Regression,95.94,95.22,97.4,96.3
+250,4750,Random Forest,93.4,92.35,95.75,94.02
+500,4500,Logistic Regression,95.1,94.91,96.1,95.51
+500,4500,Random Forest,92.73,92.16,94.64,93.38

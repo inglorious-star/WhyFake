@@ -1,0 +1,13 @@
+model,comparison,mean_diff_f1_pts,sd_diff_f1_pts,t_paired,p_paired,t_corrected,p_corrected,p_corrected_holm,significant
+Logistic Regression,v1 - original,-0.466,0.1,-14.68,1.36e-07,-10.11,3.27e-06,1.64e-05,True
+Logistic Regression,v2 - original,-0.525,0.09,-18.46,1.84e-08,-12.7,4.73e-07,3.78e-06,True
+Logistic Regression,v2 - v1,-0.059,0.054,-3.4,0.00789,-2.34,0.0441,0.109,False
+Naive Bayes,v1 - original,-0.461,0.078,-18.73,1.62e-08,-12.89,4.16e-07,3.75e-06,True
+Naive Bayes,v2 - original,-0.577,0.09,-20.33,7.87e-09,-13.99,2.06e-07,2.47e-06,True
+Naive Bayes,v2 - v1,-0.116,0.063,-5.8,0.000259,-3.99,0.00315,0.0126,True
+Random Forest,v1 - original,-1.413,0.262,-17.07,3.65e-08,-11.75,9.2e-07,6.44e-06,True
+Random Forest,v2 - original,-1.576,0.254,-19.65,1.06e-08,-13.52,2.77e-07,2.89e-06,True
+Random Forest,v2 - v1,-0.162,0.144,-3.57,0.00599,-2.46,0.0362,0.109,False
+Linear SVM,v1 - original,-0.534,0.105,-16.15,5.92e-08,-11.12,1.47e-06,8.83e-06,True
+Linear SVM,v2 - original,-0.553,0.088,-19.77,1.01e-08,-13.61,2.62e-07,2.89e-06,True
+Linear SVM,v2 - v1,-0.019,0.073,-0.81,0.439,-0.56,0.591,0.591,False

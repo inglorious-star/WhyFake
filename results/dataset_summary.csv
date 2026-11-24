@@ -1,0 +1,4 @@
+version,articles_used,empty_removed,duplicates_removed,real,fake,train_size,test_size,vocabulary_size
+original,39069,9,5820,21169,17900,31255,7814,5000
+v1,39069,9,5820,21169,17900,31255,7814,5000
+v2,39069,9,5820,21169,17900,31255,7814,5000

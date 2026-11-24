@@ -1,0 +1,5 @@
+step,n,n_real,n_fake,distinct_texts_with_both_labels
+raw rows,61581,48678,12903,1911
+after dropping empty texts,61581,48678,12903,1911
+after dropping texts that carry both labels,57750,46758,10992,1911
+after dropping exact duplicates (final),56046,46579,9467,1911

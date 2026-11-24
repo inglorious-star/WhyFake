@@ -1,0 +1,5 @@
+model,input,n_texts,text_source,mean_words,mean_ms,median_ms,p95_ms,max_ms,mean_preprocess_ms,mean_vectorize_predict_ms,model_load_seconds,python,sklearn,os,processor,cpu_count,mean_fetch_ms,median_fetch_ms,mean_extract_ms,n_failed,measured_at
+v2 Logistic Regression,text,1000,McIntire (full articles),802.3,5.12,4.02,11.65,85.03,3.62,1.5,0.004,3.14.7,1.9.1,Windows-11-10.0.26200-SP0,"Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",12,,,,,
+short-view model,text,1000,McIntire (full articles),802.3,2.9,2.41,5.84,37.19,1.19,1.71,0.004,3.14.7,1.9.1,Windows-11-10.0.26200-SP0,"Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",12,,,,,
+v2 Logistic Regression,url,50,"URL: real article links in data/ood_links.csv (Al Jazeera, The Daily Star)",461.3,464.35,404.73,995.78,2010.65,1.1,0.89,0.002,3.14.7,1.9.1,Windows-11-10.0.26200-SP0,"Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",12,436.77,368.65,25.47,0,2026-11-19 17:48
+Bangla Logistic Regression,text,1000,"BanFakeNews-2.0 raw articles (headline + content), every 53rd row",277.1,0.94,0.78,1.98,3.74,0.27,0.68,,3.14.7,1.9.1,Windows-11-10.0.26200-SP0,"Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",12,,,,,

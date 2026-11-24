@@ -1,0 +1,344 @@
+"""
+WhyFake  --  Flask web app of the thesis (FYDP Phase-II)
+========================================================
+The one web app kept for the thesis. A user pastes a news text or a link;
+WhyFake says Likely real / Likely fake / Uncertain and shows which words drove
+the decision.
+
+Pages and API
+    /                    the single-page interface (templates/index.html)
+    POST /api/predict    {"text": "..."} or {"url": "https://..."},
+                         optional "model_version": "v2" (default) | "original" | "short_view",
+                         optional "compare": true -> also returns original LR and v2 LR side by side
+    GET  /api/health     which models are loaded
+    GET  /api/models     measured metrics, read from the project's results/ CSVs
+
+Models (all TF-IDF + Logistic Regression trained on ISOT; label 1 = real, 0 = fake)
+    v2          DEFAULT. ../models/v2/logistic_regression.pkl + vectorizer.pkl
+                (scripts/6_full_evaluation.py, Reuters dateline and every "reuters"
+                removed). Chosen because M4 (9_out_of_distribution.py) found it
+                transfers best to other news sources.
+    original    ../models/original/... trained on ISOT as downloaded. Kept only
+                for compare mode, to show what the Reuters shortcut does.
+    short_view  models/app_model.pkl + app_vectorizer.pkl in this folder, trained
+                by training/train_app_model.py on articles + titles + opening
+                sentences, with its own cleaning (textprep.py). Optional.
+    bangla      ../models/bangla/logistic_regression.pkl + vectorizer.pkl
+                (scripts/13_bangla.py, BanFakeNews-2.0, experiment M6). Chosen
+                AUTOMATICALLY when more than 30% of the letters of the text are
+                Bangla (Unicode U+0980-U+09FF); otherwise an English model is used.
+                Cleaning: bangla_prep.py (exact copy of the training preprocessing).
+
+Text cleaning for v2 and original is thesis_prep.py: exact copies of the
+training preprocess_text() and the v2 Reuters stripping. Check it with
+    python app.py --selftest
+
+Word-level explanation: for every word of the text that the model knows,
+contribution = (TF-IDF value of the word in this text) x (the model's coefficient
+for that word). A positive coefficient pushes toward "real", a negative one
+toward "fake". The app lists the words with the largest contributions toward
+real and toward fake (same for English and Bangla).
+
+Source check (experiment M7, scripts/15_source_check.py): for a link, source_check.py
+looks at the link text only (no download) and says Known outlet / Lookalike of X /
+Known satire/fake source / Unknown source, using trusted_sources.json. It is returned
+as "source_check" (also when the download fails) and NEVER changes the verdict.
+M8 (16_calibration.py) and M9 (17_multisource.py) tested a calibrated model, wider
+Uncertain bands and a multi-source "v3" model; their decision rules kept the
+uncalibrated v2 LR and the 0.40-0.60 band, so the models here are unchanged.
+
+Privacy: submitted text and links are processed in memory only. The server
+writes nothing to disk and logs no text. History is kept in the user's browser.
+
+Run (from the fake_news_detection folder):
+    python whyfake_app/app.py         -> http://localhost:5000
+"""
+import os
+import re
+import sys
+import time
+import pickle
+
+import pandas as pd
+from flask import Flask, request, jsonify, send_from_directory
+
+HERE = os.path.dirname(os.path.abspath(__file__))          # .../fake_news_detection/whyfake_app
+PROJECT_DIR = os.path.dirname(HERE)                         # .../fake_news_detection
+THESIS_MODELS = os.path.join(PROJECT_DIR, "models")
+THESIS_RESULTS = os.path.join(PROJECT_DIR, "results")
+sys.path.insert(0, HERE)
+
+import thesis_prep   # noqa: E402
+import bangla_prep   # noqa: E402
+import textprep      # noqa: E402
+import url_fetch     # noqa: E402
+import source_check  # noqa: E402
+
+DEFAULT_MODEL = "v2"
+MIN_KNOWN_TERMS = 4      # fewer known words than this -> the model cannot judge reliably
+MAX_CHARS = 100_000      # longer input is cut (a very long article is still ~15,000 words)
+BANGLA_THRESHOLD = 0.30  # > 30% of the letters in U+0980-U+09FF -> Bangla model
+# Verdict from the model's real-probability p (same for every model and language):
+#   p <= 0.40 -> "fake",  p >= 0.60 -> "real",  0.40 < p < 0.60 -> "uncertain"
+UNCERTAIN_LOW, UNCERTAIN_HIGH = 0.40, 0.60
+BANGLA_NOTICE = ("Bangla model is trained on news from 2018-2020; "
+                 "results on recent news may be less reliable.")
+
+
+def verdict_from(p_real):
+    if p_real <= UNCERTAIN_LOW:
+        return "fake"
+    if p_real >= UNCERTAIN_HIGH:
+        return "real"
+    return "uncertain"
+
+app = Flask(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Models
+# ---------------------------------------------------------------------------
+def _load(path):
+    with open(path, "rb") as f:
+        return pickle.load(f)
+
+
+def _short_view_raw(title, body):
+    """Same join as training/train_app_model.py: title + ' . ' + text."""
+    return f"{title} . {body}" if title else body
+
+
+# raw(title, body) builds the text the model was trained on; clean() is its preprocessing.
+MODELS = {
+    "v2": {"label": "v2 Logistic Regression (Reuters cues removed)", "short": "v2 LR",
+           "raw": thesis_prep.raw_v2, "clean": thesis_prep.preprocess_text,
+           "model": _load(os.path.join(THESIS_MODELS, "v2", "logistic_regression.pkl")),
+           "vec": _load(os.path.join(THESIS_MODELS, "v2", "vectorizer.pkl"))},
+    "original": {"label": "Original Logistic Regression (ISOT as downloaded)", "short": "Original LR",
+                 "raw": thesis_prep.raw_original, "clean": thesis_prep.preprocess_text,
+                 "model": _load(os.path.join(THESIS_MODELS, "original", "logistic_regression.pkl")),
+                 "vec": _load(os.path.join(THESIS_MODELS, "original", "vectorizer.pkl"))},
+    "short_view": {"label": "Short-view model (trained on headlines too)", "short": "Short-view",
+                   "raw": _short_view_raw, "clean": textprep.preprocess,
+                   "model": _load(os.path.join(HERE, "models", "app_model.pkl")),
+                   "vec": _load(os.path.join(HERE, "models", "app_vectorizer.pkl"))},
+    # Bangla: chosen automatically for Bangla text (scripts/13_bangla.py, BanFakeNews-2.0).
+    # Training text was Headline + " " + Content, the same join as raw_original().
+    "bangla": {"label": "Bangla Logistic Regression (BanFakeNews-2.0)", "short": "Bangla LR",
+               "raw": thesis_prep.raw_original, "clean": bangla_prep.preprocess_bangla,
+               "model": _load(os.path.join(THESIS_MODELS, "bangla", "logistic_regression.pkl")),
+               "vec": _load(os.path.join(THESIS_MODELS, "bangla", "vectorizer.pkl"))},
+}
+ENGLISH_MODELS = ("v2", "original", "short_view")
+for _key, _m in MODELS.items():
+    # coef_[0] is the weight of class 1 only if the classes are ordered [0, 1]
+    assert list(_m["model"].classes_) == [0, 1], f"{_key}: unexpected class order"
+    _m["names"] = _m["vec"].get_feature_names_out()
+    _m["weights"] = _m["model"].coef_[0]          # positive weight pushes toward "real"
+
+
+def explain(m, row, toward_real, k=8):
+    """Words in this text that pushed most toward the side the model chose.
+    contribution = TF-IDF value of the word in this text x model coefficient."""
+    row = row.tocoo()
+    c = [(m["names"][j], float(v * m["weights"][j])) for j, v in zip(row.col, row.data)]
+    c = [(w, x) for w, x in c if x != 0 and (x > 0) == toward_real]
+    c.sort(key=lambda wx: abs(wx[1]), reverse=True)
+    return [{"word": str(w), "contribution": round(x, 4)} for w, x in c[:k]]
+
+
+def classify(key, title, body):
+    """Run one model on (title, body). Returns a JSON-ready dict."""
+    m = MODELS[key]
+    t0 = time.perf_counter()
+    cleaned = m["clean"](m["raw"](title, body))
+    t1 = time.perf_counter()
+    X = m["vec"].transform([cleaned])
+    known = int(X.nnz)
+    out = {"model": m["label"], "model_short": m["short"], "model_version": key, "known_terms": known}
+    if known == 0:
+        out.update(unsupported="vocabulary", verdict="uncertain", real_conf=50.0, fake_conf=50.0, top_tokens=[],
+                   explanation=[], toward_real=[], toward_fake=[], message="None of these words are in the model's vocabulary, "
+                                           "so it cannot judge this text.")
+        return out
+    p_fake, p_real = (float(p) for p in m["model"].predict_proba(X)[0])
+    t2 = time.perf_counter()
+    expl = explain(m, X[0], toward_real=p_real >= 0.5)
+    out.update(verdict=verdict_from(p_real), real_conf=round(p_real * 100, 1), fake_conf=round(p_fake * 100, 1),
+               explanation=expl, top_tokens=[e["word"] for e in expl],
+               toward_real=explain(m, X[0], True, k=6), toward_fake=explain(m, X[0], False, k=6),
+               low_coverage=known < MIN_KNOWN_TERMS,
+               preprocess_ms=round((t1 - t0) * 1000, 2), predict_ms=round((t2 - t1) * 1000, 2))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Routes
+# ---------------------------------------------------------------------------
+@app.route("/")
+def home():
+    # Served as a plain file, not through Jinja: the page's JavaScript uses "{{" and
+    # "${{...}}", which Jinja would try (and fail) to parse as template code.
+    return send_from_directory(os.path.join(HERE, "templates"), "index.html")
+
+
+@app.route("/api/health")
+def health():
+    return jsonify({"status": "ok", "models": {k: v["label"] for k, v in MODELS.items()},
+                    "default_model": DEFAULT_MODEL, "url_input": True, "source_check": len(source_check.TRUSTED),
+                    "languages": {"en": "v2 (default), original, short_view", "bn": "bangla (automatic)"},
+                    "bangla_threshold": BANGLA_THRESHOLD,
+                    "url_timeout_s": url_fetch.TIMEOUT_S, "stores_text": False})
+
+
+@app.route("/api/models")
+def models_info():
+    """Numbers shown on the Models page, read from CSVs (never typed by hand)."""
+    out = {"app": [], "thesis_cv": [], "ood": [], "bangla": [], "bangla_data": []}
+    path = os.path.join(HERE, "results", "app_model_metrics.csv")
+    if os.path.exists(path):
+        out["app"] = pd.read_csv(path).to_dict(orient="records")
+    path = os.path.join(THESIS_RESULTS, "cv_summary.csv")
+    if os.path.exists(path):
+        cv = pd.read_csv(path)
+        out["thesis_cv"] = cv[cv["model"] == "Logistic Regression"].to_dict(orient="records")
+    path = os.path.join(THESIS_RESULTS, "ood_results.csv")
+    if os.path.exists(path):
+        ood = pd.read_csv(path)
+        keep = (ood["model"] == "Logistic Regression") & ood["model_family"].isin(["original", "v2"])
+        keep |= ood["model_family"] == "short_view_model"
+        cols = ["test_set", "model_family", "n", "f1", "f1_ci_low", "f1_ci_high", "in_dataset_f1"]
+        out["ood"] = ood.loc[keep, cols].to_dict(orient="records")
+    path = os.path.join(THESIS_RESULTS, "bangla_results.csv")
+    if os.path.exists(path):
+        bn = pd.read_csv(path)
+        keep = (bn["evaluation"] == "cv5") | ((bn["evaluation"] == "holdout") &
+                                              (bn["model"] == "Logistic Regression"))
+        cols = ["evaluation", "variant", "model", "accuracy", "macro_f1", "f1_fake", "f1_real",
+                "macro_f1_sd", "f1_fake_sd", "f1_real_sd"]
+        out["bangla"] = bn.loc[keep, cols].astype(object).where(bn.loc[keep, cols].notna(), None) \
+                          .to_dict(orient="records")
+    path = os.path.join(THESIS_RESULTS, "bangla_dataset_summary.csv")
+    if os.path.exists(path):
+        out["bangla_data"] = pd.read_csv(path).to_dict(orient="records")
+    return jsonify(out)
+
+
+@app.errorhandler(Exception)
+def handle_error(e):
+    """Return errors as JSON for the API, so the page can show a clear message."""
+    code = getattr(e, "code", 500)
+    if code == 500:
+        app.logger.exception("Request failed")
+    if request.path.startswith("/api/"):
+        return jsonify({"error": "Server error: " + type(e).__name__}), code
+    return (f"<h1>Error {code}</h1><p>{type(e).__name__}. Check the terminal running app.py.</p>", code)
+
+
+@app.route("/api/predict", methods=["POST"])
+def predict():
+    data = request.get_json(silent=True) or {}
+    key = data.get("model_version") or DEFAULT_MODEL
+    if key not in MODELS:
+        key = DEFAULT_MODEL
+    url = (data.get("url") or "").strip()
+    article = None
+
+    t_start = time.perf_counter()
+    src = None
+    if url:
+        # Source check first, from the link text alone: it is shown even if the download fails.
+        src = source_check.check_url(url)
+        try:
+            article = url_fetch.fetch_article(url)
+        except url_fetch.FetchError as e:
+            return jsonify({"error": str(e), "stage": "fetch", "source_check": src}), 422
+        final = source_check.check_url(article.get("final_url") or url)
+        if final["host"] != src["host"]:
+            src["redirected_to"] = final      # the page came from another site after redirects
+        title, body = article["title"], article["text"][:MAX_CHARS]
+    else:
+        title, body = "", (data.get("text") or "").strip()[:MAX_CHARS]
+        if len(body) < 10:
+            return jsonify({"error": "Please enter at least 10 characters, or paste a link."}), 400
+
+    # Language: Bangla model if more than 30% of the letters are Bangla, else English.
+    share = bangla_prep.bangla_share(f"{title} {body}")
+    language = "bn" if share > BANGLA_THRESHOLD else "en"
+    if language == "bn":
+        key = "bangla"
+    else:
+        if key not in ENGLISH_MODELS:
+            key = DEFAULT_MODEL
+        if len(re.findall(r"[A-Za-z]{3,}", f"{title} {body}")) < 3:
+            res = {"unsupported": "language", "model": MODELS[key]["label"], "language": "other",
+                   "message": "WhyFake reads English and Bangla news. This text looks like "
+                              "neither. / WhyFake ইংরেজি ও বাংলা খবর পড়তে পারে।"}
+            if article:
+                res["article"] = article
+                res["source_check"] = src
+            return jsonify(res)
+
+    out = classify(key, title, body)
+    out["language"] = language
+    if language == "bn":
+        out["notice"] = BANGLA_NOTICE
+    out["bangla_share"] = round(share * 100, 1)
+    if data.get("compare") and language == "bn":
+        out["compare_note"] = ("Compare mode shows the two English models (original vs v2) and is not "
+                               "available for Bangla text. The Bangla model was used.")
+    elif data.get("compare"):
+        out["compare"] = {k: (dict(out) if k == key else classify(k, title, body))
+                          for k in ("original", "v2")}
+        # Did the text contain the cue that v2 removes?
+        out["compare"]["reuters_cue"] = bool(thesis_prep.REUTERS_RE.search(f"{title} {body}"))
+    if article:
+        out["article"] = article
+        out["source_check"] = src          # separate panel; does not touch out["verdict"]
+    out["total_ms"] = round((time.perf_counter() - t_start) * 1000, 1)
+    return jsonify(out)
+
+
+# ---------------------------------------------------------------------------
+# Self-test: is thesis_prep.py really the training preprocessing?
+# ---------------------------------------------------------------------------
+def selftest(n=2000):
+    """Rebuild n ISOT articles (spread over real and fake) with thesis_prep and compare
+    with the cached training texts data/clean_original.csv and data/clean_v2.csv.
+    Then the same for n BanFakeNews-2.0 articles with bangla_prep (data/clean_bangla.csv)."""
+    data = os.path.join(PROJECT_DIR, "data")
+    t = pd.read_csv(os.path.join(data, "True.csv"))
+    f = pd.read_csv(os.path.join(data, "Fake.csv"))
+    df = pd.concat([t, f], ignore_index=True)       # same order as 6_full_evaluation.py
+    df["title"], df["text"] = df["title"].fillna(""), df["text"].fillna("")
+    idx = df.sample(n=n, random_state=42).index
+    ok = True
+    for version, raw in (("original", thesis_prep.raw_original), ("v2", thesis_prep.raw_v2)):
+        cached = pd.read_csv(os.path.join(data, f"clean_{version}.csv"))["cleaned_text"].fillna("")
+        same = sum(thesis_prep.preprocess_text(raw(df.at[i, "title"], df.at[i, "text"])) == cached[i]
+                   for i in idx)
+        print(f"  {version:<9} {same:,} of {n:,} articles identical to data/clean_{version}.csv")
+        ok &= same == n
+    raw_bn = os.path.join(data, "banfakenews2", "All60Kdataset.csv")
+    cache_bn = os.path.join(data, "clean_bangla.csv")
+    if os.path.exists(raw_bn) and os.path.exists(cache_bn):
+        cached = pd.read_csv(cache_bn, dtype={"cleaned_text": "string"}, keep_default_na=False)["cleaned_text"]
+        idx = set(pd.Series(range(len(cached))).sample(n=n, random_state=42))
+        same = checked = 0
+        for chunk in pd.read_csv(raw_bn, usecols=["Headline", "Content"], chunksize=4000, dtype="string"):
+            for i, h, c in zip(chunk.index, chunk["Headline"].fillna(""), chunk["Content"].fillna("")):
+                if i in idx:
+                    checked += 1
+                    same += bangla_prep.preprocess_bangla(thesis_prep.raw_original(h, c)) == cached[i]
+        print(f"  bangla    {same:,} of {checked:,} articles identical to data/clean_bangla.csv")
+        ok &= same == checked == n
+    print("SELFTEST", "PASSED" if ok else "FAILED")
+    return ok
+
+
+if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        sys.exit(0 if selftest() else 1)
+    port = int(os.environ.get("PORT", 5000))
+    print(f"WhyFake running -> http://localhost:{port}  (default model: {MODELS[DEFAULT_MODEL]['label']})")
+    app.run(host=os.environ.get("HOST", "127.0.0.1"), port=port, debug=False)

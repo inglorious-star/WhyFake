@@ -1,0 +1,5 @@
+test_set,condition,v2_macro_f1,v3_macro_f1,change,condition_met,decision
+McIntire test (20%),v3 macro-F1 higher than v2,61.08,85.62,24.54,True,
+Hand: length-matched,v3 macro-F1 higher than v2,78.0,74.42,-3.58,False,
+ISOT test,v3 macro-F1 at most 2 points lower than v2,98.49,98.02,-0.47,True,
+ALL,DECISION,,,,False,keep v2 in the app

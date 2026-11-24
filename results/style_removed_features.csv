@@ -1,0 +1,501 @@
+rank,feature,rf_importance
+1,said,0.06166
+2,video,0.04982
+3,via,0.041
+4,image,0.03596
+5,image via,0.02592
+6,president donald,0.01487
+7,images,0.01276
+8,america,0.01118
+9,like,0.01118
+10,watch,0.0108
+11,minister,0.01057
+12,gop,0.00983
+13,tuesday,0.00967
+14,wednesday,0.00956
+15,actually,0.00811
+16,know,0.0078
+17,even,0.00723
+18,thursday,0.00688
+19,monday,0.0068
+20,hillary,0.00669
+21,get,0.00667
+22,president obama,0.00603
+23,fact,0.0059
+24,trumps,0.00582
+25,government,0.00579
+26,said statement,0.00562
+27,really,0.00537
+28,spokesman,0.00537
+29,friday,0.00517
+30,president trump,0.00446
+31,trump,0.00436
+32,one,0.00433
+33,president,0.004
+34,told reporters,0.00392
+35,right,0.00391
+36,ever,0.00372
+37,prime minister,0.00371
+38,thing,0.00361
+39,donald trumps,0.00345
+40,month,0.00341
+41,got,0.0033
+42,donald,0.00317
+43,nov,0.00315
+44,going,0.00308
+45,representatives,0.00307
+46,told,0.00296
+47,house representatives,0.00285
+48,man,0.00272
+49,donald trump,0.00271
+50,read,0.00266
+51,region,0.00264
+52,president barack,0.0026
+53,century wire,0.00259
+54,obama,0.00255
+55,united,0.00246
+56,guy,0.00244
+57,states,0.00233
+58,seems,0.0023
+59,screen capture,0.00227
+60,statement,0.00227
+61,foreign,0.00224
+62,said thursday,0.00222
+63,prime,0.00221
+64,including,0.00215
+65,screen,0.00214
+66,wire,0.00213
+67,said wednesday,0.00206
+68,black,0.00203
+69,racist,0.002
+70,agency,0.00199
+71,said friday,0.00198
+72,went,0.00198
+73,every,0.00193
+74,reporters,0.00192
+75,capital,0.00191
+76,featured,0.0019
+77,ministry,0.0019
+78,hate,0.00187
+79,clinton,0.00181
+80,hillary clinton,0.0018
+81,talks,0.00179
+82,story,0.00179
+83,featured image,0.00177
+84,something,0.00173
+85,said tuesday,0.0017
+86,state,0.00168
+87,republican,0.00167
+88,fox,0.00167
+89,truth,0.00166
+90,parliament,0.0016
+91,year,0.0016
+92,course,0.0016
+93,show,0.0016
+94,pretty,0.00156
+95,presidential,0.00152
+96,people,0.0015
+97,someone,0.00149
+98,lawmakers,0.00148
+99,breaking,0.00147
+100,leader,0.00146
+101,let,0.00144
+102,rep,0.0014
+103,senate,0.0014
+104,never,0.0014
+105,officials,0.00134
+106,news century,0.00134
+107,would,0.00133
+108,european,0.00131
+109,comment,0.0013
+110,anything,0.00129
+111,trade,0.00126
+112,breitbart,0.00125
+113,apparently,0.00123
+114,want,0.00123
+115,regional,0.00122
+116,anyone,0.00122
+117,woman,0.00117
+118,united states,0.00115
+119,last,0.00114
+120,democratic,0.00114
+121,leaders,0.00114
+122,see,0.00114
+123,love,0.00111
+124,house,0.00111
+125,think,0.00108
+126,opposition,0.00108
+127,screenshot,0.00106
+128,international,0.00105
+129,tell,0.00105
+130,nothing,0.00104
+131,sunday,0.00102
+132,getty images,0.00101
+133,european union,0.00101
+134,american,0.00101
+135,nations,0.00101
+136,sen,0.00099
+137,percent,0.00098
+138,military,0.00093
+139,dont,0.00092
+140,literally,0.00091
+141,saidthe,0.0009
+142,ruling,0.0009
+143,everyone,0.00089
+144,forces,0.00089
+145,wiretv,0.00089
+146,last month,0.00088
+147,countries,0.00088
+148,week,0.00087
+149,news agency,0.00087
+150,expected,0.00086
+151,getty,0.00085
+152,union,0.00085
+153,earlier,0.00084
+154,via getty,0.00084
+155,much,0.00084
+156,daily mail,0.00084
+157,time,0.00084
+158,china,0.00083
+159,partys,0.00083
+160,entire,0.00083
+161,today,0.00083
+162,north,0.00082
+163,official said,0.00081
+164,fox news,0.00081
+165,sure,0.00081
+166,realdonaldtrump,0.00081
+167,rival,0.00079
+168,happened,0.00079
+169,goes,0.00079
+170,official,0.00079
+171,news,0.00079
+172,korea,0.00078
+173,reported,0.00077
+174,election,0.00077
+175,trump realdonaldtrump,0.00077
+176,americans,0.00076
+177,britain,0.00076
+178,person,0.00076
+179,kids,0.00075
+180,make,0.00074
+181,factbox,0.00073
+182,remember,0.00073
+183,daily,0.00072
+184,press,0.00072
+185,great,0.00072
+186,things,0.00071
+187,cnn,0.00071
+188,true,0.0007
+189,security,0.0007
+190,host,0.0007
+191,wire says,0.00069
+192,capture,0.00069
+193,said monday,0.00068
+194,makes,0.00067
+195,tweets,0.00067
+196,foreign minister,0.00066
+197,news conference,0.00065
+198,way,0.00065
+199,senior,0.00065
+200,thats,0.00065
+201,barack,0.00063
+202,coalition,0.00062
+203,committee,0.00062
+204,gets,0.00062
+205,said would,0.00062
+206,presidential election,0.00062
+207,urged,0.00062
+208,two,0.00061
+209,last week,0.00061
+210,photo,0.00061
+211,economic,0.00059
+212,century,0.00059
+213,saturday,0.00059
+214,parties,0.00058
+215,also,0.00057
+216,former,0.00057
+217,liberal,0.00056
+218,live,0.00056
+219,nov election,0.00056
+220,member wiretv,0.00056
+221,barack obamas,0.00056
+222,back,0.00055
+223,new,0.00055
+224,exactly,0.00055
+225,caller,0.00055
+226,reportedly,0.00054
+227,secretary,0.00054
+228,added,0.00054
+229,missile,0.00054
+230,mail,0.00054
+231,islamic state,0.00053
+232,wow,0.00053
+233,bad,0.00053
+234,agreement,0.00053
+235,legislation,0.00052
+236,citing,0.00052
+237,united nations,0.00052
+238,everything,0.00052
+239,please,0.00051
+240,video screen,0.0005
+241,words,0.0005
+242,daily caller,0.0005
+243,says,0.00049
+244,else,0.00049
+245,shows,0.00048
+246,lot,0.00047
+247,come,0.00047
+248,saying,0.00047
+249,republican presidential,0.00047
+250,believe,0.00047
+251,congress,0.00047
+252,breitbart news,0.00046
+253,declined,0.00046
+254,court,0.00046
+255,militants,0.00046
+256,national,0.00045
+257,lives,0.00044
+258,good,0.00044
+259,could,0.00044
+260,seem,0.00044
+261,night,0.00044
+262,according,0.00044
+263,party,0.00043
+264,whether,0.00043
+265,via video,0.00043
+266,white house,0.00043
+267,authorities,0.00043
+268,officials said,0.00042
+269,getting,0.00042
+270,nation,0.00042
+271,next,0.00042
+272,gov,0.00041
+273,trump said,0.0004
+274,meeting,0.0004
+275,central,0.0004
+276,fbi,0.0004
+277,look,0.0004
+278,last year,0.0004
+279,three,0.00039
+280,white,0.00039
+281,left,0.00039
+282,shocking,0.00039
+283,terror,0.00039
+284,spokeswoman,0.00039
+285,independence,0.00038
+286,many,0.00038
+287,probably,0.00038
+288,well,0.00037
+289,years,0.00037
+290,first,0.00037
+291,obamas,0.00037
+292,groups,0.00036
+293,flickr,0.00036
+294,presidentelect donald,0.00035
+295,killed,0.00035
+296,representative,0.00035
+297,media,0.00035
+298,billion,0.00035
+299,black lives,0.00035
+300,women,0.00035
+301,cops,0.00034
+302,vote,0.00034
+303,interesting,0.00034
+304,presidential candidate,0.00034
+305,washington,0.00034
+306,campaign,0.00034
+307,companies,0.00034
+308,clearly,0.00034
+309,confirmed,0.00033
+310,country,0.00033
+311,muslim,0.00033
+312,federal,0.00033
+313,away,0.00033
+314,say,0.00032
+315,lives matter,0.00032
+316,morning,0.00032
+317,made,0.00032
+318,real,0.00032
+319,since,0.00032
+320,isis,0.00032
+321,illegal aliens,0.00032
+322,northern,0.00032
+323,times,0.00031
+324,finally,0.00031
+325,among,0.00031
+326,video via,0.00031
+327,disgusting,0.00031
+328,history,0.00031
+329,room,0.00031
+330,ahead,0.00031
+331,showed,0.0003
+332,request comment,0.0003
+333,took,0.0003
+334,inc,0.0003
+335,senator,0.0003
+336,political,0.0003
+337,talking,0.0003
+338,amid,0.0003
+339,revealed,0.0003
+340,lie,0.0003
+341,reason,0.0003
+342,democratic presidential,0.00029
+343,reform,0.00029
+344,tax,0.00029
+345,chief,0.00029
+346,group,0.00029
+347,four,0.00029
+348,may,0.00029
+349,little,0.00029
+350,twitter,0.00029
+351,called,0.00029
+352,fake,0.00029
+353,province,0.00029
+354,explained,0.00029
+355,york,0.00028
+356,administration,0.00028
+357,south,0.00028
+358,city,0.00028
+359,russian,0.00028
+360,barack obama,0.00028
+361,college,0.00028
+362,law,0.00028
+363,million,0.00028
+364,measure,0.00028
+365,another,0.00028
+366,wrong,0.00028
+367,support,0.00028
+368,best,0.00028
+369,statements,0.00027
+370,knows,0.00027
+371,opinion polls,0.00027
+372,top,0.00027
+373,police,0.00027
+374,deal,0.00027
+375,part,0.00027
+376,sheriff,0.00027
+377,concerns,0.00027
+378,governor,0.00026
+379,john,0.00026
+380,office,0.00026
+381,telling,0.00026
+382,expressed,0.00026
+383,world,0.00026
+384,life,0.00026
+385,claims,0.00026
+386,request,0.00026
+387,russia,0.00026
+388,thinks,0.00026
+389,screengrab,0.00026
+390,family,0.00026
+391,take,0.00026
+392,claimed,0.00026
+393,worse,0.00026
+394,said sunday,0.00026
+395,early,0.00025
+396,day,0.00025
+397,question,0.00025
+398,campus,0.00025
+399,illegal,0.00025
+400,following,0.00025
+401,hell,0.00025
+402,thought,0.00025
+403,democrat hillary,0.00025
+404,move,0.00025
+405,asked,0.00025
+406,sept,0.00025
+407,policy,0.00024
+408,talk,0.00024
+409,idea,0.00024
+410,source,0.00024
+411,home,0.00024
+412,yesterday,0.00024
+413,interview,0.00024
+414,around,0.00024
+415,decision,0.00024
+416,economy,0.00024
+417,recently,0.00024
+418,british,0.00024
+419,appears,0.00024
+420,bloc,0.00024
+421,community,0.00023
+422,yes,0.00023
+423,comes,0.00023
+424,director,0.00023
+425,files,0.00023
+426,countrys,0.00023
+427,department,0.00023
+428,clintons,0.00023
+429,still,0.00023
+430,newspaper,0.00023
+431,moscow,0.00023
+432,without,0.00023
+433,rights,0.00023
+434,candidate,0.00023
+435,chairman,0.00023
+436,wonder,0.00022
+437,islamic,0.00022
+438,matter,0.00022
+439,plan,0.00022
+440,due,0.00022
+441,power,0.00022
+442,listen,0.00022
+443,students,0.00022
+444,money,0.00022
+445,republican donald,0.00022
+446,presidentelect,0.00022
+447,stated,0.00022
+448,months,0.00022
+449,antitrump,0.00022
+450,put,0.00022
+451,knew,0.00022
+452,asking,0.00022
+453,republicans,0.00022
+454,chip,0.00022
+455,adding,0.00022
+456,nov presidential,0.00022
+457,though,0.00022
+458,youtube,0.00022
+459,elections,0.00022
+460,later,0.00022
+461,criticism,0.00021
+462,county,0.00021
+463,democrat,0.00021
+464,report,0.00021
+465,reporter,0.00021
+466,enough,0.00021
+467,terrorists,0.00021
+468,several,0.00021
+469,head,0.00021
+470,jan,0.00021
+471,bill clinton,0.00021
+472,feel,0.00021
+473,doj,0.00021
+474,dec,0.00021
+475,chinese,0.00021
+476,radical,0.00021
+477,problem,0.00021
+478,huge,0.00021
+479,changes,0.00021
+480,efforts,0.00021
+481,school,0.00021
+482,page,0.00021
+483,used,0.00021
+484,message,0.00021
+485,old,0.0002
+486,gon,0.0002
+487,sap,0.0002
+488,house said,0.0002
+489,speech,0.0002
+490,police said,0.0002
+491,clinton foundation,0.0002
+492,syria,0.0002
+493,oct,0.0002
+494,general,0.0002
+495,work,0.0002
+496,executive,0.0002
+497,conference,0.0002
+498,declined comment,0.0002
+499,members,0.0002
+500,crazy,0.0002

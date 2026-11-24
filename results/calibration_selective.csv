@@ -1,0 +1,57 @@
+language,test_set,model,band,low,high,n,n_answered,n_uncertain,coverage_pct,accuracy_answered_pct,n_fake_verdicts,precision_fake_pct,n_real_verdicts,precision_real_pct,pct_of_fake_items_called_fake,pct_of_real_items_called_real
+en,ISOT test,uncalibrated,none (0.50 cut),0.5,0.5,7814,7814,0,100.0,98.5,3537,98.95,4277,98.13,97.77,99.13
+en,ISOT test,uncalibrated,0.40-0.60,0.4,0.6,7814,7686,128,98.36,98.99,3463,99.42,4223,98.63,96.17,98.37
+en,ISOT test,uncalibrated,0.35-0.65,0.35,0.65,7814,7609,205,97.38,99.22,3420,99.56,4189,98.95,95.11,97.9
+en,ISOT test,uncalibrated,0.30-0.70,0.3,0.7,7814,7531,283,96.38,99.36,3376,99.61,4155,99.16,93.94,97.31
+en,ISOT test,calibrated (sigmoid),none (0.50 cut),0.5,0.5,7814,7814,0,100.0,98.46,3562,98.57,4252,98.38,98.07,98.8
+en,ISOT test,calibrated (sigmoid),0.40-0.60,0.4,0.6,7814,7764,50,99.36,98.76,3540,98.93,4224,98.63,97.82,98.39
+en,ISOT test,calibrated (sigmoid),0.35-0.65,0.35,0.65,7814,7742,72,99.08,98.84,3527,99.01,4215,98.7,97.54,98.25
+en,ISOT test,calibrated (sigmoid),0.30-0.70,0.3,0.7,7814,7705,109,98.61,98.99,3510,99.09,4195,98.9,97.15,97.99
+en,McIntire,uncalibrated,none (0.50 cut),0.5,0.5,6267,6267,0,100.0,63.54,4409,59.4,1858,73.36,84.1,43.23
+en,McIntire,uncalibrated,0.40-0.60,0.4,0.6,6267,5431,836,86.66,65.99,3963,62.5,1468,75.41,79.54,35.11
+en,McIntire,uncalibrated,0.35-0.65,0.35,0.65,6267,5010,1257,79.94,66.97,3714,63.97,1296,75.54,76.3,31.05
+en,McIntire,uncalibrated,0.30-0.70,0.3,0.7,6267,4571,1696,72.94,67.75,3439,65.25,1132,75.35,72.06,27.05
+en,McIntire,calibrated (sigmoid),none (0.50 cut),0.5,0.5,6267,6267,0,100.0,62.57,4624,58.3,1643,74.56,86.58,38.85
+en,McIntire,calibrated (sigmoid),0.40-0.60,0.4,0.6,6267,5925,342,94.54,63.09,4449,59.05,1476,75.27,84.36,35.24
+en,McIntire,calibrated (sigmoid),0.35-0.65,0.35,0.65,6267,5739,528,91.57,63.65,4343,59.82,1396,75.57,83.43,33.46
+en,McIntire,calibrated (sigmoid),0.30-0.70,0.3,0.7,6267,5554,713,88.62,64.17,4237,60.66,1317,75.47,82.53,31.53
+en,Hand: as collected,uncalibrated,none (0.50 cut),0.5,0.5,100,100,0,100.0,86.0,42,92.86,58,81.03,78.0,94.0
+en,Hand: as collected,uncalibrated,0.40-0.60,0.4,0.6,100,83,17,83.0,92.77,33,100.0,50,88.0,66.0,88.0
+en,Hand: as collected,uncalibrated,0.35-0.65,0.35,0.65,100,79,21,79.0,92.41,29,100.0,50,88.0,58.0,88.0
+en,Hand: as collected,uncalibrated,0.30-0.70,0.3,0.7,100,73,27,73.0,93.15,24,100.0,49,89.8,48.0,88.0
+en,Hand: as collected,calibrated (sigmoid),none (0.50 cut),0.5,0.5,100,100,0,100.0,88.0,46,91.3,54,85.19,84.0,92.0
+en,Hand: as collected,calibrated (sigmoid),0.40-0.60,0.4,0.6,100,93,7,93.0,90.32,43,93.02,50,88.0,80.0,88.0
+en,Hand: as collected,calibrated (sigmoid),0.35-0.65,0.35,0.65,100,91,9,91.0,91.21,41,95.12,50,88.0,78.0,88.0
+en,Hand: as collected,calibrated (sigmoid),0.30-0.70,0.3,0.7,100,90,10,90.0,91.11,40,95.0,50,88.0,76.0,88.0
+en,Hand: length-matched,uncalibrated,none (0.50 cut),0.5,0.5,100,100,0,100.0,78.0,50,78.0,50,78.0,78.0,78.0
+en,Hand: length-matched,uncalibrated,0.40-0.60,0.4,0.6,100,80,20,80.0,83.75,40,82.5,40,85.0,66.0,68.0
+en,Hand: length-matched,uncalibrated,0.35-0.65,0.35,0.65,100,67,33,67.0,85.07,33,87.88,34,82.35,58.0,56.0
+en,Hand: length-matched,uncalibrated,0.30-0.70,0.3,0.7,100,54,46,54.0,87.04,26,92.31,28,82.14,48.0,46.0
+en,Hand: length-matched,calibrated (sigmoid),none (0.50 cut),0.5,0.5,100,100,0,100.0,79.0,55,76.36,45,82.22,84.0,74.0
+en,Hand: length-matched,calibrated (sigmoid),0.40-0.60,0.4,0.6,100,92,8,92.0,80.43,52,76.92,40,85.0,80.0,68.0
+en,Hand: length-matched,calibrated (sigmoid),0.35-0.65,0.35,0.65,100,86,14,86.0,80.23,50,78.0,36,83.33,78.0,60.0
+en,Hand: length-matched,calibrated (sigmoid),0.30-0.70,0.3,0.7,100,83,17,83.0,79.52,49,77.55,34,82.35,76.0,56.0
+en,Hand: verbatim fakes,uncalibrated,none (0.50 cut),0.5,0.5,69,69,0,100.0,95.65,22,86.36,47,100.0,100.0,94.0
+en,Hand: verbatim fakes,uncalibrated,0.40-0.60,0.4,0.6,69,60,9,86.96,100.0,16,100.0,44,100.0,84.21,88.0
+en,Hand: verbatim fakes,uncalibrated,0.35-0.65,0.35,0.65,69,59,10,85.51,100.0,15,100.0,44,100.0,78.95,88.0
+en,Hand: verbatim fakes,uncalibrated,0.30-0.70,0.3,0.7,69,55,14,79.71,100.0,11,100.0,44,100.0,57.89,88.0
+en,Hand: verbatim fakes,calibrated (sigmoid),none (0.50 cut),0.5,0.5,69,69,0,100.0,94.2,23,82.61,46,100.0,100.0,92.0
+en,Hand: verbatim fakes,calibrated (sigmoid),0.40-0.60,0.4,0.6,69,66,3,95.65,95.45,22,86.36,44,100.0,100.0,88.0
+en,Hand: verbatim fakes,calibrated (sigmoid),0.35-0.65,0.35,0.65,69,65,4,94.2,96.92,21,90.48,44,100.0,100.0,88.0
+en,Hand: verbatim fakes,calibrated (sigmoid),0.30-0.70,0.3,0.7,69,65,4,94.2,96.92,21,90.48,44,100.0,100.0,88.0
+bn,Bangla holdout,uncalibrated,none (0.50 cut),0.5,0.5,11210,11210,0,100.0,91.77,2101,73.11,9109,96.07,81.1,93.94
+bn,Bangla holdout,uncalibrated,0.40-0.60,0.4,0.6,11210,10313,897,92.0,94.37,1767,83.14,8546,96.69,77.56,88.7
+bn,Bangla holdout,uncalibrated,0.35-0.65,0.35,0.65,11210,9794,1416,87.37,95.42,1629,87.11,8165,97.07,74.92,85.08
+bn,Bangla holdout,uncalibrated,0.30-0.70,0.3,0.7,11210,9213,1997,82.19,96.28,1525,90.23,7688,97.48,72.65,80.44
+bn,Bangla holdout,calibrated (sigmoid),none (0.50 cut),0.5,0.5,11210,11210,0,100.0,94.04,1548,89.6,9662,94.75,73.23,98.27
+bn,Bangla holdout,calibrated (sigmoid),0.40-0.60,0.4,0.6,11210,10947,263,97.65,95.0,1425,93.19,9522,95.27,70.12,97.38
+bn,Bangla holdout,calibrated (sigmoid),0.35-0.65,0.35,0.65,11210,10792,418,96.27,95.4,1364,94.57,9428,95.52,68.11,96.67
+bn,Bangla holdout,calibrated (sigmoid),0.30-0.70,0.3,0.7,11210,10616,594,94.7,95.75,1305,95.71,9311,95.76,65.95,95.71
+bn,Bangla recent (n=20),uncalibrated,none (0.50 cut),0.5,0.5,20,20,0,100.0,65.0,9,66.67,11,63.64,60.0,70.0
+bn,Bangla recent (n=20),uncalibrated,0.40-0.60,0.4,0.6,20,15,5,75.0,73.33,5,80.0,10,70.0,40.0,70.0
+bn,Bangla recent (n=20),uncalibrated,0.35-0.65,0.35,0.65,20,14,6,70.0,78.57,4,100.0,10,70.0,40.0,70.0
+bn,Bangla recent (n=20),uncalibrated,0.30-0.70,0.3,0.7,20,12,8,60.0,83.33,3,100.0,9,77.78,30.0,70.0
+bn,Bangla recent (n=20),calibrated (sigmoid),none (0.50 cut),0.5,0.5,20,20,0,100.0,65.0,3,100.0,17,58.82,30.0,100.0
+bn,Bangla recent (n=20),calibrated (sigmoid),0.40-0.60,0.4,0.6,20,18,2,90.0,66.67,2,100.0,16,62.5,20.0,100.0
+bn,Bangla recent (n=20),calibrated (sigmoid),0.35-0.65,0.35,0.65,20,15,5,75.0,60.0,0,,15,60.0,0.0,90.0
+bn,Bangla recent (n=20),calibrated (sigmoid),0.30-0.70,0.3,0.7,20,15,5,75.0,60.0,0,,15,60.0,0.0,90.0

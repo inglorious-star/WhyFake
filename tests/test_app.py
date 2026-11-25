@@ -25,7 +25,11 @@ What it does
      original interface (Analyze with hero, clock, XP, radar, source check, compare, claims;
      Claims; Dashboard; History; Models; Learn; System) plus the layout: no horizontal scrolling,
      nothing wider than the screen, and on the phone buttons at least 44 px tall and panels in
-     one column. Edge runs with a throw-away profile, so the user's own browser data is never touched.
+     one column. Light/Dark toggle (2026-11-25): the first visit follows the computer's setting, a click
+     changes the theme and its newspaper background, the choice survives a reload, themes saved by older
+     versions (midnight, neon, day, ocean, sunset) are converted, the label is translated in Bangla.
+     Edge runs with a throw-away profile, so the user's own browser data is never touched.
+     (Screenshots and the colour-contrast check of both themes: tests/ui_screenshots.py.)
   4. The preprocessing self-test (python whyfake_app/app.py --selftest), only if data/ exists.
 
 What it reads: nothing from data/ except for the self-test. What it writes: nothing in the
@@ -385,7 +389,8 @@ const all = (s, n) => { const l = [...d.querySelectorAll(s)]; return (n == null 
 const PARTS = {
   every: {'side/bottom menu with 7 pages': () => all('#nav button', 7), 'clock': () => vis($('#clock')) && /\d/.test($('#clock').textContent),
           'XP level, streak and bar': () => vis($('.xp')) && /\d/.test($('#lvl').textContent) && /\d/.test($('#strk').textContent),
-          'EN/বাংলা button': () => vis($('#lang')), '5 theme swatches': () => all('#sw button', 5)},
+          'EN/বাংলা button': () => vis($('#lang')),
+          'Light/Dark toggle (44 px)': () => vis($('#thm')) && $('#thm').getBoundingClientRect().height >= 44 && /^(Light|Dark|লাইট|ডার্ক)$/.test($('#thm').innerText.trim())},
   desktop: {'brand logo in the side menu': () => vis($('aside .brand')), 'tip of the day': () => vis($('.tipc')) && $('#dtip').textContent.length > 10,
             'hero emoji': () => vis($('.hero .emo'))},
   analyze: {'hero banner': () => vis($('.hero')), 'News text | Article URL tabs': () => all('#mode button', 2), 'text box': () => vis($('#txt')),
@@ -452,6 +457,22 @@ async function run() {
   await load(1280, 900);
   w.localStorage.clear();                       // throw-away profile anyway; start with empty history
   await load();
+  // Light/Dark toggle (2026-11-25): first visit follows the computer, a click is saved and survives a reload,
+  // themes saved by older versions are converted (midnight/neon -> dark, day/ocean/sunset -> light).
+  const T0 = {system: w.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', first: d.documentElement.dataset.t,
+              first_saved: w.localStorage.getItem('whyfake_theme'), first_label: $('#thm').innerText.trim()};
+  $('#thm').click(); await sleep(100);
+  T0.clicked = d.documentElement.dataset.t; T0.clicked_label = $('#thm').innerText.trim(); T0.saved = w.localStorage.getItem('whyfake_theme');
+  T0.bg = getComputedStyle(d.body, '::before').backgroundImage;
+  await load(); T0.after_reload = d.documentElement.dataset.t;
+  $('#thm').click(); await sleep(100); await load(); T0.after_second_click = d.documentElement.dataset.t;
+  T0.old = {};
+  for (const old of ['midnight', 'neon', 'day', 'ocean', 'sunset', 'rubbish']) {
+    w.localStorage.setItem('whyfake_theme', JSON.stringify(old)); await load();
+    T0.old[old] = [d.documentElement.dataset.t, w.localStorage.getItem('whyfake_theme')];
+  }
+  OUT.theme = T0;
+  w.localStorage.clear(); await load();
   OUT.english = await check(CFG.english, false, false);
   OUT.lowconf = await check(CFG.lowconf, false, false);
   OUT.compare = await check(CFG.reuters, false, true);
@@ -496,6 +517,7 @@ async function run() {
   OUT.bn_src = CFG.src.map(x => w.srcT(x));
   const trS = w.eval('trS'); OUT.bn_trS = CFG.server_msgs.map(m => trS(m));
   $('#lang').click(); await sleep(200);
+  $('#lang').click(); await sleep(200); OUT.theme.bn_label = $('#thm').innerText.trim(); $('#lang').click(); await sleep(200);
   OUT.back_to_english = $('#nav [data-v=analyze] b').textContent;
   // every page and panel, and the layout, at a phone width and a laptop width
   OUT.layout = [await screen(375, 812), await screen(1280, 900)];
@@ -684,6 +706,23 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(o["dashboard"], ["Total checks", "Likely real", "Likely fake", "Low confidence"])
         self.assertEqual(o["migrated"], ["Likely real · Low confidence (55% real)",
                                          "Likely fake · Low confidence (58% fake)"])
+
+    def test_theme_toggle(self):
+        t = self.out["theme"]
+        other = {"light": "dark", "dark": "light"}
+        self.assertEqual(t["first"], t["system"], "first visit must follow the computer's setting")
+        self.assertIsNone(t["first_saved"], "nothing is saved before the user chooses")
+        self.assertEqual(t["first_label"], t["system"].capitalize())
+        self.assertEqual(t["clicked"], other[t["system"]])
+        self.assertEqual(t["clicked_label"], t["clicked"].capitalize())
+        self.assertEqual(t["saved"], json.dumps(t["clicked"]))
+        self.assertIn(f"news-{t['clicked']}.svg", t["bg"], "newspaper background of the theme")
+        self.assertEqual(t["after_reload"], t["clicked"], "choice remembered after reload")
+        self.assertEqual(t["after_second_click"], t["system"])
+        for old, theme in {"midnight": "dark", "neon": "dark", "day": "light", "ocean": "light", "sunset": "light"}.items():
+            self.assertEqual(t["old"][old], [theme, json.dumps(theme)], old)
+        self.assertEqual(t["old"]["rubbish"], [t["system"], None])
+        self.assertIn(t["bn_label"], ("লাইট", "ডার্ক"))
 
     def test_bangla_interface_everywhere(self):
         o = self.out

@@ -46,10 +46,17 @@ dataset-specific stylistic artifacts (e.g. the Reuters source attribution in ISO
   text, compare checkbox, Bangla notice, red/amber link gate + Analyze anyway, history + dashboard incl. old
   "unsure" migration, whole UI in Bangla on all 7 pages; at 375 px and 1280 px EVERY page and panel of the
   original interface is present and visible (PARTS list in the test) and there is no horizontal scroll; at
-  375 px also buttons >= 44 px tall and cards in one column); ArticleCheckTests (offline); --selftest.
-  `python tests/test_app.py` (~50-80 s). 27 tests, all passed 2026-11-25 (the real-link test skips itself
+  375 px also buttons >= 44 px tall and cards in one column; Light/Dark toggle: follows the computer at first,
+  click remembered after reload, old saved themes converted, Bangla label); ArticleCheckTests (offline); --selftest.
+  `python tests/test_app.py` (~50-80 s). 28 tests, all passed 2026-11-25 (the real-link test skips itself
   if the site does not answer). WHYFAKE_TEST_DUMP=file saves
   what the page recorded.
+- `tests/ui_screenshots.py` - headless Edge driven over DevTools (stdlib WebSocket client): screenshots of every
+  page + red/amber link warnings in Light and Dark at 375/1280 px -> results/ui_screenshots/<theme>-<width>/*.png
+  (git-ignored, ~15 MB); contrast of every visible text vs what is behind it (incl. the collage's darkest/lightest
+  spot; WCAG 4.5:1, large text 3:1; chart/radar/warning borders 3:1) -> contrast_summary.csv,
+  contrast_failures.csv; theme behaviour (emulated prefers-color-scheme) -> theme_behaviour.csv.
+  2026-11-25: 2,180 texts in 36 page views, 0 failures (lowest: clock on the collage, Dark 4.67, Light 4.93).
 - `requirements.txt` (exact versions, only packages imported), `run_whyfake.bat` (double-click: starts the app,
   opens http://localhost:5000 when /api/health answers), `results/SUMMARY.md` (M1-M9 + figure captions),
   README sections "How to run" and "Reproduce the results".
@@ -221,7 +228,7 @@ http://localhost:5000; `python whyfake_app/app.py --selftest` checks preprocessi
   other_tld, char_swap, extra_words, edit_distance (2 edits for names of 8+ letters, 1 for 6-7, none for
   <= 5: changed 2026-11-25). Server field "source_check" (also on 422 errors; "redirected_to").
 - Interface (decision 2026-11-25): the ORIGINAL page is kept (branch old-ui-with-fixes, merged into main):
-  hero banner, clock, XP/levels, radar, 5 colour themes, side menu (bottom bar on phones) with separate
+  hero banner, clock, XP/levels, radar, side menu (bottom bar on phones) with separate
   Analyze, Dashboard, Claims, History, Models, Learn, System pages; compare, writing-style cues, source check
   and word explanation shown openly; Google Fonts link kept (Bricolage Grotesque / Hind Siliguri, offline
   fallbacks). Changed only: verdict text (stamp LIKELY REAL / LIKELY FAKE / NOT JUDGED + line "Likely fake ·
@@ -229,10 +236,24 @@ http://localhost:5000; `python whyfake_app/app.py --selftest` checks preprocessi
   confidence; chart grey = not judged) and Models page (50% rule + confidence table + link steps); link gate
   box #gate (.lgate: amber --un / red --no) under the link field with "Analyze anyway"; System page row
   "Source check list"; phone CSS in @media(max-width:600px) only (model list full row, which removed the
-  492 px sideways scroll at 375 px; buttons/chips/tabs/theme dots >= 44 px tall). Desktop CSS unchanged.
+  492 px sideways scroll at 375 px; buttons/chips/tabs >= 44 px tall). Desktop CSS unchanged.
   Logo, tip of the day and hero emoji were already hidden on phones in the original design (still are).
   Quiz stays removed. The "Clean Newsroom" redesign (one column, "More details", About page) is kept ONLY on
   branch app-verdict-linkgate-redesign (commit 1b37957); do not use it for screenshots.
+- Themes and branding (2026-11-25, at the team's request; nothing else changed): ONLY 2 themes, data-t="light" /
+  "dark" (the 5 themes day/midnight/ocean/sunset/neon and their CSS/JS are deleted). One sun/moon toggle #thm
+  (>= 44 px, label Light/Dark, Bangla লাইট/ডার্ক) where the 5 dots were. Theme is set by a small script in <head>
+  (themeOf()): saved choice "whyfake_theme", else prefers-color-scheme; saved only on a click. Old saved values
+  converted: day/ocean/sunset -> light, midnight/neon -> dark, anything else removed. Background: faded
+  newspaper collage fixed behind the page (body::before), local SVGs whyfake_app/static/bg/news-{light,dark}[-phone].svg
+  drawn by whyfake_app/make_background.py (random_state 42; INVENTED generic headlines, no paper names/logos;
+  system serif fonts; phones: 4 sheets, little print, opacity .75). Light = cream paper #ece3cf, cards #fffcf4,
+  ink #2a2118; Dark = blue-grey paper #1b2431, navy cards #131c2e, text #e9eef6. No older "Slate/Classic/Vintage/
+  Coffee" themes exist in git history, _archive or ../aibc_fake_news_detection (searched 2026-11-25), so the
+  background and palettes were made new in that spirit. Wordmark "WhyFake?" (.wm, red .q = --brand, the same
+  colour as the Check news button: light #c0262d with white text, dark #ff5f5f with navy text) in the side menu,
+  on the System page and in the tab title ("WhyFake? – ..."); favicon = red "?" (data URI). Hero = --h1/--h2
+  gradient; stat tiles darkened for white text >= 4.5:1. Google Fonts link unchanged (fallbacks offline).
 - Bangla interface (2026-11-24): the "বাংলা" button now translates the WHOLE page, not just the menu. Static
   text: `data-bn` / `data-bn-ph` attributes in index.html; JS text: T()/F() with the BNS dictionary; server
   messages (errors, notice, compare note) translated client-side by regex table SRV/trS(); Source check label

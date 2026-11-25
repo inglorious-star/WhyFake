@@ -88,6 +88,9 @@ WhyFake therefore uses the v2 LR (the model that transfers best) and presents it
   NB 84.11 +- 0.33, RF 87.89 +- 0.43, SVM 85.23 +- 0.33; F1 fake LR 77.28. Removing outlet names, sign-offs
   and boilerplate, then also dates/COVID words (80/20, LR macro-F1): 85.94 -> 84.49 -> 83.73.
   Recent 2025-26 items (n = 20, indicative only): accuracy 65.0, macro-F1 64.9; 7/10 real and 6/10 fake correct.
+  App confidence on these items (re-run 2026-11-25, `bangla_recent_check.csv` column `app_confidence`,
+  counts in `bangla_recent_summary.csv`): High 8 items (6 correct), Medium 6 (5 correct), Low 6 (2 correct);
+  2 fake claims were called real with High confidence.
 - **Decision:** Bangla LR is used automatically for Bangla text (> 30% Bangla letters), with the notice
   "trained on news from 2018-2020". Shortcuts exist but most of the score survives the listed cues.
 
@@ -95,11 +98,16 @@ WhyFake therefore uses the v2 LR (the model that transfers best) and presents it
 - **Question:** can WhyFake tell from a link alone whether it comes from a known outlet or a lookalike?
 - **Script:** `scripts/15_source_check.py` (link strings only, nothing downloaded)
 - **Tables:** `source_check_results.csv`, `source_check_items.csv`
-- **Key numbers:** 30/30 real outlet links "Known outlet" (0 false alarms); 30/30 generated lookalikes flagged
-  with the right outlet (5/5 for each of 6 tricks); 29/30 unlisted real sites "Unknown source" (1 false
-  alarm, 3.3%: cbsnews.com vs tbsnews.net).
-- **Decision:** add the Source check panel for link input; it never changes the verdict. Limitation: the
-  lookalikes were generated with the tricks the checker looks for.
+- **Key numbers (re-run 2026-11-25, list of ~100 outlets, edit distance only for names of 6+ letters):**
+  30/30 real outlet links "Known outlet" (0 false alarms); 28/28 links that were unlisted in the first run and
+  are now listed (incl. cbsnews.com) "Known outlet"; 30/30 generated lookalikes flagged with the right outlet
+  (5/5 for each of 6 tricks); 28/30 unlisted real sites "Unknown source" (2 false alarms, 6.7%: news24.com and
+  mtnews24.com flagged as lookalikes of bdnews24.com). First run (2026-11-24, 46 entries): 29/30, 1 false
+  alarm (cbsnews.com vs tbsnews.net).
+- **Decision:** add the Source check for link input; it never changes the verdict. Since 2026-11-25 it runs
+  before the download and gates it: lookalike or satire -> red warning, unlisted -> amber warning, both with
+  "Analyze anyway". Limitation: the lookalikes were generated with the tricks the checker looks for; the two
+  false alarms were not tuned away, because the same 30 sites would then no longer be a fair test.
 
 ## M8  Calibration and the Uncertain band
 - **Question:** would calibrated probabilities or a wider Uncertain band make the app more trustworthy?
@@ -112,6 +120,8 @@ WhyFake therefore uses the v2 LR (the model that transfers best) and presents it
   62.50% at 0.40-0.60 (coverage 86.66%), 63.97% at 0.35-0.65, 65.25% at 0.30-0.70.
 - **Decision (rules set before running):** calibration rule not met for either language -> the app keeps the
   **uncalibrated** models; no wider band gains 5 points -> the band stays **0.40-0.60**.
+- **Later (2026-11-25):** the app no longer has an Uncertain band at all (see "App verdict rule" below); the
+  M8 band results stay as an experiment record.
 
 ## M9  Multi-source training ("v3")
 - **Question:** does training on two sources (ISOT + McIntire) generalise better?
@@ -157,3 +167,15 @@ WhyFake therefore uses the v2 LR (the model that transfers best) and presents it
 
 Captions of `cv_f1_by_version`, `ood_f1`, `bangla_f1_comparison` and `calibration_reliability` were checked
 against the images; the others were written from the scripts, so glance at each figure before pasting.
+
+## App verdict rule and link gate (2026-11-25, not an experiment)
+- **Verdict:** Likely real if P(real) >= 0.50, else Likely fake: the threshold every metric above uses, so the
+  app's verdicts match the reported numbers. Confidence: High (P >= 0.80 or <= 0.20), Medium (0.65-0.80 or
+  0.20-0.35), Low (0.35-0.65). No "Uncertain" verdict; only "Not enough text to judge" when the model knows
+  fewer than 4 words. Models unchanged.
+- **Link gate:** valid link -> source check before download (known: continue; lookalike/satire: red warning;
+  unlisted: amber warning; "Analyze anyway" possible) -> after download, a news article needs a headline and
+  120+ words. Source list expanded to ~100 outlets (`whyfake_app/trusted_sources.json`, 99 entries); M7 re-run.
+- Tables touched: `bangla_recent_check.csv` (new column `app_confidence`), `bangla_recent_summary.csv` (confidence
+  counts replace the old Uncertain counts), `source_check_items.csv`, `source_check_results.csv` (new set
+  `now_listed`).

@@ -9,15 +9,21 @@ What it does
      and waits until /api/health answers.
   2. API tests: sends requests to /api/predict like the page does and checks the answers:
        English text, Bangla text (language detected + 2018-2020 notice), a real news link,
-       lookalike links (".invalid" endings: reserved names that can never exist, so no real
-       site is contacted), compare mode, an Uncertain case (P(real) between 0.40 and 0.60),
-       very short text, invalid links, a private address, a language WhyFake does not read.
+       compare mode, a Low-confidence case (P(real) between 0.35 and 0.65: still a verdict),
+       "Not enough text to judge" (fewer than 4 known words), very short text, a language
+       WhyFake does not read, and the link gate (2026-11-25): bad link formats, lookalike links
+       and a satire site (red warning, nothing downloaded), an unlisted site (amber warning),
+       "Analyze anyway" (force), a private address. Lookalike and unlisted links use the
+       ".invalid" ending: reserved names that can never exist, so no real site is contacted.
+     The news-article check (url_fetch.not_article_reason) is tested on made-up page data.
   3. Browser tests (only if Microsoft Edge is installed): opens the page in headless Edge and
-     clicks through it with JavaScript: an analysis is saved in the browser history and can be
-     searched, the Uncertain stamp is shown, the Bangla notice is shown, compare mode draws two
-     columns, and after switching the interface to Bangla every page and the Source check panel
-     show Bangla text. Edge runs with a throw-away profile, so the user's own browser data is
-     never touched.
+     clicks through it with JavaScript: verdict card with confidence, Low confidence, Not enough
+     text, compare inside "More details" (closed by default), the Bangla notice, the red and
+     amber link warnings and "Analyze anyway", the browser history (saved, searched, filtered;
+     old "Uncertain" entries converted), the whole interface in Bangla, and the layout at
+     375 px (phone) and 1280 px (laptop) width: no horizontal scrolling, nothing wider than
+     the screen, tap targets at least 44 px, the verdict card fully on screen after Check.
+     Edge runs with a throw-away profile, so the user's own browser data is never touched.
   4. The preprocessing self-test (python whyfake_app/app.py --selftest), only if data/ exists.
 
 What it reads: nothing from data/ except for the self-test. What it writes: nothing in the
@@ -52,7 +58,7 @@ ENGLISH_TEXT = ("Bangladesh Bank kept its policy rate unchanged on Thursday, the
                 "in January after new inflation data is published.")
 REUTERS_TEXT = ("WASHINGTON (Reuters) - The U.S. Senate on Tuesday passed a bill to fund the government "
                 "through December, officials said, avoiding a shutdown days before the deadline.")
-UNCERTAIN_TEXT = "Senators debated the health care bill for hours on Wednesday without reaching an agreement."
+LOW_CONF_TEXT = "Senators debated the health care bill for hours on Wednesday without reaching an agreement."
 BANGLA_TEXT = ("ঢাকায় আজ সকালে বৃষ্টিতে বিভিন্ন সড়কে পানি জমে যায়। আবহাওয়া অধিদপ্তর জানিয়েছে, আগামী দুই দিন "
                "দেশের বিভিন্ন অঞ্চলে হালকা থেকে মাঝারি বৃষ্টি হতে পারে। সিটি করপোরেশন বলেছে, পানি সরাতে "
                "কর্মীরা কাজ করছেন।")
@@ -139,11 +145,12 @@ def predict(**payload):
 class ApiTests(unittest.TestCase):
 
     def check_scores(self, j):
-        self.assertIn(j["verdict"], ("real", "fake", "uncertain"))
+        self.assertIn(j["verdict"], ("real", "fake"))
         self.assertAlmostEqual(j["real_conf"] + j["fake_conf"], 100.0, delta=0.15)
         p = j["real_conf"] / 100
-        expected = "fake" if p <= 0.40 else "real" if p >= 0.60 else "uncertain"
-        self.assertEqual(j["verdict"], expected, "verdict must follow the 0.40 / 0.60 rule")
+        self.assertEqual(j["verdict"], "real" if p >= 0.50 else "fake", "verdict must follow the 0.50 rule")
+        conf = "high" if p >= 0.80 or p <= 0.20 else "medium" if p >= 0.65 or p <= 0.35 else "low"
+        self.assertEqual(j["confidence"], conf, "confidence must follow the 0.80 / 0.65 / 0.35 / 0.20 rule")
 
     def test_health_and_models_page(self):
         code, j = call("/api/health")
@@ -199,47 +206,81 @@ class ApiTests(unittest.TestCase):
         code, j = predict(text=ENGLISH_TEXT, compare=True)
         self.assertFalse(j["compare"]["reuters_cue"])
 
-    def test_uncertain_case(self):
-        code, j = predict(text=UNCERTAIN_TEXT)
+    def test_low_confidence_case(self):
+        """P(real) near 0.50: still a decisive verdict, but with Low confidence (no "uncertain" any more)."""
+        code, j = predict(text=LOW_CONF_TEXT)
         self.assertEqual(code, 200, j)
-        self.assertEqual(j["verdict"], "uncertain")
-        self.assertTrue(40 < j["real_conf"] < 60, j["real_conf"])
+        self.assertTrue(35 < j["real_conf"] < 65, j["real_conf"])
+        self.assertEqual(j["confidence"], "low")
+        self.check_scores(j)
         self.assertFalse(j["low_coverage"])
 
     def test_very_short_text(self):
         code, j = predict(text="Hi")                          # under 10 characters
         self.assertEqual(code, 400)
         self.assertIn("at least 10 characters", j["error"])
-        code, j = predict(text="Breaking news today")         # too few known words -> Uncertain in the page
+        code, j = predict(text="Breaking news today")         # too few known words -> no verdict
         self.assertEqual(code, 200, j)
         self.assertTrue(j["low_coverage"])
         self.assertLess(j["known_terms"], 4)
+        self.assertEqual(j["verdict"], "not_enough_text")
+        self.assertIsNone(j["confidence"])
 
     def test_invalid_url(self):
-        code, j = predict(url="not a link")
-        self.assertEqual(code, 422, j)
-        self.assertEqual(j["stage"], "fetch")
-        self.assertIn("http:// or https://", j["error"])
-        self.assertEqual(j["source_check"]["status"], "invalid")
-        code, j = predict(url="ftp://example.com/file.txt")
-        self.assertEqual(code, 422, j)
-        self.assertIn("http:// or https://", j["error"])
+        """Gate step 1: the link format is checked before anything else."""
+        for bad, words in (("not a link", "not a valid web address"),
+                           ("ftp://example.com/file.txt", "http:// or https://"),
+                           ("https://bbc", "not a real website name"),
+                           ("https://exa_mple.com/x", "not a real website name")):
+            with self.subTest(url=bad):
+                code, j = predict(url=bad)
+                self.assertEqual(code, 422, j)
+                self.assertEqual(j["stage"], "format")
+                self.assertIn(words, j["error"])
+                self.assertNotIn("verdict", j)
 
     def test_private_address_refused(self):
         code, j = predict(url=f"http://127.0.0.1:{Server.port}/api/health")
-        self.assertEqual(code, 422, j)
+        self.assertEqual(code, 200, j)                        # an IP is not a known outlet -> amber gate
+        self.assertEqual(j["gate"]["level"], "warning")
+        code, j = predict(url=f"http://127.0.0.1:{Server.port}/api/health", force=True)
+        self.assertEqual(code, 422, j)                        # "Analyze anyway": still never opened
         self.assertIn("private or local network", j["error"])
 
     def test_lookalike_urls(self):
+        """Gate step 2: a lookalike stops BEFORE the download, with a red warning."""
         for url, (outlet, trick) in LOOKALIKES.items():
             with self.subTest(url=url):
                 code, j = predict(url=url)
-                self.assertEqual(code, 422, j)                # the site cannot exist, download fails...
-                self.assertIn("Could not find the website", j["error"])
-                s = j["source_check"]                          # ...but the source check is still returned
+                self.assertEqual(code, 200, j)
+                self.assertNotIn("verdict", j)
+                self.assertNotIn("article", j)               # nothing was downloaded
+                g = j["gate"]
+                self.assertEqual(g["level"], "danger")
+                self.assertEqual(g["message"], f"This link imitates {outlet}. It is not {outlet}'s official website.")
+                s = j["source_check"]
                 self.assertEqual(s["status"], "lookalike")
                 self.assertEqual(s["outlet"], outlet)
                 self.assertEqual(s["trick"], trick)
+                code, j = predict(url=url, force=True)        # "Analyze the text anyway"
+                self.assertEqual(code, 422, j)                # the site cannot exist, so the download fails
+                self.assertIn("Could not find the website", j["error"])
+                self.assertEqual(j["source_check"]["status"], "lookalike")
+
+    def test_satire_and_unknown_gate(self):
+        code, j = predict(url="https://www.theonion.com/some-story")
+        self.assertEqual(code, 200, j)
+        self.assertEqual(j["gate"]["level"], "danger")
+        self.assertIn("The Onion", j["gate"]["message"])
+        self.assertNotIn("verdict", j)
+        code, j = predict(url="https://news.example.invalid/story/1")      # not on the list
+        self.assertEqual(code, 200, j)
+        self.assertEqual(j["gate"]["level"], "warning")
+        self.assertEqual(j["gate"]["message"], "This site is not in our list of recognised news portals.")
+        self.assertEqual(j["source_check"]["status"], "unknown")
+        code, j = predict(url="https://news.example.invalid/story/1", force=True)   # "Analyze anyway"
+        self.assertEqual(code, 422, j)
+        self.assertEqual(j["stage"], "fetch")
 
     def test_real_url(self):
         code, j = predict(url=REAL_URL)
@@ -252,7 +293,23 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(j["article"]["title"])
         self.assertEqual(j["source_check"]["status"], "known")
         self.assertEqual(j["source_check"]["outlet"], "Al Jazeera")
+        self.assertNotIn("gate", j)                           # known outlet: analysed straight away
         self.check_scores(j)
+
+
+class ArticleCheckTests(unittest.TestCase):
+    """Gate step 3 (url_fetch.not_article_reason), on made-up page data: no download."""
+
+    def test_rules(self):
+        import url_fetch
+        body = " ".join(["word"] * 150)
+        ok = {"title": "Minister resigns", "text": body, "date": "2026-11-20", "pagetype": "article"}
+        self.assertIsNone(url_fetch.not_article_reason(ok))
+        self.assertIsNone(url_fetch.not_article_reason({**ok, "pagetype": ""}))           # no og:type: fine
+        self.assertIsNone(url_fetch.not_article_reason({**ok, "pagetype": "website"}))    # has a date: fine
+        self.assertIn("no headline", url_fetch.not_article_reason({**ok, "title": ""}))
+        self.assertIn("only 119 words", url_fetch.not_article_reason({**ok, "text": " ".join(["w"] * 119)}))
+        self.assertIn("website", url_fetch.not_article_reason({**ok, "pagetype": "website", "date": ""}))
 
 
 # ==================================================================================================
@@ -262,18 +319,19 @@ EDGE_PATHS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
               r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"]
 
 # English UI phrases that must NOT be visible anywhere once the interface is Bangla.
-ENGLISH_UI = ["Check a story", "Headline or article", "Check news", "Verdict", "Writing-style cues",
-              "Source check", "Search this headline", "Your text", "Why this result", "Claims to verify",
-              "Copy report", "Check another", "Likely real", "Likely fake", "Uncertain", "Total checks",
-              "Last 7 days", "Recent checks", "Search history", "Export CSV", "Clear all",
-              "Default model", "How the verdict is decided", "System status", "Privacy",
-              "Delete all my data", "How to spot fake news", "Tip of the day", "Lookalike of",
-              "Known outlet", "Unknown source", "Could not find", "words in this text"]
+ENGLISH_UI = ["Is this story real", "Check a story", "Headline or full article", "Change model", "Try:",
+              "News report", "Viral claim", "More details", "Full explanation", "Writing-style cues",
+              "Source check", "Search this headline", "Toward real", "Toward fake", "Copy report", "Check another",
+              "Likely real", "Likely fake", "confidence", "Not enough text", "Uncertain", "Search history",
+              "Export CSV", "Clear all", "All results", "Low confidence", "How the verdict is decided",
+              "Checking a link", "How good are the models", "System status", "Your data", "Delete all my data",
+              "Five habits", "Lookalike of", "Known outlet", "Unknown source", "Could not find", "imitates",
+              "not in our list", "Analyze anyway", "words of this text", "History", "About"]
 
 HARNESS = r"""<!doctype html><meta charset="utf-8"><title>running</title>
-<iframe id="f" style="width:1200px;height:900px"></iframe>
+<iframe id="f" style="width:1280px;height:900px;border:0"></iframe>
 <script>
-const CFG = __CFG__, OUT = {steps: []}, sleep = ms => new Promise(r => setTimeout(r, ms));
+const CFG = __CFG__, OUT = {}, sleep = ms => new Promise(r => setTimeout(r, ms));
 const f = document.getElementById('f');
 let w, d, $;
 async function until(fn, what, ms = 40000) {
@@ -281,7 +339,8 @@ async function until(fn, what, ms = 40000) {
   while (Date.now() - t < ms) { try { const v = fn(); if (v) return v } catch (e) {} await sleep(100) }
   throw new Error('timeout waiting for ' + what);
 }
-async function load() {
+async function load(width, height) {
+  if (width) { f.style.width = width + 'px'; f.style.height = height + 'px' }
   const t = String(Date.now());
   f.src = CFG.base + '/?t=' + t;          // wait for THIS load, not the page that is being replaced
   await until(() => f.contentWindow.location.search === '?t=' + t
@@ -290,56 +349,109 @@ async function load() {
   w = f.contentWindow; d = w.document; $ = s => d.querySelector(s);
   w.addEventListener('error', e => (OUT.js_errors = OUT.js_errors || []).push(String(e.message)));
 }
-async function check(input, isUrl, compare) {
+const done = () => !$('#go').disabled && ($('#res').classList.contains('show') || $('#uerr').textContent || !$('#gate').hidden);
+function state() {
+  return {head: $('#stampBox').textContent.trim(), conf: $('#pct').textContent, conf_low: $('#pct').classList.contains('low'),
+          v: $('#vcard').dataset.v, res: $('#res').classList.contains('show'), lang: $('#langline').textContent,
+          notice_hidden: $('#bnnote').hidden, notice: $('#bnnote').textContent, vsub: $('#vsub').textContent,
+          uerr: $('#uerr').textContent, gate_hidden: $('#gate').hidden, gate: $('#gate').innerText,
+          gate_danger: $('#gate').classList.contains('danger'), cmp_cols: d.querySelectorAll('#cmp .cmpcol').length,
+          cmp_hidden: $('#cmpcard').hidden, src: $('#srcbox').textContent, srcstatus: $('#srcstatus').textContent,
+          why_real: d.querySelectorAll('#both .cols > div:first-child li').length,
+          why_fake: d.querySelectorAll('#both .cols > div:last-child li').length,
+          more_open: $('#more').open, pbar_hidden: $('#pbar').hidden};
+}
+async function check(input, isUrl) {
   $('#mode [data-m=' + (isUrl ? 'url' : 'text') + ']').click();
   if (isUrl) $('#url').value = input; else { $('#txt').value = input; $('#txt').dispatchEvent(new Event('input')) }
-  $('#cmpchk').checked = !!compare; $('#uerr').textContent = ''; $('#res').classList.remove('show');
   $('#go').click();
-  await until(() => !$('#go').disabled && ($('#res').classList.contains('show') || $('#uerr').textContent), 'result');
+  await sleep(50);
+  await until(done, 'result');
   await sleep(300);
-  return {stamp: ($('#stampBox').textContent || '').trim(), pct: $('#pct').textContent,
-          lang: $('#langline').textContent, notice_hidden: $('#bnnote').hidden, notice: $('#bnnote').textContent,
-          vsub: $('#vsub').textContent, uerr: $('#uerr').textContent, cmp_hidden: $('#cmpcard').hidden,
-          cmp_cols: d.querySelectorAll('#cmp .cmpcol').length, src: $('#srcbox').textContent,
-          tok: $('#tokhead').textContent};
+  return state();
+}
+async function anyway() {               // press "Analyze anyway" / "Analyze the text anyway" on the gate
+  $('#gatego').click(); await sleep(50); await until(done, 'result after Analyze anyway'); await sleep(200); return state();
 }
 const view = v => { w.location.hash = v; return sleep(400) };
-const visible = () => [...d.querySelectorAll('.view.on, aside, .top')].map(e => e.innerText).join('\n');
+const visible = () => [...d.querySelectorAll('.view.on, header, footer')].map(e => e.innerText).join('\n');
+// Layout at one screen size: horizontal scrolling, elements sticking out, tap targets under 44 px,
+// and whether the whole verdict card is on screen after a check (the page scrolls to it).
+function layout(page) {
+  const vw = d.documentElement.clientWidth, o = {page, scroll_x: d.documentElement.scrollWidth - vw, wide: [], small: []};
+  for (const e of d.querySelectorAll('body *')) {
+    const r = e.getBoundingClientRect(); if (!r.width || e.closest('[hidden]') || getComputedStyle(e).visibility === 'hidden') continue;
+    if (r.right > vw + 1 && !e.closest('.tw')) o.wide.push(e.tagName + '#' + e.id + '.' + e.className + ' ' + Math.round(r.right));
+    const tap = e.matches('button, select, input, textarea, summary, nav a, a.brand') && !e.closest('details:not([open]) > :not(summary)');
+    if (tap && (r.height < 44 || r.width < 44)) o.small.push(e.tagName + '#' + e.id + ' "' + (e.textContent || '').trim().slice(0, 20) + '" ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  }
+  return o;
+}
+async function screen(width, height) {
+  await load(width, height); w.localStorage.clear(); await load(width, height);
+  const L = {width, pages: []};
+  L.pages.push(layout('check (empty)'));
+  $('#mode [data-m=url]').click(); L.pages.push(layout('check (link tab)'));
+  await check(CFG.english, false);
+  await sleep(900);                                      // smooth scroll to the verdict card
+  const r = $('#vcard').getBoundingClientRect();
+  L.verdict = {top: Math.round(r.top), bottom: Math.round(r.bottom), viewport: w.innerHeight};
+  L.pages.push(layout('check (result)'));
+  $('#more').open = true; await sleep(100); L.pages.push(layout('check (more details open)'));
+  await check(CFG.lookalike, true); L.pages.push(layout('check (red link warning)'));
+  for (const v of ['history', 'about']) { await view(v); if (v === 'about') await sleep(1200); L.pages.push(layout(v)) }
+  return L;
+}
 async function run() {
-  await load();
+  await load(1280, 900);
   w.localStorage.clear();                       // throw-away profile anyway; start with empty history
   await load();
-  OUT.english = await check(CFG.english, false, false);
-  OUT.uncertain = await check(CFG.uncertain, false, false);
-  OUT.compare = await check(CFG.reuters, false, true);
-  OUT.bangla = await check(CFG.bangla, false, false);
-  OUT.lookalike_en = await check(CFG.lookalike, true, false);
-  // history: everything above except the failed link is saved, newest first, and can be searched
+  OUT.english = await check(CFG.english, false);
+  OUT.lowconf = await check(CFG.lowconf, false);
+  OUT.compare = await check(CFG.reuters, false);
+  OUT.bangla = await check(CFG.bangla, false);
+  OUT.short = await check(CFG.short, false);
+  OUT.lookalike = await check(CFG.lookalike, true);
+  OUT.lookalike_forced = await anyway();
+  OUT.unknown = await check(CFG.unknown, true);
+  OUT.unknown_forced = await anyway();
+  OUT.bad_link = await check('not a link', true);
+  // history: the 5 text checks are saved, newest first; gate warnings and failed links are not
   const H = JSON.parse(w.localStorage.getItem('whyfake_history_v1') || '[]');
-  OUT.history_store = H.map(h => ({v: h.v, lang: h.lang, text: h.text.slice(0, 30), cmp: !!h.cmp}));
+  OUT.history_store = H.map(h => ({v: h.v, c: h.c, lang: h.lang, text: h.text.slice(0, 30), cmp: !!h.cmp}));
   await view('history');
-  OUT.history_items = d.querySelectorAll('#hlist .item').length;
-  $('#hq').value = 'Senators'; $('#hq').dispatchEvent(new Event('input'));
-  OUT.history_search = d.querySelectorAll('#hlist .item').length;
-  $('#hf').value = 'unsure'; $('#hf').dispatchEvent(new Event('change'));
-  OUT.history_filter = d.querySelectorAll('#hlist .item').length;
-  $('#hq').value = ''; $('#hf').value = 'all'; $('#hq').dispatchEvent(new Event('input'));
+  const n = () => d.querySelectorAll('#hlist .item').length, setf = v => { $('#hf').value = v; $('#hf').dispatchEvent(new Event('change')); return n() };
+  OUT.history_items = n(); OUT.history_sum = $('#hsum').textContent;
+  $('#hq').value = 'Senators'; $('#hq').dispatchEvent(new Event('input')); OUT.history_search = n();
+  $('#hq').value = ''; OUT.history_filter = {real: setf('real'), fake: setf('fake'), low: setf('low'), none: setf('none')};
+  OUT.history_options = [...d.querySelectorAll('#hf option')].map(o => o.textContent);
+  setf('all');
+  // old history entries with the retired "Uncertain" verdict are converted with the 0.50 rule
+  w.localStorage.setItem('whyfake_history_v1', JSON.stringify([{id: 1, ts: Date.now(), text: 'old', v: 'unsure', conf: 55, real_conf: 55, fake_conf: 45, model: 'v2'},
+                                                               {id: 2, ts: Date.now(), text: 'old2', v: 'unsure', conf: 58, real_conf: 42, fake_conf: 58, model: 'v2'}]));
+  await load(); await view('history');
+  OUT.migrated = [...d.querySelectorAll('#hlist .meta')].map(e => e.textContent.split(' · ').slice(0, 2).join(' · '));
+  w.localStorage.clear(); await load();
   // switch the interface to Bangla
-  await view('analyze');
-  await check(CFG.bangla, false, false);       // a result on screen, then switch: it must be redrawn
+  await check(CFG.bangla, false);              // a result on screen, then switch: it must be redrawn
   $('#lang').click(); await sleep(300);
-  OUT.bn_redrawn = {stamp: $('#stampBox').textContent, vsub: $('#vsub').textContent, notice: $('#bnnote').textContent};
-  OUT.bn_lookalike = await check(CFG.lookalike, true, false);
-  OUT.bn_bangla = await check(CFG.bangla, false, false);
-  OUT.bn_uncertain = await check(CFG.uncertain, false, false);
-  OUT.bn_text = {analyze: visible()};
-  for (const v of ['dashboard', 'claims', 'history', 'models', 'learn', 'admin']) {
-    await view(v); if (v === 'models' || v === 'admin') await sleep(1500); OUT.bn_text[v] = visible();
-  }
+  OUT.bn_redrawn = state();
+  OUT.bn_lookalike = await check(CFG.lookalike, true);
+  OUT.bn_lookalike_forced = await anyway();
+  OUT.bn_bangla = await check(CFG.bangla, false);
+  OUT.bn_short = await check(CFG.short, false);
+  OUT.bn_lowconf = await check(CFG.lowconf, false);
+  $('#more').open = true; await sleep(100);
+  OUT.bn_text = {check: visible()};
+  OUT.bn_unknown = await check(CFG.unknown, true);
+  OUT.bn_text.gate = visible();
+  for (const v of ['history', 'about']) { await view(v); if (v === 'about') await sleep(1500); OUT.bn_text[v] = visible() }
   OUT.bn_src = CFG.src.map(x => w.srcT(x));
   const trS = w.eval('trS'); OUT.bn_trS = CFG.server_msgs.map(m => trS(m));
   $('#lang').click(); await sleep(200);
-  OUT.back_to_english = $('#nav [data-v=analyze] b').textContent;
+  OUT.back_to_english = $('#nav [data-v=check]').textContent;
+  // layout at a phone width and a laptop width
+  OUT.layout = [await screen(375, 812), await screen(1280, 900)];
 }
 run().catch(e => OUT.error = String(e && e.stack || e)).finally(() =>
   fetch('/__result__', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(OUT)}));
@@ -400,20 +512,28 @@ class BrowserTests(unittest.TestCase):
     def setUpClass(cls):
         edge = next(p for p in EDGE_PATHS if os.path.exists(p))
         tmp = tempfile.mkdtemp(prefix="whyfake_test_")
-        cfg = {"base": "", "english": ENGLISH_TEXT, "uncertain": UNCERTAIN_TEXT, "reuters": REUTERS_TEXT,
-               "bangla": BANGLA_TEXT, "lookalike": next(iter(LOOKALIKES)),
+        cfg = {"base": "", "english": ENGLISH_TEXT, "lowconf": LOW_CONF_TEXT, "reuters": REUTERS_TEXT,
+               "bangla": BANGLA_TEXT, "short": "Breaking news today", "lookalike": next(iter(LOOKALIKES)),
+               "unknown": "https://news.example.invalid/story/1",
                "src": [source_check.check_url(u) for u in SRC_EXAMPLES],
                "server_msgs": ["Could not find the website x.invalid. Check the link for typos.",
                                "The page was not found on bbc.com (HTTP 404). Check the link.",
                                "Please enter at least 10 characters, or paste a link.",
-                               "Bangla model is trained on news from 2018-2020; results on recent news may be less reliable."]}
+                               "Bangla model is trained on news from 2018-2020; results on recent news may be less reliable.",
+                               "This is not a valid web address. A link looks like https://www.example.com/news/story",
+                               "“bbc” is not a real website name (it should look like example.com). Check the link.",
+                               "This page doesn't look like a news article: it has no headline. Paste the article text instead.",
+                               "This page doesn't look like a news article: it has only 80 words of text (a news "
+                               "article has at least 120). Paste the article text instead.",
+                               "This page doesn't look like a news article: WhyFake found no article text on it (it may "
+                               "be a homepage, a video, a paywall or a page built by JavaScript). Paste the article text instead."]}
         import threading
         result = {"done": threading.Event()}
         proxy = start_proxy(HARNESS.replace("__CFG__", json.dumps(cfg, ensure_ascii=False)), result)
         url = f"http://127.0.0.1:{proxy.server_address[1]}/__test__"
         # Throw-away profile in tmp; only our own local pages are opened.
         cmd = [edge, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
-               f"--user-data-dir={os.path.join(tmp, 'profile')}", url]
+               "--window-size=1400,1000", f"--user-data-dir={os.path.join(tmp, 'profile')}", url]
         edge_proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             finished = result["done"].wait(300)
@@ -427,60 +547,108 @@ class BrowserTests(unittest.TestCase):
         if not finished:
             raise RuntimeError("the test page did not finish in Edge within 300 s")
         cls.out = result["out"]
+        if os.environ.get("WHYFAKE_TEST_DUMP"):        # for debugging: save everything the page recorded
+            with open(os.environ["WHYFAKE_TEST_DUMP"], "w", encoding="utf-8") as fh:
+                json.dump(cls.out, fh, ensure_ascii=False, indent=1)
 
     def test_page_ran_without_errors(self):
         self.assertNotIn("error", self.out, self.out.get("error"))
         self.assertFalse(self.out.get("js_errors"), self.out.get("js_errors"))
 
-    def test_english_result_shown(self):
+    def test_verdict_card(self):
         r = self.out["english"]
-        self.assertIn(r["stamp"], ("LIKELY REAL", "LIKELY FAKE", "UNCERTAIN"))
-        self.assertIn("Language: English", r["lang"])
+        self.assertIn(r["head"], ("Likely real", "Likely fake"))
+        self.assertRegex(r["conf"], r"^(High|Medium|Low) confidence \(\d+(\.\d)?% (real|fake)\)$")
+        self.assertEqual(r["v"], "real" if r["head"] == "Likely real" else "fake")
+        self.assertIn("English", r["lang"])
         self.assertTrue(r["notice_hidden"])
+        self.assertFalse(r["more_open"], "More details must be closed by default")
+        self.assertGreater(r["why_real"] + r["why_fake"], 0)
+        self.assertLessEqual(max(r["why_real"], r["why_fake"]), 5, "Why shows the top 5 words per side")
+        self.assertEqual(r["srcstatus"], "")             # text input: no source line
 
-    def test_uncertain_stamp(self):
-        r = self.out["uncertain"]
-        self.assertEqual(r["stamp"], "UNCERTAIN")
-        self.assertIn("between 40% and 60%", r["vsub"])
+    def test_low_confidence_has_a_verdict(self):
+        r = self.out["lowconf"]
+        self.assertIn(r["head"], ("Likely real", "Likely fake"))
+        self.assertTrue(r["conf"].startswith("Low confidence ("), r["conf"])
+        self.assertTrue(r["conf_low"], "low confidence is shown in amber")
+        for k, o in self.out.items():
+            if isinstance(o, dict) and "head" in o:
+                self.assertNotIn("Uncertain", o["head"] + o["conf"] + o["vsub"], k)
 
-    def test_compare_columns(self):
+    def test_not_enough_text(self):
+        r = self.out["short"]
+        self.assertEqual(r["head"], "Not enough text to judge")
+        self.assertEqual(r["v"], "none")
+        self.assertEqual(r["conf"], "")
+        self.assertIn("fewer than 4", r["vsub"])
+
+    def test_compare_inside_more_details(self):
         r = self.out["compare"]
         self.assertFalse(r["cmp_hidden"])
         self.assertEqual(r["cmp_cols"], 2)
+        self.assertFalse(r["more_open"])
 
     def test_bangla_notice_shown(self):
         r = self.out["bangla"]
-        self.assertIn("বাংলা", r["lang"])
+        self.assertIn("Bangla", r["lang"])
         self.assertFalse(r["notice_hidden"])
         self.assertIn("2018-2020", r["notice"])
+        self.assertEqual(r["cmp_cols"], 0)               # compare is English-only: a note instead
 
-    def test_lookalike_link_message(self):
-        r = self.out["lookalike_en"]
-        self.assertIn("Could not find the website", r["uerr"])
-        self.assertIn("Lookalike of Prothom Alo", r["uerr"])
+    def test_link_gate(self):
+        o = self.out
+        r = o["lookalike"]                               # red warning, nothing analysed or downloaded
+        self.assertFalse(r["gate_hidden"])
+        self.assertTrue(r["gate_danger"])
+        self.assertIn("This link imitates Prothom Alo. It is not Prothom Alo's official website.", r["gate"])
+        self.assertIn("Analyze the text anyway", r["gate"])
+        self.assertFalse(r["res"])
+        self.assertIn("Could not find the website", o["lookalike_forced"]["uerr"])   # after "anyway"
+        self.assertIn("Lookalike of Prothom Alo", o["lookalike_forced"]["uerr"])
+        r = o["unknown"]                                 # amber warning
+        self.assertFalse(r["gate_hidden"])
+        self.assertFalse(r["gate_danger"])
+        self.assertIn("This site is not in our list of recognised news portals.", r["gate"])
+        self.assertIn("Analyze anyway", r["gate"])
+        self.assertIn("Could not find the website", o["unknown_forced"]["uerr"])
+        self.assertIn("not a valid web address", o["bad_link"]["uerr"])
 
-    def test_history_saved_and_searchable(self):
-        store = self.out["history_store"]
-        self.assertEqual(len(store), 4, store)             # 4 text checks; the failed link is not saved
-        self.assertEqual(store[0]["lang"], "bn")           # newest first
-        self.assertTrue(store[1]["cmp"])                   # compare result kept
-        self.assertEqual(self.out["history_items"], 4)
-        self.assertEqual(self.out["history_search"], 1)    # search "Senators"
-        self.assertEqual(self.out["history_filter"], 1)    # ... and filter "Uncertain"
+    def test_history_saved_searchable_filterable(self):
+        o, store = self.out, self.out["history_store"]
+        self.assertEqual(len(store), 5, store)             # 5 text checks; gates and failed links are not saved
+        self.assertEqual(store[1]["lang"], "bn")           # newest first: [short, bangla, reuters, lowconf, english]
+        self.assertEqual(store[0]["v"], "none")
+        self.assertTrue(store[2]["cmp"])                   # compare result kept
+        self.assertTrue(all(h["v"] in ("real", "fake", "none") for h in store))
+        self.assertEqual(o["history_items"], 5)
+        self.assertEqual(o["history_search"], 1)           # search "Senators"
+        f = o["history_filter"]
+        self.assertEqual(f["real"], sum(h["v"] == "real" for h in store))
+        self.assertEqual(f["fake"], sum(h["v"] == "fake" for h in store))
+        self.assertEqual(f["low"], sum(h["c"] == "low" for h in store))
+        self.assertGreaterEqual(f["low"], 1)
+        self.assertEqual(f["none"], 1)
+        self.assertNotIn("Uncertain", " ".join(o["history_options"]))
+        self.assertEqual(o["migrated"], ["Likely real · Low confidence (55% real)",
+                                         "Likely fake · Low confidence (58% fake)"])
 
     def test_bangla_interface_everywhere(self):
         o = self.out
-        self.assertEqual(o["bn_redrawn"]["stamp"], "সম্ভবত আসল" if o["bangla"]["stamp"] == "LIKELY REAL"
-                         else {"LIKELY FAKE": "সম্ভবত ভুয়া", "UNCERTAIN": "অনিশ্চিত"}[o["bangla"]["stamp"]])
+        bn_head = {"Likely real": "সম্ভবত আসল", "Likely fake": "সম্ভবত ভুয়া"}
+        self.assertEqual(o["bn_redrawn"]["head"], bn_head[o["bangla"]["head"]])
+        self.assertIn("আস্থা", o["bn_redrawn"]["conf"])
         self.assertIn("বাংলা মডেলটি", o["bn_redrawn"]["notice"])
-        self.assertIn("নকল", o["bn_lookalike"]["uerr"])
-        self.assertIn("খুঁজে পাওয়া যায়নি", o["bn_lookalike"]["uerr"])
-        self.assertEqual(o["bn_uncertain"]["stamp"], "অনিশ্চিত")
+        self.assertIn("নকল", o["bn_lookalike"]["gate"])
+        self.assertIn("খুঁজে পাওয়া যায়নি", o["bn_lookalike_forced"]["uerr"])
+        self.assertEqual(o["bn_short"]["head"], "বিচার করার মতো যথেষ্ট লেখা নেই")
+        self.assertIn("কম আস্থা", o["bn_lowconf"]["conf"])
+        self.assertIn("তালিকায় নেই", o["bn_unknown"]["gate"])
         for page, text in o["bn_text"].items():
             for phrase in ENGLISH_UI:
                 with self.subTest(page=page, phrase=phrase):
                     self.assertNotIn(phrase, text)
-        self.assertEqual(o["back_to_english"], "Analyze")
+        self.assertEqual(o["back_to_english"], "Check")
 
     def test_bangla_source_check_text(self):
         for x, t in zip([source_check.check_url(u) for u in SRC_EXAMPLES], self.out["bn_src"]):
@@ -490,6 +658,18 @@ class BrowserTests(unittest.TestCase):
                 self.assertRegex(t["reason"], "[\u0980-\u09FF]")
         for m in self.out["bn_trS"]:
             self.assertRegex(m, "[\u0980-\u09FF]", m)
+
+    def test_layout_phone_and_laptop(self):
+        for L in self.out["layout"]:
+            for p in L["pages"]:
+                with self.subTest(width=L["width"], page=p["page"]):
+                    self.assertLessEqual(p["scroll_x"], 0, "horizontal scrolling")
+                    self.assertEqual(p["wide"], [], "elements wider than the screen")
+                    self.assertEqual(p["small"], [], "tap targets smaller than 44 px")
+            with self.subTest(width=L["width"], check="verdict card on screen after Check"):
+                v = L["verdict"]
+                self.assertGreaterEqual(v["top"], 0, v)
+                self.assertLessEqual(v["bottom"], v["viewport"], v)
 
 
 # ==================================================================================================

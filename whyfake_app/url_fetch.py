@@ -3,8 +3,13 @@ url_fetch.py  --  download a news article from a link and extract its text
 =========================================================================
 Used by the WhyFake app (URL input) and by scripts/12_url_latency.py.
 
-fetch_article(url) returns {"url", "final_url", "title", "text", "date", "words",
+fetch_article(url) returns {"url", "final_url", "title", "text", "date", "pagetype", "words",
 "fetch_ms", "extract_ms"} or raises FetchError with a message a user can act on.
+validate_link(url) is the app's first step for a link (format only, nothing downloaded).
+not_article_reason(article) is the app's last step: is the downloaded page a news article?
+
+The app's order for a link (since 2026-11-25): validate_link -> source check
+(source_check.py, before any download) -> fetch_article -> not_article_reason -> model.
 
 How it works
   1. Check the link: it must start with http:// or https://.
@@ -23,11 +28,18 @@ How it works
      scripts/10_fetch_ood_articles.py). Fewer than 30 words of body text means
      the page is probably not an article (a homepage, a video page, a paywall or a
      page built by JavaScript), and the user is told to paste the text instead.
+  6. not_article_reason() (used by the app, not by scripts 12 and 14) is stricter: a news
+     article needs a headline AND at least 120 words of body text. If the page says what
+     it is (og:type, which trafilatura reads as "pagetype") and that is not an article
+     (e.g. "website" for a homepage, "video.other"), and the page also has no publication
+     date, it is not treated as an article either. Pages without og:type are judged on
+     headline + length alone.
 
 The download is done here, not with trafilatura.fetch_url(), because fetch_url()
 returns only None on any failure. Doing it here gives the user the reason.
 """
 
+import re
 import time
 import warnings
 from urllib.parse import urljoin, urlsplit
@@ -43,7 +55,10 @@ from trafilatura.downloads import create_pool  # noqa: E402
 TIMEOUT_S = 10.0
 MAX_REDIRECTS = 5
 MAX_BYTES = 5_000_000
-MIN_WORDS = 30
+MIN_WORDS = 30            # fewer -> no article text at all (scripts 12 and 14 use this limit)
+MIN_ARTICLE_WORDS = 120   # the app's news-article check (not_article_reason)
+ARTICLE_TYPES = {"article", "news", "newsarticle", "blogposting", "reportagenewsarticle"}
+NOT_ARTICLE = "This page doesn't look like a news article"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) WhyFake/1.0 (student fact-check app)",
     "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5",
@@ -68,6 +83,60 @@ def _check_link(url):
     if not ok:
         raise FetchError("Enter a full link that starts with http:// or https://")
     return parts.hostname
+
+
+def validate_link(url):
+    """Step 1 for a link: is it a well-formed web address? Returns the link (with https://
+    added if the user left it out) or raises FetchError. Nothing is downloaded.
+    Checks: http or https; a host name made of valid labels (letters, digits, hyphens,
+    not starting or ending with a hyphen, at most 63 characters each) with at least two
+    labels, and an ending (top-level domain) of 2+ letters, like example.com. Non-Latin
+    names (IDN) are checked in their punycode form. A bare IP address passes this format
+    check; the source check then marks it as not a news site."""
+    url = (url or "").strip()
+    if not url:
+        raise FetchError("Paste a link to a news article.")
+    if "://" not in url:
+        url = "https://" + url               # "bbc.com/news/..." -> "https://bbc.com/news/..."
+    bad = ("This is not a valid web address. A link looks like "
+           "https://www.example.com/news/story")
+    try:
+        parts = urlsplit(url)
+        parts.port                            # raises ValueError for a bad port
+        host = parts.hostname or ""
+    except ValueError:
+        raise FetchError(bad)
+    if parts.scheme not in ("http", "https"):
+        raise FetchError("Enter a full link that starts with http:// or https://")
+    if not host or any(c.isspace() for c in url):
+        raise FetchError(bad)
+    if re.fullmatch(r"[\d.]+", host) or ":" in host:          # IPv4 / IPv6 literal
+        return url
+    try:
+        ascii_host = host.rstrip(".").encode("idna").decode("ascii").lower()
+    except UnicodeError:
+        raise FetchError(bad)
+    labels = ascii_host.split(".")
+    ok = len(labels) >= 2 and all(re.fullmatch(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?", l) for l in labels)
+    tld = labels[-1]
+    if not ok or not (re.fullmatch(r"[a-z]{2,63}", tld) or re.fullmatch(r"xn--[a-z0-9-]{2,59}", tld)):
+        raise FetchError(f"“{host}” is not a real website name (it should look like example.com). "
+                         "Check the link.")
+    return url
+
+
+def not_article_reason(article):
+    """Step 3 for a link: None if the downloaded page looks like a news article,
+    else a short reason (shown after NOT_ARTICLE)."""
+    body_words = len((article.get("text") or "").split())
+    if not (article.get("title") or "").strip():
+        return "it has no headline"
+    if body_words < MIN_ARTICLE_WORDS:
+        return f"it has only {body_words} words of text (a news article has at least {MIN_ARTICLE_WORDS})"
+    kind = (article.get("pagetype") or "").strip().lower()
+    if kind and kind not in ARTICLE_TYPES and not article.get("date"):
+        return f"the page calls itself “{kind}”, not an article, and has no publication date"
+    return None
 
 
 def _status_message(status, host):
@@ -160,9 +229,10 @@ def fetch_article(url, timeout=TIMEOUT_S):
     text = ((doc or {}).get("text") or "").strip()
     words = len(text.split())
     if words < MIN_WORDS:
-        raise FetchError("Could not find article text on that page (it may be a homepage, a video, "
-                         "a paywall or a page built by JavaScript). Paste the article text instead.")
+        raise FetchError(NOT_ARTICLE + ": WhyFake found no article text on it (it may be a homepage, "
+                         "a video, a paywall or a page built by JavaScript). Paste the article text instead.")
     return {"url": url, "final_url": final_url, "title": title, "text": text,
             "date": ((doc or {}).get("date") or ""),          # publication date if the page has one
+            "pagetype": ((doc or {}).get("pagetype") or ""),  # og:type if the page has one
             "words": words + len(title.split()),
             "fetch_ms": round((t1 - t0) * 1000, 1), "extract_ms": round((t2 - t1) * 1000, 1)}

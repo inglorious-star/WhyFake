@@ -1,261 +1,325 @@
-<!doctype html><html lang="en" data-t="day"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WhyFake – Check a story before you share it</title><link rel="icon" href="data:,">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WhyFake – Check a story before you share it</title><link rel="icon" href="data:,">
 <style>
-/* Writing-style cue colours (not the model): --sen amber = sensational wording, --att blue-grey = attribution
-   wording. Red (--no) and green (--ok) are kept for the model's own Fake / Real verdict only. */
-:root{--sen:#c77700;--att:#5b6f86}:root[data-t=midnight],:root[data-t=neon]{--sen:#f2a93b;--att:#9fb2c8}
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--on:#fff}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-:root[data-t=day]{--bg:#eef1f6;--pn:#fff;--in:#f3f5fa;--ink:#14213d;--mu:#65708a;--ln:#dde2ec;--a:#2f5bff;--b:#7a4dff;--ok:#0c8f61;--no:#d42a48;--un:#b98100}
-:root[data-t=midnight]{--bg:#0b1020;--pn:#141b30;--in:#0f1528;--ink:#eef1ff;--mu:#9aa5c6;--ln:#263050;--a:#6f8cff;--b:#a77bff;--ok:#34d399;--no:#ff6b86;--un:#f5b83d;--on:#0b1020}
-:root[data-t=ocean]{--bg:#e4f5f8;--pn:#fff;--in:#f0fafc;--ink:#0b2a3a;--mu:#547788;--ln:#cde5eb;--a:#0b8fb0;--b:#13b5a2;--ok:#0b8a73;--no:#d42a48;--un:#b07a00}
-:root[data-t=sunset]{--bg:#fff0e8;--pn:#fff;--in:#fff7f3;--ink:#3a1a2c;--mu:#86596b;--ln:#f2d8cf;--a:#e2506b;--b:#ee8a38;--ok:#0c8f61;--no:#c9203f;--un:#a87000}
+/* WhyFake "Clean Newsroom" design (2026-11-25). System fonts only, so the page works offline.
+   Colour rule: --ok green and --no red ONLY for the model's verdict (and the red link warning);
+   --warn amber for warnings and low confidence (--warn-ink when amber is text: #B26A00 is 4.0:1 on
+   the background, below 4.5:1); --cue blue-grey for the hand-written writing-style cues. */
+:root{--bg:#FAF8F3;--card:#FFFFFF;--ink:#1A1A1A;--mu:#5F5B53;--rule:#E5E1D8;--rule2:#CFC9BC;--ok:#1E7F4F;--no:#B3261E;
+ --warn:#B26A00;--warn-ink:#8A5300;--cue:#4A5D73;--tint-no:#FBEDEB;--tint-warn:#FBF3E6;--tint-cue:#EEF1F5;--btn:#1A1A1A;--btn-ink:#FAF8F3;
+ --serif:Georgia,"Times New Roman","Noto Serif Bengali","Noto Sans Bengali","Nirmala UI",serif;
+ --sans:system-ui,"Segoe UI","Noto Sans Bengali","Nirmala UI",sans-serif}
+:root[data-theme=dark]{--bg:#161513;--card:#1F1E1B;--ink:#EDEAE3;--mu:#A8A398;--rule:#34322D;--rule2:#4A473F;--ok:#5CC392;--no:#F08A80;
+ --warn:#E0A044;--warn-ink:#E0A044;--cue:#9DB0C6;--tint-no:#3A2220;--tint-warn:#3A2E1A;--tint-cue:#262B31;--btn:#EDEAE3;--btn-ink:#161513;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:15px/1.55 "Hind Siliguri","Noto Sans Bengali","Nirmala UI","Vrinda",system-ui,sans-serif;background:var(--bg);color:var(--ink);transition:background .3s}
-h1,h2,h3,.disp{font-family:"Bricolage Grotesque","Hind Siliguri",system-ui,sans-serif;letter-spacing:-.01em}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.55 var(--sans);background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+:lang(bn) body,[lang=bn]{font-family:"Noto Sans Bengali","Nirmala UI",system-ui,"Segoe UI",sans-serif}
+h1,h2,h3,.serif{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;line-height:1.2}
+h1{font-size:clamp(28px,6vw,38px);margin:28px 0 6px}
+h2{font-size:22px;margin:30px 0 8px;padding-top:18px;border-top:1px solid var(--rule)}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 10px}a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:2px solid var(--a);outline-offset:2px}
-.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.app{display:grid;grid-template-columns:244px 1fr;min-height:100dvh}
-aside{position:sticky;top:env(safe-area-inset-top,0px);height:100dvh;padding:20px 14px;background:var(--pn);border-right:1px solid var(--ln);display:flex;flex-direction:column;gap:22px}
-.brand{display:flex;align-items:center;gap:11px;font:800 21px "Bricolage Grotesque",sans-serif;padding:0 8px}
-.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;color:var(--on)}
-.logo .i{width:23px;height:23px}
-nav{display:flex;flex-direction:column;gap:3px}
-nav button{display:flex;align-items:center;gap:12px;border:0;background:none;padding:11px 12px;border-radius:11px;color:var(--mu);font-weight:600;text-align:left}
-nav button:hover{background:var(--in);color:var(--ink)}
-nav button.on{background:var(--a);color:var(--on)}
-.tipc{margin-top:auto;padding:14px;border-radius:14px;background:var(--in);border:1px solid var(--ln);font-size:13px;color:var(--mu)}
-.tipc b{display:block;color:var(--ink);margin-bottom:3px}
-main{padding:22px 32px 56px;max-width:1120px;width:100%}
-.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px;color:var(--mu);font-size:13px}
-.sp{flex:1}
-.xp{min-width:158px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:6px 12px;font-size:12px}
-.xp div{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}
-.xp i{display:block;height:5px;background:var(--in);border-radius:9px;margin-top:4px;overflow:hidden}
-.xp em{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .6s}
-.sw{display:flex;gap:7px}.sw button{width:24px;height:24px;border-radius:50%;border:2px solid var(--pn);box-shadow:0 0 0 1px var(--ln)}
-.sw button.on{box-shadow:0 0 0 2px var(--ink)}
+:focus-visible{outline:2px solid var(--cue);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.mu{color:var(--mu)}.small{font-size:14px}
+/* top bar */
+header{border-bottom:1px solid var(--rule);background:var(--bg)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding-top:6px;padding-bottom:6px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;min-height:44px;align-self:center;padding:6px 0;margin-right:auto}
+.wm{font:700 26px/1 var(--serif);letter-spacing:-.02em}
+.tag{font-size:14px;color:var(--mu)}
+nav{display:flex;gap:2px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;color:var(--mu);font-weight:600;border-bottom:2px solid transparent}
+nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.tools{display:flex;gap:6px}
+.tbtn{min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--rule2);background:var(--card);border-radius:8px;font-weight:600;font-size:15px}
+@media(max-width:600px){.tag{display:none}.bar{padding-top:4px}nav{order:3;width:100%;justify-content:flex-start;margin-left:-12px}.tools{margin-left:auto}}
+/* cards */
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.lead{color:var(--mu);margin-bottom:18px}
+.tabs{display:flex;border-bottom:1px solid var(--rule);margin:-6px -18px 14px;padding:0 10px}
+.tabs button{min-height:44px;padding:0 16px;border:0;background:none;color:var(--mu);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+label.fl{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mu);margin-bottom:6px}
+textarea,input[type=url],input[type=search],select{width:100%;background:var(--bg);border:1px solid var(--rule2);border-radius:8px;padding:11px 12px;min-height:44px;font-size:16px}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+.hint{font-size:14px;color:var(--mu);margin-top:6px}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--rule2);background:var(--card);border-radius:8px;font-weight:600;font-size:15px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{display:block;width:100%;margin-top:14px;min-height:52px;background:var(--btn);color:var(--btn-ink);border-color:var(--btn);font:700 19px var(--serif)}
+.btn.pri:disabled{opacity:.6;cursor:progress}
+.btn.dg{color:var(--no)}
+.linkbtn{background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;font-weight:600;color:inherit}
+.ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mu)}
+.ex .btn{font-size:14px;font-weight:500;padding:0 14px}
+details.opts{margin-top:10px;font-size:14px;color:var(--mu)}
+details.opts summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
+details.opts select{margin-top:4px;font-size:15px}
+.err{color:var(--no);font-size:15px;margin-top:10px}.err:empty{display:none}
+.gate{margin-top:14px;padding:14px 16px;border-radius:8px;border-left:4px solid var(--warn);background:var(--tint-warn)}
+.gate.danger{border-left-color:var(--no);background:var(--tint-no)}
+.gate .gt{font-weight:700;color:var(--warn-ink)}.gate.danger .gt{color:var(--no)}
+.gate p{margin:6px 0 0;font-size:15px}
+/* result */
+.res{display:none;margin-top:22px}.res.show{display:block}
+.verdict{border-top:4px solid var(--rule2);scroll-margin-top:8px}
+.verdict[data-v=real]{border-top-color:var(--ok)}.verdict[data-v=fake]{border-top-color:var(--no)}
+.kicker{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.vhead{font:700 clamp(34px,9vw,48px)/1.1 var(--serif);margin:6px 0 4px}
+.verdict[data-v=real] .vhead{color:var(--ok)}.verdict[data-v=fake] .vhead{color:var(--no)}
+.conf{font-size:18px;font-weight:600;margin:0}.conf.low{color:var(--warn-ink)}
+.pbar{margin:14px 0 4px}
+.pl{display:flex;justify-content:space-between;font-size:14px;color:var(--mu);margin-bottom:4px}
+.track{position:relative;height:10px;border-radius:5px;background:var(--rule);overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);transition:width .6s}
+.verdict[data-v=real] .track i{background:var(--ok)}.verdict[data-v=fake] .track i{background:var(--no)}
+.track b{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--card)}
+.srcst{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--rule);font-size:15px}
+.srcst:empty{display:none}
+.tagl{display:inline-block;padding:1px 8px;border:1.5px solid var(--cue);color:var(--cue);border-radius:99px;font-size:13px;font-weight:700}
+.tagl.unknown{border-color:var(--warn);color:var(--warn-ink)}.tagl.lookalike,.tagl.satire{border-color:var(--no);color:var(--no)}.tagl.invalid{border-color:var(--rule2);color:var(--mu)}
+.note{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--warn);background:var(--tint-warn);font-size:14px;border-radius:4px}
+.vsub{margin:12px 0 0;font-size:15px;color:var(--mu)}
+.why{margin-top:14px}
+.why h3{margin-top:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cols h4{font-size:14px;font-weight:700;margin-bottom:6px}
+.wl{list-style:none}.wl li{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.wl li span{overflow-wrap:anywhere}
+.wl li i{display:block;height:6px;border-radius:3px;background:var(--rule2)}
+@media(max-width:480px){.cols{grid-template-columns:1fr;gap:6px}}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+details.more{margin-top:14px;padding:0}
+details.more>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 18px;cursor:pointer;font:700 17px var(--serif)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"+";font:400 24px var(--sans);color:var(--mu)}
+details.more[open]>summary::after{content:"−"}
+.mb{padding:0 18px 18px}
+.mb section{border-top:1px solid var(--rule);padding-top:4px;margin-top:8px}
+.mb h3{margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}th{color:var(--mu);font-weight:600}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmpcol{border:1px solid var(--rule);border-radius:8px;padding:12px}
+.cmpcol .cv{font:700 22px var(--serif);margin:4px 0}.cmpcol .cv.real{color:var(--ok)}.cmpcol .cv.fake{color:var(--no)}
+@media(max-width:480px){.cmpgrid{grid-template-columns:1fr}}
+.marked{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:12px;max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+mark{background:var(--tint-warn);color:inherit;border-bottom:2px solid var(--warn);padding:0 1px}mark.g{background:var(--tint-cue);border-bottom-color:var(--cue)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid;margin:3px 4px 3px 0}
+.pill.bad{color:var(--warn-ink);border-color:var(--warn)}.pill.good{color:var(--cue);border-color:var(--cue)}
+.claim{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.claim span:first-child{overflow-wrap:anywhere}
+.badge{flex:none;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;border:1px solid}
+.badge.no{color:var(--warn-ink);border-color:var(--warn)}.badge.ok{color:var(--cue);border-color:var(--cue)}.badge.un{color:var(--mu);border-color:var(--rule2)}
+/* history */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.toolbar input{flex:2 1 200px}.toolbar select{flex:1 1 140px;width:auto}
+.hsum{font-size:15px;color:var(--mu);margin-bottom:12px}
+.item{display:grid;grid-template-columns:10px minmax(0,1fr) 44px;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--rule)}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--rule2)}.dot.real{background:var(--ok)}.dot.fake{background:var(--no)}
+.item p{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--mu);overflow-wrap:anywhere}
+.x{width:44px;height:44px;border:0;background:none;color:var(--mu);font-size:18px}
+.empty{text-align:center;color:var(--mu);padding:26px 8px}
+/* about */
+.about ol,.about ul{padding-left:22px;margin:0 0 10px}.about li{margin:4px 0}
+footer{margin:40px 0 24px;padding-top:14px;border-top:1px solid var(--rule);font-size:13px;color:var(--mu)}
 .view{display:none}.view.on{display:block}
-h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;font-weight:800;max-width:17ch}
-.lead{color:var(--mu);max-width:56ch;margin:10px 0 22px}
-h2{font-size:24px;font-weight:800;margin-bottom:4px}
-.card{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:22px}
-.card h3{font-size:16px;margin-bottom:10px}
-.seg{display:inline-flex;background:var(--in);border-radius:11px;padding:3px;margin-bottom:12px}
-.seg button{border:0;background:none;padding:6px 15px;border-radius:9px;font-weight:600;color:var(--mu)}.seg button.on{background:var(--pn);color:var(--ink);box-shadow:0 1px 3px #0002}
-.fh{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);margin-bottom:5px}
-textarea,input,select{width:100%;background:var(--in);border:1px solid var(--ln);border-radius:12px;padding:11px 14px}
-textarea{min-height:150px;resize:vertical}select option{color:#111}
-.hint{font-size:13px;color:var(--mu);min-height:20px;margin-top:5px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.row select{flex:1;min-width:200px;width:auto}
-.btn{border:1px solid var(--ln);background:var(--pn);padding:10px 18px;border-radius:12px;font-weight:600}.btn:hover{border-color:var(--a)}
-.btn.pri{background:var(--a);color:var(--on);border-color:var(--a);flex:1;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:16px}
-.btn.pri:disabled{opacity:.6}.btn.dg{color:var(--no)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;color:var(--mu);font-size:13px}
-.chip{border:1px solid var(--ln);background:var(--in);border-radius:99px;padding:3px 13px;font-size:13px}
-.res{display:none;grid-template-columns:1.15fr 1fr;gap:16px;margin-top:18px}.res.show{display:grid}.full{grid-column:1/-1}
-.verdict{position:relative;overflow:hidden;min-height:250px}
-.stamp{display:inline-block;font:800 34px "Bricolage Grotesque",sans-serif;padding:2px 20px;border:6px solid;border-radius:14px;transform:rotate(-6deg);animation:slam .5s cubic-bezier(.2,1.4,.4,1) both;margin:6px 0 14px}
-.stamp.real{color:var(--ok)}.stamp.fake{color:var(--no)}.stamp.unsure{color:var(--un)}
-@keyframes slam{0%{transform:rotate(-6deg) scale(2.6);opacity:0}60%{opacity:1}100%{transform:rotate(-6deg) scale(1)}}
-.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.big b{font:800 40px "Bricolage Grotesque",sans-serif;line-height:1}.big span{font-weight:600}
-.tip{font-size:13px;color:var(--mu);margin-top:6px}
-.bar{margin:9px 0;font-size:13px;color:var(--mu)}.bar i{display:block;height:9px;border-radius:9px;background:var(--in);margin-top:3px;overflow:hidden}.bar em{display:block;height:100%;width:0;transition:width 1s}
-#radar{width:100%;max-width:290px;display:block;margin:0 auto}
-.marked{background:var(--in);border-radius:12px;padding:13px 15px;max-height:200px;overflow:auto;white-space:pre-wrap;word-break:break-word}
-mark{background:color-mix(in srgb,var(--sen) 26%,transparent);color:inherit;border-radius:4px;padding:0 2px}mark.g{background:color-mix(in srgb,var(--att) 26%,transparent)}
-.pill{display:inline-block;padding:2px 11px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid;margin:3px 5px 3px 0}.pill.bad{color:var(--sen)}.pill.good{color:var(--att)}
-.claim{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--ln)}.claim:last-child{border:0}
-.badge{flex:none;border-radius:99px;padding:2px 11px;font-size:12px;font-weight:700;color:var(--on)}.badge.ok{background:var(--att)}.badge.no{background:var(--sen)}.badge.un{background:var(--mu)}
-.note.info{border-left-color:var(--a)}
-.note{margin-top:14px;padding:11px 14px;border-radius:12px;background:var(--in);border-left:4px solid var(--un);font-size:13px;color:var(--mu)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-.stat b{display:block;font:800 32px "Bricolage Grotesque",sans-serif;line-height:1.1}.stat span{font-size:13px;color:var(--mu)}
-.stat.ok b{color:var(--ok)}.stat.no b{color:var(--no)}.stat.un b{color:var(--un)}
-.two{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
-.chart{display:flex;align-items:flex-end;gap:10px;height:160px}.col{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:12px;color:var(--mu)}
-.stack{width:100%;max-width:44px;display:flex;flex-direction:column-reverse;border-radius:8px;overflow:hidden;min-height:3px}.stack s{display:block}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--ln);font-size:13px}th{color:var(--mu);font-weight:600}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.toolbar input{flex:2;min-width:160px}.toolbar select{flex:1;width:auto;min-width:130px}
-.item{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--ln)}.item:last-child{border:0}
-.dot{width:12px;height:12px;border-radius:50%}.dot.real{background:var(--ok)}.dot.fake{background:var(--no)}.dot.unsure{background:var(--un)}
-.item p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.meta{font-size:12px;color:var(--mu)}
-.x{border:0;background:none;color:var(--mu);font-size:17px}.empty{text-align:center;color:var(--mu);padding:30px 10px}
-.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mini div{background:var(--in);border-radius:12px;padding:12px;font-size:13px;color:var(--mu)}.mini b{display:block;font:800 22px "Bricolage Grotesque",sans-serif;color:var(--ink)}
-.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.learn .card{border-top:4px solid var(--a)}.learn .card:nth-child(even){border-top-color:var(--b)}.learn p{color:var(--mu);font-size:14px}
-.gate{max-width:330px;margin:14px auto;text-align:center}.gate input{margin:12px 0}
-.toast{position:fixed;bottom:80px;left:50%;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:99px;font-size:14px;transition:.3s;z-index:20}.toast.show{transform:translate(-50%,0)}
-@media(max-width:860px){
-.app{grid-template-columns:1fr}
-aside{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));flex-direction:row;z-index:10;border-right:0;border-top:1px solid var(--ln)}
-.brand,.tipc{display:none}nav{flex-direction:row;width:100%;justify-content:space-around}
-nav button{flex-direction:column;gap:2px;padding:6px 4px;font-size:10px;align-items:center;min-width:0}
-main{padding:16px 16px 100px}.res,.two{grid-template-columns:1fr}.mini{grid-template-columns:1fr}}
-:root[data-t=neon]{--bg:#06130f;--pn:#0e211a;--in:#0a1a14;--ink:#eafff4;--mu:#8fbfa6;--ln:#1f3d31;--a:#10b981;--b:#06b6d4;--ok:#34d399;--no:#ff5c8a;--un:#fbbf24;--on:#04140d}
-body{background:radial-gradient(60% 50% at 8% 0%,color-mix(in srgb,var(--a) 24%,transparent),transparent),radial-gradient(50% 45% at 100% 8%,color-mix(in srgb,var(--b) 22%,transparent),transparent),radial-gradient(45% 40% at 60% 100%,color-mix(in srgb,#ff7ab6 14%,transparent),transparent),var(--bg);background-attachment:fixed}
-.logo{box-shadow:0 10px 22px -8px var(--a)}
-.ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 6px 14px -6px var(--c1);flex:none}
-nav b{font-weight:600}
-nav button.on{background:linear-gradient(100deg,color-mix(in srgb,var(--a) 18%,var(--pn)),var(--pn));color:var(--ink);box-shadow:inset 3px 0 0 var(--a)}
-.card{box-shadow:0 20px 40px -30px color-mix(in srgb,var(--a) 60%,transparent)}
-.btn.pri{background:linear-gradient(120deg,var(--a),var(--b));border:0;box-shadow:0 12px 24px -12px var(--a)}
-.hero{position:relative;overflow:hidden;border-radius:26px;padding:32px 34px;margin-bottom:22px;background:linear-gradient(120deg,var(--a),var(--b) 62%,#ff7ab6);color:#fff;box-shadow:0 24px 44px -26px var(--a)}
-.hero h1{color:inherit;max-width:15ch}.hero .lead{color:inherit;opacity:.9;margin-bottom:0}
-.hero .emo{position:absolute;right:28px;top:18px;display:flex;gap:12px;font-size:46px}.hero .emo span:nth-child(2){margin-top:38px}
-:root[data-t=neon] .hero{color:#04140d}
-.stat{color:#fff;border:0;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--s1),var(--s2))}
-.stat b,.stat span{color:#fff!important}.stat em{position:absolute;right:14px;top:10px;font-size:30px;font-style:normal}
-.stat.t0{--s1:#4f6bff;--s2:#8a5cff}.stat.ok{--s1:#0fb37a;--s2:#12c4b0}.stat.no{--s1:#f0446a;--s2:#ff7a59}.stat.un{--s1:#f5a524;--s2:#f08a2c}
-.verdict[data-v=real]{background:linear-gradient(160deg,color-mix(in srgb,var(--ok) 18%,var(--pn)),var(--pn))}
-.verdict[data-v=fake]{background:linear-gradient(160deg,color-mix(in srgb,var(--no) 18%,var(--pn)),var(--pn))}
-.verdict[data-v=unsure]{background:linear-gradient(160deg,color-mix(in srgb,var(--un) 20%,var(--pn)),var(--pn))}
-.big-e{font-size:36px;line-height:1.2;margin-bottom:4px}
-@media(max-width:860px){.ic{width:30px;height:30px;font-size:16px}nav button.on{box-shadow:none}.hero{padding:22px}.hero .emo{display:none}}
-@media print{aside,.top,.btn,.toolbar{display:none!important}.app{display:block}.view{display:none!important}#v-history{display:block!important}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cmpcol{padding:12px 14px;border:1px solid var(--ln);border-radius:14px;background:var(--in)}.cmpcol .stamp{font-size:22px;border-width:4px;padding:1px 12px}.cmpchk{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mu);cursor:pointer}.uerr{color:var(--no);font-size:13px;margin-top:4px}.langtag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--in);border:1px solid var(--ln);color:var(--ink);margin-bottom:6px}.xrow{margin:6px 0}.xrow b{font-size:13px;margin-right:6px}.chip.toreal{border-color:var(--ok)}.chip.tofake{border-color:var(--no)}@media(max-width:720px){.cmpgrid{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:15px;transition:transform .25s;z-index:5;max-width:90vw}
+.toast.show{transform:translate(-50%,0)}
+@media print{header,.btn,.tbtn,.toolbar,.x,footer,.acts,.opts{display:none!important}.view{display:none!important}#v-history{display:block!important}body{background:#fff}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/></symbol>
-<symbol id="i-scan" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
-<symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></symbol>
-<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></symbol>
-<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
-<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z"/></symbol>
-<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol></defs></svg>
-<div class="app">
-<aside><div class="brand"><span class="logo"><svg class="i"><use href="#i-shield"/></svg></span>WhyFake</div>
-<nav id="nav">
-<button class="on" data-v="analyze"><span class="ic" style="--c1:#4f6bff;--c2:#7a4dff">🔎</span><b>Analyze</b></button>
-<button data-v="dashboard"><span class="ic" style="--c1:#06b6d4;--c2:#3b82f6">📊</span><b>Dashboard</b></button>
-<button data-v="claims"><span class="ic" style="--c1:#f59e0b;--c2:#f97316">🧩</span><b>Claims</b></button>
-<button data-v="history"><span class="ic" style="--c1:#8b5cf6;--c2:#ec4899">🕘</span><b>History</b></button>
-<button data-v="models"><span class="ic" style="--c1:#10b981;--c2:#06b6d4">🧪</span><b>Models</b></button>
-<button data-v="learn"><span class="ic" style="--c1:#eab308;--c2:#f59e0b">💡</span><b>Learn</b></button>
-<button data-v="admin"><span class="ic" style="--c1:#64748b;--c2:#334155">⚙️</span><b>System</b></button></nav>
-<div class="tipc"><b data-bn="আজকের পরামর্শ">Tip of the day</b><span id="dtip"></span></div></aside>
-<main>
-<div class="top"><span id="clock"></span><div class="sp"></div>
-<div class="xp"><div><span id="lvl"></span><span id="strk"></span></div><i><em id="xpbar"></em></i></div>
-<button class="chip" id="lang">বাংলা</button><div class="sw" id="sw"><button data-t="day" title="Day" style="background:linear-gradient(135deg,#2f5bff,#7a4dff)"></button><button data-t="midnight" title="Midnight" style="background:linear-gradient(135deg,#0b1020,#6f8cff)"></button><button data-t="ocean" title="Ocean" style="background:linear-gradient(135deg,#0b8fb0,#13b5a2)"></button><button data-t="sunset" title="Sunset" style="background:linear-gradient(135deg,#e2506b,#ee8a38)"></button><button data-t="neon" title="Neon" style="background:linear-gradient(135deg,#10b981,#06b6d4)"></button></div></div>
+<header><div class="wrap bar">
+<a class="brand" href="#check"><span class="wm">WhyFake</span><span class="tag" data-bn="শেয়ার করার আগে খবরটি যাচাই করুন">Check a story before you share it</span></a>
+<nav id="nav" aria-label="Main"><a href="#check" data-v="check" data-bn="যাচাই">Check</a><a href="#history" data-v="history" data-bn="ইতিহাস">History</a><a href="#about" data-v="about" data-bn="পরিচিতি">About</a></nav>
+<div class="tools"><button class="tbtn" id="lang" lang="bn">বাংলা</button><button class="tbtn" id="theme" aria-label="Dark mode" title="Light / dark">◐</button></div>
+</div></header>
+<main class="wrap">
 
-<section class="view on" id="v-analyze">
-<div class="hero"><div class="emo"><span>📰</span><span>🔎</span><span>🛡️</span></div><h1>Check a story before you share it.</h1>
-<p class="lead" data-bn="ইংরেজি বা বাংলা শিরোনাম বা খবর পেস্ট করুন, অথবা খবরের লিংক দিন। WhyFake ভাষা চিনে নেয়, একটি প্রশিক্ষিত মডেল রায় দেয় ও কোন শব্দের কারণে রায় এল তা দেখায়, আলাদা একটি চেক লেখার ধরনের সতর্ক-চিহ্ন দেখায়, আর WhyFake যাচাই করার মতো দাবিগুলো তালিকা করে।">Paste an English or Bangla (বাংলা) headline or article, or give a link to one. WhyFake detects the language, a trained model gives a verdict and shows the words behind it, a separate check flags warning signs, and WhyFake lists the claims worth verifying.</p></div>
-<div class="card"><div class="seg" id="mode"><button class="on" data-m="text" data-bn="খবরের লেখা">News text</button><button data-m="url" data-bn="খবরের লিংক">Article URL</button></div>
-<div id="p-text"><div class="fh"><label for="txt" data-bn="শিরোনাম বা খবর">Headline or article</label><span id="wc">0 words</span></div><textarea id="txt" placeholder="Paste a news headline or article here, in English or বাংলা…" data-bn-ph="এখানে ইংরেজি বা বাংলায় খবরের শিরোনাম বা পুরো খবর পেস্ট করুন…" lang="bn"></textarea><div class="hint" id="hint"></div></div>
-<div id="p-url" hidden><div class="fh"><label for="url" data-bn="খবরের লিংক">Article link</label></div><input type="url" id="url" placeholder="https://news-site.com/article"><div class="hint" data-bn="WhyFake পাতাটি ডাউনলোড করে (সময়সীমা ১০ সেকেন্ড) এবং শিরোনাম ও খবরের লেখা পড়ে। পেওয়ালের পেছনের পাতা বা JavaScript দিয়ে তৈরি পাতা কাজ না-ও করতে পারে: তখন লেখাটি পেস্ট করুন।">WhyFake downloads the page (10-second limit) and reads the headline and article text. Paywalled pages or pages built by JavaScript may fail: then paste the text instead.</div><div class="uerr" id="uerr" role="alert"></div></div>
-<div class="row"><select id="model" aria-label="Model"><option value="v2" selected data-bn="মডেল: v2 লজিস্টিক রিগ্রেশন (ডিফল্ট, Reuters সংকেত বাদ)">Model: v2 Logistic Regression (default, Reuters cues removed)</option><option value="original" data-bn="মডেল: মূল লজিস্টিক রিগ্রেশন (পক্ষপাতদুষ্ট তুলনা-মডেল)">Model: Original Logistic Regression (biased baseline)</option><option value="short_view" data-bn="মডেল: শর্ট-ভিউ মডেল (শিরোনামেও প্রশিক্ষিত)">Model: Short-view model (trained on headlines too)</option></select><label class="cmpchk"><input type="checkbox" id="cmpchk"> <span data-bn="মূল বনাম v2 তুলনা">Compare original vs v2</span></label><button class="btn" id="clear">Clear</button><button class="btn pri" id="go">Check news</button></div>
-<div class="chips"><span data-bn="একটি উদাহরণ (ইংরেজি) চেষ্টা করুন:">Try an example:</span><button class="chip" data-ex="real" data-bn="সূত্র উল্লেখের ভাষা">Attribution wording</button><button class="chip" data-ex="fake" data-bn="ভুয়া-ধাঁচের">Fake-style</button><button class="chip" data-ex="mix" data-bn="চাঞ্চল্যকর ভাষা">Sensational wording</button></div></div>
+<section class="view on" id="v-check">
+<h1 data-bn="খবরটি কি আসল?">Is this story real?</h1>
+<p class="lead" data-bn="ইংরেজি বা বাংলা খবর পেস্ট করুন, অথবা লিংক দিন। একটি প্রশিক্ষিত মডেল রায় দেয় এবং কোন শব্দগুলোর কারণে, তা দেখায়।">Paste an English or Bangla news story, or a link to one. A trained model gives a verdict and shows the words behind it.</p>
+<div class="card">
+<div class="tabs" id="mode" role="tablist"><button class="on" data-m="text" role="tab" aria-selected="true" data-bn="লেখা">Text</button><button data-m="url" role="tab" aria-selected="false" data-bn="লিংক">Link</button></div>
+<div id="p-text"><label class="fl" for="txt"><span data-bn="শিরোনাম বা পুরো খবর">Headline or full article</span><span id="wc">0 words</span></label>
+<textarea id="txt" placeholder="Paste a news story here, in English or বাংলা…" data-bn-ph="এখানে ইংরেজি বা বাংলায় খবর পেস্ট করুন…"></textarea><div class="hint" id="hint"></div></div>
+<div id="p-url" hidden><label class="fl" for="url"><span data-bn="খবরের লিংক">Link to a news article</span></label>
+<input type="url" id="url" inputmode="url" autocomplete="off" placeholder="https://www.example.com/news/story">
+<div class="hint" data-bn="প্রথমে WhyFake দেখে লিংকটি কোনো পরিচিত সংবাদমাধ্যমের কি না, তারপর পাতাটি ডাউনলোড করে খবরের লেখা পড়ে।">WhyFake first checks whether the link is from a recognised news outlet, then downloads the page and reads the article.</div></div>
+<div class="err" id="uerr" role="alert"></div>
+<div class="gate" id="gate" hidden role="alert"></div>
+<button class="btn pri" id="go" data-bn="যাচাই করুন">Check</button>
+<div class="ex"><span data-bn="উদাহরণ:">Try:</span><button class="btn" data-ex="real" data-bn="সংবাদ প্রতিবেদন">News report</button><button class="btn" data-ex="fake" data-bn="ভাইরাল দাবি">Viral claim</button><button class="btn" data-ex="bn" lang="bn">বাংলা খবর</button></div>
+<details class="opts"><summary data-bn="মডেল বদলান">Change model</summary>
+<select id="model" aria-label="Model"><option value="v2" selected data-bn="v2 লজিস্টিক রিগ্রেশন (ডিফল্ট, Reuters সংকেত বাদ)">v2 Logistic Regression (default, Reuters cues removed)</option><option value="original" data-bn="মূল লজিস্টিক রিগ্রেশন (পক্ষপাতদুষ্ট তুলনা-মডেল)">Original Logistic Regression (biased baseline)</option><option value="short_view" data-bn="শর্ট-ভিউ মডেল (শিরোনামেও প্রশিক্ষিত)">Short-view model (trained on headlines too)</option></select>
+<div class="hint" data-bn="বাংলা লেখায় সবসময় বাংলা মডেল ব্যবহৃত হয়।">Bangla text always uses the Bangla model.</div></details>
+</div>
+
 <div class="res" id="res">
-<div class="card verdict"><h3 data-bn="রায়">Verdict</h3><div id="langline"></div><div id="stampBox"></div><div class="big"><b id="pct">0%</b><span id="vt"></span></div><div class="tip" id="vsub"></div>
-<div class="bar"><span data-bn="আসল">Real</span> <span id="rv"></span><i><em id="rb" style="background:var(--ok)"></em></i></div><div class="bar"><span data-bn="ভুয়া">Fake</span> <span id="fv"></span><i><em id="fb" style="background:var(--no)"></em></i></div><div class="note" id="bnnote" hidden></div></div>
-<div class="card"><h3 data-bn="লেখার ধরনের সংকেত">Writing-style cues</h3><div class="tip" style="margin:-6px 0 6px" data-bn="হাতে লেখা সহজ নিয়ম (বড় হাতের অক্ষর, &quot;!&quot;, ক্লিকবেইট শব্দ, নাম-উল্লেখ করা সূত্র)। এটি ML মডেল নয় এবং পরীক্ষিত নয়; এটি কখনো রায় বদলায় না।">Simple hand-written rules (capitals, "!", clickbait words, named sources). Not the ML model and not tested; they never change the verdict.</div><svg id="radar" viewBox="-35 -10 270 220" role="img" aria-label="Warning-sign radar"></svg><div class="tip" style="text-align:center" data-bn="আকৃতি যত বড়, সতর্ক-চিহ্ন তত বেশি।">A larger shape means more warning signs.</div></div>
-<div class="card full" id="srccard"><h3 data-bn="উৎস যাচাই">Source check</h3><div id="srcbox"></div><div class="row"><button class="btn" id="gnews" data-bn="বিশ্বস্ত খবরে এই শিরোনামটি খুঁজুন">Search this headline in trusted news</button></div><div class="tip" data-bn="লিংকটি কে প্রকাশ করেছে, তা শুধু ওয়েব ঠিকানা দেখে, WhyFake-এর সংবাদমাধ্যম তালিকার সঙ্গে মিলিয়ে বিচার করা হয়। এটি কখনো মডেলের রায় বদলায় না, আর পরিচিত সংবাদমাধ্যম হলেই খবরটি সত্য প্রমাণ হয় না। খোঁজ বোতামটি নতুন ট্যাবে Google News খোলে।">Who published the link, judged from its web address only, against WhyFake's list of news outlets. It never changes the model's verdict, and a known outlet does not prove a story is true. The search opens Google News in a new tab.</div></div>
-<div class="card full" id="cmpcard" hidden><h3 data-bn="তুলনা: মূল বনাম v2 লজিস্টিক রিগ্রেশন">Compare: original vs v2 Logistic Regression</h3><div id="cmp"></div></div>
-<div class="card full"><h3 data-bn="আপনার লেখা">Your text</h3><div class="tip" id="srcline" style="margin:-4px 0 8px"></div><div class="marked" id="marked"></div><div class="tip" data-bn="<mark>অ্যাম্বার</mark> চাঞ্চল্যকর ভাষা &nbsp; <mark class=&quot;g&quot;>নীল-ধূসর</mark> সূত্র উল্লেখের ভাষা (লেখার ধরনের সংকেত, মডেল নয়)"><mark>Amber</mark> sensational wording &nbsp; <mark class="g">Blue-grey</mark> attribution wording (writing-style cues, not the model)</div>
-<h3 style="margin:18px 0 6px" data-bn="কেন এই ফল">Why this result</h3><div class="tip" id="tokhead"></div><div id="tokens" style="margin:4px 0 10px"></div><div id="both"></div><div class="tip" data-bn="লেখার ধরনের সংকেত (হাতে লেখা নিয়ম, মডেল নয়; এগুলো রায় বদলায় না):">Writing-style cues (hand-written rules, not the model; they do not change the verdict):</div><div id="signals"></div></div>
-<div class="card full"><h3 data-bn="যাচাই করার মতো দাবি">Claims to verify</h3><div id="claims"></div><div class="row"><button class="btn" id="copy">Copy report</button><button class="btn" id="again">Check another</button></div>
-<div class="note" id="demo"></div></div></div></section>
+<article class="card verdict" id="vcard" data-v="none" aria-live="polite">
+<div class="kicker" id="langline"></div>
+<h2 class="vhead" id="stampBox" style="border:0;padding:0"></h2>
+<p class="conf" id="pct"></p>
+<div class="pbar" id="pbar"><div class="pl"><span id="rv"></span><span id="fv"></span></div><div class="track"><i id="rb"></i><b></b></div></div>
+<p class="srcst" id="srcstatus"></p>
+<p class="note" id="bnnote" hidden></p>
+<p class="vsub" id="vsub"></p>
+</article>
+<section class="card why" id="whycard"><h3 data-bn="কেন">Why</h3><p class="small mu" id="tokhead"></p><div id="both"></div></section>
+<div class="acts"><button class="btn" id="copy" data-bn="রিপোর্ট কপি করুন">Copy report</button><button class="btn" id="again" data-bn="আরেকটি যাচাই করুন">Check another</button></div>
+<details class="card more" id="more"><summary data-bn="আরও বিস্তারিত">More details</summary><div class="mb">
+<section><h3 data-bn="পূর্ণ ব্যাখ্যা">Full explanation</h3><p class="small mu" id="srcline"></p><p class="small" id="demo"></p><div id="fullx"></div>
+<p class="small mu" data-bn="প্রতিটি শব্দের প্রভাব = লেখায় শব্দটির TF-IDF মান × মডেলের সহগ। ধনাত্মক হলে আসলের দিকে, ঋণাত্মক হলে ভুয়ার দিকে।">Each word's push = its TF-IDF value in this text × the model's coefficient for it. Positive pushes toward real, negative toward fake.</p></section>
+<section id="srccard"><h3 data-bn="উৎস যাচাই">Source check</h3><div id="srcbox"></div><button class="btn" id="gnews" data-bn="বিশ্বস্ত খবরে এই শিরোনামটি খুঁজুন">Search this headline in trusted news</button>
+<p class="small mu" style="margin-top:8px" data-bn="শুধু ওয়েব ঠিকানা দেখে, WhyFake-এর প্রায় ১০০টি সংবাদমাধ্যমের তালিকার সঙ্গে মিলিয়ে। এটি মডেলের রায় বদলায় না, আর পরিচিত সংবাদমাধ্যম হলেই খবর সত্য প্রমাণ হয় না। খোঁজ বোতামটি নতুন ট্যাবে Google News খোলে।">Judged from the web address only, against WhyFake's list of about 100 news outlets. It never changes the model's verdict, and a known outlet does not prove a story is true. The search opens Google News in a new tab.</p></section>
+<section id="cmpcard"><h3 data-bn="তুলনা: মূল বনাম v2 মডেল">Compare: original vs v2 model</h3><div id="cmp"></div></section>
+<section><h3 data-bn="লেখার ধরনের সংকেত">Writing-style cues</h3><p class="small mu" data-bn="হাতে লেখা সহজ নিয়ম (বড় হাতের অক্ষর, &quot;!&quot;, ক্লিকবেইট শব্দ, সূত্রের উল্লেখ)। এটি ML মডেল নয়, পরীক্ষিতও নয়; এটি কখনো রায় বদলায় না।">Simple hand-written rules (capitals, "!", clickbait words, named sources). Not the ML model and not tested; they never change the verdict.</p>
+<div id="signals"></div><div class="marked" id="marked" style="margin-top:8px"></div>
+<p class="small mu" style="margin-top:6px" data-bn="<mark>অ্যাম্বার</mark> চাঞ্চল্যকর ভাষা · <mark class=&quot;g&quot;>নীল-ধূসর</mark> সূত্র উল্লেখের ভাষা"><mark>Amber</mark> sensational wording · <mark class="g">Blue-grey</mark> attribution wording</p>
+<h3 data-bn="যাচাই করার মতো দাবি">Claims to verify</h3><div id="claims"></div></section>
+</div></details>
+</div>
+</section>
 
-<section class="view" id="v-claims"><h2>Claim Explorer</h2><p class="lead" data-bn="আপনার সর্বশেষ বিশ্লেষণের দাবিগুলো দেখুন।">Review the claims from your latest analysis.</p><div class="card"><div id="claims2"><div class="empty" data-bn="🧩 এখানে দাবি দেখতে একটি বিশ্লেষণ চালান।">🧩 Run an analysis to see its claims here.</div></div></div><div class="note" data-bn="দাবির লেবেলগুলো একটি সহজ শব্দ-চেক থেকে আসে। বিশ্বস্ত সংবাদমাধ্যমে প্রমাণ খোঁজার সুবিধা পরিকল্পনাধীন।">Claim labels come from a simple wording check. Evidence lookup against trusted outlets is planned.</div></section>
-<section class="view" id="v-dashboard"><h2>Dashboard</h2><p class="lead" data-bn="এই ডিভাইসে আপনার কার্যকলাপ।">Your activity on this device.</p>
-<div class="stats" id="stats"></div>
-<div class="two"><div class="card"><h3 data-bn="গত ৭ দিন">Last 7 days</h3><div class="chart" id="chart"></div></div><div class="card"><h3 data-bn="সাম্প্রতিক যাচাই">Recent checks</h3><table><tbody id="recent"></tbody></table></div></div></section>
+<section class="view" id="v-history"><h1 data-bn="ইতিহাস">History</h1>
+<p class="lead" data-bn="প্রতিটি যাচাই তারিখ ও সময়সহ শুধু এই ব্রাউজারে সংরক্ষিত হয়। সার্ভার কখনো আপনার লেখা সংরক্ষণ করে না।">Each check is saved with its date and time in this browser only. The server never stores your text.</p>
+<div class="card"><p class="hsum" id="hsum"></p>
+<div class="toolbar"><input type="search" id="hq" placeholder="Search history…" data-bn-ph="ইতিহাসে খুঁজুন…" aria-label="Search history"><select id="hf" aria-label="Filter"><option value="all" data-bn="সব ফল">All results</option><option value="real" data-bn="সম্ভবত আসল">Likely real</option><option value="fake" data-bn="সম্ভবত ভুয়া">Likely fake</option><option value="low" data-bn="কম আস্থা">Low confidence</option><option value="none" data-bn="বিচার হয়নি">Not judged</option></select>
+<button class="btn" id="csv" data-bn="CSV এক্সপোর্ট">Export CSV</button><button class="btn dg" id="hclear" data-bn="সব মুছুন">Clear all</button></div>
+<div id="hlist"></div></div></section>
 
-<section class="view" id="v-history"><h2>History</h2><p class="lead" data-bn="প্রতিটি যাচাই তারিখ ও সময়সহ শুধু এই ব্রাউজারে সংরক্ষিত হয়। সার্ভার কখনো আপনার লেখা সংরক্ষণ করে না।">Each check is saved with its date and time in this browser only. The server never stores your text.</p>
-<div class="card"><div class="toolbar"><input type="search" id="hq" placeholder="Search history…" data-bn-ph="ইতিহাসে খুঁজুন…"><select id="hf"><option value="all" data-bn="সব ফল">All results</option><option value="real" data-bn="আসল">Real</option><option value="fake" data-bn="ভুয়া">Fake</option><option value="unsure" data-bn="অনিশ্চিত">Uncertain</option></select><button class="btn" id="csv" data-bn="CSV এক্সপোর্ট">Export CSV</button><button class="btn dg" id="hclear" data-bn="সব মুছুন">Clear all</button></div><div id="hlist"></div></div></section>
-
-<section class="view" id="v-models"><h2>Models</h2><p class="lead" data-bn="নিচের প্রতিটি সংখ্যা সার্ভারের ফলাফল-ফাইল থেকে আসে। সব মডেল TF-IDF + লজিস্টিক রিগ্রেশন। ইংরেজি মডেলগুলো ISOT ডেটাসেটে প্রশিক্ষিত (২০১৬–২০১৭ সালের খবর; আসল খবরগুলো Reuters-এর), বাংলা মডেল BanFakeNews-2.0-এ।">Every number below is loaded from the results files on the server. All models are TF-IDF + Logistic Regression. The English models are trained on the ISOT dataset (2016–2017 news; real articles from Reuters), the Bangla model on BanFakeNews-2.0.</p><div class="card"><h3 data-bn="ডিফল্ট মডেল: v2 লজিস্টিক রিগ্রেশন">Default model: v2 Logistic Regression</h3><p class="tip" style="margin-bottom:10px" data-bn="অন্য উৎসের খবরে পরীক্ষা, যা কোনো মডেল প্রশিক্ষণে দেখেনি (থিসিস পরীক্ষা M4)। F1-স্কোর (%), আসল = পজিটিভ ক্লাস, ৯৫% বুটস্ট্র্যাপ ব্যবধানসহ:">Tested on news from other sources that no model saw in training (thesis experiment M4). F1-score (%), real = positive class, with 95% bootstrap interval:</p><table><thead><tr><th data-bn="পরীক্ষার সেট">Test set</th><th data-bn="মূল LR">Original LR</th><th data-bn="v2 LR (ডিফল্ট)">v2 LR (default)</th><th data-bn="শর্ট-ভিউ">Short-view</th></tr></thead><tbody id="oodtab"><tr><td colspan="4" class="tip">Loading…</td></tr></tbody></table><p class="tip" id="oodrec" style="margin-top:8px"></p></div>
-<div class="card" style="margin-top:16px"><h3 data-bn="ঐচ্ছিক: শর্ট-ভিউ মডেল ছোট লেখা পড়ে">Optional: the short-view model reads short text</h3><p class="tip" style="margin-bottom:10px" data-bn="পুরো খবরে প্রশিক্ষিত মডেল ISOT-এর বেশিরভাগ আসল শিরোনামকে ভুয়া বলে। শর্ট-ভিউ মডেল শিরোনাম ও শুরুর বাক্য থেকেও শেখে। আলাদা রাখা ISOT পরীক্ষা-খবরে F1-স্কোর (%) (এর নিজস্ব ভাগ):">A model trained on full articles calls most real ISOT headlines fake. The short-view model also learns from titles and opening sentences. F1-score (%) on held-out ISOT test articles (its own split):</p><table><thead><tr><th data-bn="মডেলকে দেখানো অংশ">Input shown to the model</th><th data-bn="পুরো-খবর মডেল">Full-article model</th><th data-bn="শর্ট-ভিউ মডেল">Short-view model</th></tr></thead><tbody id="mtab"><tr><td colspan="3" class="tip">Loading…</td></tr></tbody></table><p class="tip" id="mrec" style="margin-top:8px"></p></div>
-<div class="card" style="margin-top:16px"><h3 data-bn="পক্ষপাত যাচাই: Reuters শর্টকাট বাদ দেওয়া">Bias audit: removing the Reuters shortcut</h3><p class="tip" style="margin-bottom:10px" data-bn="ISOT-এর ভেতরে থিসিসের লজিস্টিক রিগ্রেশন, ১০-ফোল্ড ক্রস-ভ্যালিডেশন, গড় ± SD (%):">Thesis Logistic Regression inside ISOT, 10-fold cross-validation, mean ± SD (%):</p><table><thead><tr><th data-bn="সংস্করণ">Version</th><th data-bn="অ্যাকুরেসি">Accuracy</th><th data-bn="প্রিসিশন">Precision</th><th data-bn="রিকল">Recall</th><th>F1</th></tr></thead><tbody id="cvtab"><tr><td colspan="5" class="tip">Loading…</td></tr></tbody></table></div>
-<div class="card" style="margin-top:16px"><h3 data-bn="বাংলা মডেল: BanFakeNews-2.0">Bangla model: BanFakeNews-2.0 (বাংলা)</h3><p class="tip" style="margin-bottom:10px" data-bn="লেখার ৩০%-এর বেশি অক্ষর বাংলা হলে এটি নিজে থেকেই ব্যবহৃত হয়। BanFakeNews-2.0-এ (Shibu, Mendeley Data, 2024) প্রশিক্ষিত TF-IDF + লজিস্টিক রিগ্রেশন। ডেটার বেশিরভাগ আসল খবর, তাই অ্যাকুরেসি নয়, ভুয়া ক্লাসের F1 দেখুন। ৫-ফোল্ড ক্রস-ভ্যালিডেশন, গড় ± SD (%):">Used automatically when more than 30% of the letters are Bangla. TF-IDF + Logistic Regression trained on BanFakeNews-2.0 (Shibu, Mendeley Data, 2024). The data is mostly real news, so look at the F1 of the fake class, not accuracy. 5-fold cross-validation, mean ± SD (%):</p><table><thead><tr><th data-bn="মডেল">Model</th><th data-bn="অ্যাকুরেসি">Accuracy</th><th>Macro-F1</th><th data-bn="F1 ভুয়া">F1 fake</th><th data-bn="F1 আসল">F1 real</th></tr></thead><tbody id="bntab"><tr><td colspan="5" class="tip">Loading…</td></tr></tbody></table><p class="tip" id="bnrec" style="margin-top:8px"></p></div>
-<div class="card" style="margin-top:16px"><h3 data-bn="রায় কীভাবে ঠিক হয়">How the verdict is decided</h3><p data-bn="মডেল একটি আসল-সম্ভাবনা দেয়। ৪০% বা কম → <b>সম্ভবত ভুয়া</b>। ৬০% বা বেশি → <b>সম্ভবত আসল</b>। মাঝামাঝি হলে → <b>অনিশ্চিত</b>, সম্ভাবনাসহ দেখানো হয়। ইংরেজি ও বাংলায় একই নিয়ম।">The model gives a real-probability. 40% or less → <b>Likely fake</b>. 60% or more → <b>Likely real</b>. In between → <b>Uncertain</b>, shown with the probability. Same for English and Bangla.</p><p style="margin-top:6px" data-bn="মডেল লেখার ৪টির কম শব্দ চিনলেও WhyFake <b>অনিশ্চিত</b> বলে। লেখার ধরনের সংকেত (রাডার, চিহ্নিত শব্দ, দাবির ট্যাগ) হাতে লেখা সহজ নিয়ম, পরামর্শ হিসেবে দেখানো হয়; এগুলো খবর সত্য কি না তা বলে না এবং কখনো রায় বদলায় না।">WhyFake also says <b>Uncertain</b> when the model knows fewer than 4 words in the text. The writing-style cues (radar, highlighted words, claim tags) are simple hand-written rules shown as advice; they say nothing about whether a story is true and never change the verdict.</p><p class="tip" style="margin-top:8px" data-bn="সীমাবদ্ধতা: ISOT হলো ২০১৬–২০১৭ সালের ইংরেজি খবর, আর এর সব আসল খবর একটি সংবাদ সংস্থার, তাই মডেলগুলো লেখার ধরনও শেখে। অন্য উৎসের খবরে নির্ভুলতা অনেক কম (প্রথম টেবিল দেখুন)। রায় একটি সংকেত, প্রমাণ নয়।">Limits: ISOT is 2016–2017 English news, and its real articles all come from one wire service, so the models also learn writing style. On news from other sources accuracy is much lower (see the first table). A verdict is a signal, not proof.</p></div></section>
-
-
-<section class="view" id="v-learn"><h2>How to spot fake news</h2><p class="lead" data-bn="পাঁচটি অভ্যাস, যা যেকোনো ভাষার যেকোনো খবরে কাজ করে।">Five habits that work on any article, in any language.</p><div class="learn" id="learn"></div></section>
-
-<section class="view" id="v-admin"><h2>System</h2><p class="lead" data-bn="সরাসরি অবস্থা ও আপনার ডেটার নিয়ন্ত্রণ।">Live status and your data controls.</p><div class="card">
-<h3 data-bn="সিস্টেমের অবস্থা">System status</h3><table><tbody id="sysrows"><tr><td>Frontend</td><td><b style="color:var(--ok)">Ready</b></td></tr></tbody></table>
-<h3 style="margin-top:18px" data-bn="গোপনীয়তা">Privacy</h3><p class="tip" data-bn="সার্ভার আপনার লেখা শুধু মেমোরিতে যাচাই করে, সংরক্ষণ বা লগ করে না। আপনার ইতিহাস শুধু এই ব্রাউজারে থাকে, এবং এখান থেকে মুছে ফেলতে পারেন।">The server checks your text in memory and does not store or log it. Your history is kept only in this browser, and you can delete it here.</p>
-<div class="row"><button class="btn" id="csv2" data-bn="CSV এক্সপোর্ট">Export CSV</button><button class="btn" onclick="window.print()" data-bn="প্রিন্ট / PDF সংরক্ষণ">Print / Save PDF</button><button class="btn dg" id="wipe" data-bn="আমার সব ডেটা মুছুন">Delete all my data</button></div></div></section>
-</main></div><div class="toast" id="toast"></div>
+<section class="view about" id="v-about"><h1 data-bn="WhyFake সম্পর্কে">About WhyFake</h1>
+<p class="lead" data-bn="ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটির CSE বিভাগের একটি চূড়ান্ত বর্ষের প্রকল্প। একটি রায় একটি সংকেত, প্রমাণ নয়।">A final-year project of the Dept. of CSE, Daffodil International University. A verdict is a signal, not proof.</p>
+<h2 data-bn="রায় কীভাবে ঠিক হয়">How the verdict is decided</h2>
+<p data-bn="মডেল একটি সম্ভাবনা দেয় যে খবরটি আসল। ৫০% বা বেশি হলে → <b>সম্ভবত আসল</b>, ৫০%-এর কম হলে → <b>সম্ভবত ভুয়া</b>। থিসিসের প্রতিটি মেট্রিকও এই ৫০% সীমা ব্যবহার করে।">The model gives a probability that the story is real. 50% or more → <b>Likely real</b>; below 50% → <b>Likely fake</b>. Every metric in the thesis uses the same 50% threshold.</p>
+<p data-bn="প্রতিটি রায়ের সঙ্গে একটি আস্থার মাত্রা থাকে, সম্ভাবনাটি ৫০% থেকে কত দূরে তা থেকে:">Every verdict comes with a confidence level, from how far the probability is from 50%:</p>
+<div class="tw"><table><thead><tr><th data-bn="আস্থা">Confidence</th><th data-bn="আসল হওয়ার সম্ভাবনা">Probability real</th></tr></thead><tbody>
+<tr><td data-bn="বেশি">High</td><td data-bn="৮০% বা বেশি, অথবা ২০% বা কম">80% or more, or 20% or less</td></tr>
+<tr><td data-bn="মাঝারি">Medium</td><td data-bn="৬৫–৮০%, অথবা ২০–৩৫%">65–80%, or 20–35%</td></tr>
+<tr><td data-bn="কম">Low</td><td data-bn="৩৫–৬৫%">35–65%</td></tr></tbody></table></div>
+<p style="margin-top:10px" data-bn="মডেল লেখার ৪টির কম শব্দ চিনলে WhyFake কোনো রায় দেয় না, বলে <b>বিচার করার মতো যথেষ্ট লেখা নেই</b>। লেখার ধরনের সংকেত (চিহ্নিত শব্দ, দাবির ট্যাগ) হাতে লেখা সহজ নিয়ম; এগুলো পরামর্শ, কখনো রায় বদলায় না।">If the model knows fewer than 4 words of the text, WhyFake gives no verdict and says <b>Not enough text to judge</b>. The writing-style cues (highlighted words, claim tags) are simple hand-written rules shown as advice; they never change the verdict.</p>
+<h2 data-bn="লিংক যাচাই">Checking a link</h2>
+<ol><li data-bn="লিংকটি কি বৈধ ওয়েব ঠিকানা (http বা https, আসল ডোমেইন)? না হলে স্পষ্ট ত্রুটি দেখানো হয়।">Is it a valid web address (http or https, a real domain)? If not, you see a clear error.</li>
+<li data-bn="ডাউনলোডের আগে উৎস যাচাই। পরিচিত সংবাদমাধ্যম হলে বিশ্লেষণ চলে। কোনো সংবাদমাধ্যমের নকল বা পরিচিত ব্যঙ্গ/ভুয়া সাইট হলে লাল সতর্কতা দেখিয়ে থামে। তালিকায় না থাকলে অ্যাম্বার সতর্কতা ও &quot;তবুও বিশ্লেষণ করুন&quot; বোতাম দেখায়।">Source check, before anything is downloaded. A known outlet is analysed. A lookalike of an outlet, or a known satire/fake site, stops with a red warning. A site not on the list gets an amber warning and an “Analyze anyway” button.</li>
+<li data-bn="ডাউনলোডের পর: পাতাটি কি খবর? এর শিরোনাম ও অন্তত ১২০ শব্দের লেখা থাকতে হবে।">After the download: is the page a news article? It needs a headline and at least 120 words of text.</li></ol>
+<p class="small mu" id="srccount"></p>
+<h2 data-bn="মডেলগুলো কতটা ভালো?">How good are the models?</h2>
+<p class="small mu" data-bn="নিচের প্রতিটি সংখ্যা সার্ভারের ফলাফল-ফাইল থেকে আসে। সব মডেল TF-IDF + লজিস্টিক রিগ্রেশন। ইংরেজি মডেলগুলো ISOT ডেটাসেটে প্রশিক্ষিত (২০১৬–২০১৭ সালের খবর; আসল খবরগুলো Reuters-এর), বাংলা মডেল BanFakeNews-2.0-এ।">Every number below is loaded from the results files on the server. All models are TF-IDF + Logistic Regression. The English models are trained on the ISOT dataset (2016–2017 news; real articles from Reuters), the Bangla model on BanFakeNews-2.0.</p>
+<h3 data-bn="অন্য উৎসের খবরে (থিসিস পরীক্ষা M4)">On news from other sources (thesis experiment M4)</h3>
+<p class="small mu" data-bn="কোনো মডেল প্রশিক্ষণে এই খবরগুলো দেখেনি। F1-স্কোর (%), আসল = পজিটিভ ক্লাস, ৯৫% বুটস্ট্র্যাপ ব্যবধানসহ:">No model saw these articles in training. F1-score (%), real = positive class, with 95% bootstrap interval:</p>
+<div class="tw"><table><thead><tr><th data-bn="পরীক্ষার সেট">Test set</th><th data-bn="মূল LR">Original LR</th><th data-bn="v2 LR (ডিফল্ট)">v2 LR (default)</th><th data-bn="শর্ট-ভিউ">Short-view</th></tr></thead><tbody id="oodtab"><tr><td colspan="4" class="mu">…</td></tr></tbody></table></div><p class="small mu" id="oodrec" style="margin-top:8px"></p>
+<h3 data-bn="পক্ষপাত যাচাই: Reuters শর্টকাট বাদ দেওয়া">Bias audit: removing the Reuters shortcut</h3>
+<p class="small mu" data-bn="ISOT-এর ভেতরে থিসিসের লজিস্টিক রিগ্রেশন, ১০-ফোল্ড ক্রস-ভ্যালিডেশন, গড় ± SD (%):">Thesis Logistic Regression inside ISOT, 10-fold cross-validation, mean ± SD (%):</p>
+<div class="tw"><table><thead><tr><th data-bn="সংস্করণ">Version</th><th data-bn="অ্যাকুরেসি">Accuracy</th><th data-bn="প্রিসিশন">Precision</th><th data-bn="রিকল">Recall</th><th>F1</th></tr></thead><tbody id="cvtab"><tr><td colspan="5" class="mu">…</td></tr></tbody></table></div>
+<h3 data-bn="শর্ট-ভিউ মডেল ছোট লেখা পড়ে">The short-view model reads short text</h3>
+<p class="small mu" data-bn="পুরো খবরে প্রশিক্ষিত মডেল ISOT-এর বেশিরভাগ আসল শিরোনামকে ভুয়া বলে। শর্ট-ভিউ মডেল শিরোনাম ও শুরুর বাক্য থেকেও শেখে। আলাদা রাখা ISOT পরীক্ষা-খবরে F1-স্কোর (%):">A model trained on full articles calls most real ISOT headlines fake. The short-view model also learns from titles and opening sentences. F1-score (%) on held-out ISOT test articles:</p>
+<div class="tw"><table><thead><tr><th data-bn="মডেলকে দেখানো অংশ">Input shown to the model</th><th data-bn="পুরো-খবর মডেল">Full-article model</th><th data-bn="শর্ট-ভিউ মডেল">Short-view model</th></tr></thead><tbody id="mtab"><tr><td colspan="3" class="mu">…</td></tr></tbody></table></div><p class="small mu" id="mrec" style="margin-top:8px"></p>
+<h3 data-bn="বাংলা মডেল: BanFakeNews-2.0">Bangla model: BanFakeNews-2.0</h3>
+<p class="small mu" data-bn="লেখার ৩০%-এর বেশি অক্ষর বাংলা হলে এটি নিজে থেকেই ব্যবহৃত হয়। ডেটার বেশিরভাগ আসল খবর, তাই অ্যাকুরেসি নয়, ভুয়া ক্লাসের F1 দেখুন। ৫-ফোল্ড ক্রস-ভ্যালিডেশন, গড় ± SD (%):">Used automatically when more than 30% of the letters are Bangla. The data is mostly real news, so look at the F1 of the fake class, not accuracy. 5-fold cross-validation, mean ± SD (%):</p>
+<div class="tw"><table><thead><tr><th data-bn="মডেল">Model</th><th data-bn="অ্যাকুরেসি">Accuracy</th><th>Macro-F1</th><th data-bn="F1 ভুয়া">F1 fake</th><th data-bn="F1 আসল">F1 real</th></tr></thead><tbody id="bntab"><tr><td colspan="5" class="mu">…</td></tr></tbody></table></div><p class="small mu" id="bnrec" style="margin-top:8px"></p>
+<p class="small" data-bn="সীমাবদ্ধতা: ISOT হলো ২০১৬–২০১৭ সালের ইংরেজি খবর, আর এর সব আসল খবর একটি সংবাদ সংস্থার, তাই মডেলগুলো লেখার ধরনও শেখে। অন্য উৎসের খবরে নির্ভুলতা অনেক কম (প্রথম টেবিল দেখুন)।">Limits: ISOT is 2016–2017 English news, and its real articles all come from one wire service, so the models also learn writing style. On news from other sources accuracy is much lower (see the first table).</p>
+<h2 data-bn="ভুয়া খবর চেনার পাঁচটি অভ্যাস">Five habits for spotting fake news</h2><ol id="learn"></ol>
+<h2 data-bn="আপনার ডেটা">Your data</h2>
+<p data-bn="সার্ভার আপনার লেখা শুধু মেমোরিতে যাচাই করে, সংরক্ষণ বা লগ করে না। আপনার ইতিহাস শুধু এই ব্রাউজারে থাকে।">The server checks your text in memory and does not store or log it. Your history is kept only in this browser.</p>
+<div class="acts"><button class="btn" id="csv2" data-bn="CSV এক্সপোর্ট">Export CSV</button><button class="btn" id="print" data-bn="প্রিন্ট / PDF সংরক্ষণ">Print / Save PDF</button><button class="btn dg" id="wipe" data-bn="আমার সব ডেটা মুছুন">Delete all my data</button></div>
+<h2 data-bn="সিস্টেমের অবস্থা">System status</h2><div class="tw"><table><tbody id="sysrows"></tbody></table></div>
+</section>
+<footer data-bn="WhyFake · FYDP Phase-II, CSE, ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি · রায় একটি সংকেত, প্রমাণ নয়।">WhyFake · FYDP Phase-II, CSE, Daffodil International University · A verdict is a signal, not proof.</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-['history_v1','prof','theme','lang'].forEach(k=>{try{if(localStorage.getItem('whyfake_'+k)===null&&localStorage.getItem('veritas_'+k)!==null){localStorage.setItem('whyfake_'+k,localStorage.getItem('veritas_'+k));localStorage.removeItem('veritas_'+k)}}catch(e){}});
+['history_v1','theme','lang'].forEach(k=>{try{if(localStorage.getItem('whyfake_'+k)===null&&localStorage.getItem('veritas_'+k)!==null){localStorage.setItem('whyfake_'+k,localStorage.getItem('veritas_'+k));localStorage.removeItem('veritas_'+k)}}catch(e){}});
 const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let H=st.get('whyfake_history_v1',[]).map(h=>({...h,v:h.v||(h.real?'real':'fake')})),P=st.get('whyfake_prof',{xp:0,days:[]}),mode='text',last=null;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
-const LBL={real:'Real',fake:'Fake',unsure:'Uncertain'},saveH=()=>st.set('whyfake_history_v1',H);
-// Bangla interface (2026-11-24). bn = interface language (button "বাংলা"/"English"); separate from the
-// language of the news text, which the server detects. T(s) translates a fixed English string, F(s,{k})
-// also fills {k} placeholders, trS(m) translates messages the server sends (errors, notices).
+// Confidence from P(real), the same rule as confidence_from() in app.py. Used only to convert old history entries.
+const confOf=p=>p>=.8||p<=.2?'high':p>=.65||p<=.35?'medium':'low';
+// History entries: v = 'real' | 'fake' | 'none' (not judged), c = confidence. Entries saved before 2026-11-25 may
+// have v = 'unsure' (the old Uncertain verdict): they are converted with the new 0.50 rule from their stored
+// real_conf. (Old entries do not record how many words the model knew, so an old "too few words" Uncertain
+// becomes real/fake as well.)
+const mig=h=>{let v=h.v||(h.real?'real':'fake');const p=h.real_conf;if(v==='unsure')v=p==null||(p===50&&h.fake_conf===50)?'none':p>=50?'real':'fake';
+ return{...h,v,c:h.c!==undefined?h.c:(v==='none'||p==null?null:confOf(p/100))}};
+let H=st.get('whyfake_history_v1',[]).map(mig),mode='text',last=null,pending=null;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2200)};
+const saveH=()=>st.set('whyfake_history_v1',H);
+// Bangla interface: bn = interface language (button "বাংলা"/"English"), separate from the language of the news
+// text, which the server detects. T(s) translates a fixed English string, F(s,{k}) also fills {k} placeholders,
+// trS(m) translates messages the server sends (errors, notices). Server and models are unchanged by it.
 let bn=st.get('whyfake_lang','en')==='bn';
-const BNS={'Real':'আসল','Fake':'ভুয়া','Uncertain':'অনিশ্চিত','LIKELY REAL':'সম্ভবত আসল','LIKELY FAKE':'সম্ভবত ভুয়া','UNCERTAIN':'অনিশ্চিত',
-'Likely real':'সম্ভবত আসল','Likely fake':'সম্ভবত ভুয়া','Can’t tell yet':'এখনো বলা যাচ্ছে না','real probability · uncertain':'আসল হওয়ার সম্ভাবনা · অনিশ্চিত',
-'real':'আসল','fake':'ভুয়া','none':'কিছু নেই',
-'Rookie':'নবিশ','Reporter':'রিপোর্টার','Investigator':'অনুসন্ধানী','Detective':'গোয়েন্দা','Truth Hunter':'সত্য-সন্ধানী','Lv {n} {l}':'লেভেল {n} {l}','{n}-day streak':'টানা {n} দিন',
-'{n} words':'{n} শব্দ','1 word':'১ শব্দ','Short text (under 25 words) can reduce accuracy.':'ছোট লেখা (২৫ শব্দের কম) হলে নির্ভুলতা কমতে পারে।',
+const BNS={'Likely real':'সম্ভবত আসল','Likely fake':'সম্ভবত ভুয়া','Not enough text to judge':'বিচার করার মতো যথেষ্ট লেখা নেই','English and Bangla only':'শুধু ইংরেজি ও বাংলা',
+'Not judged':'বিচার হয়নি','real':'আসল','fake':'ভুয়া','Real':'আসল','Fake':'ভুয়া','none':'কিছু নেই','High':'বেশি','Medium':'মাঝারি','Low':'কম',
+'{c} confidence ({p}% {s})':'{c} আস্থা ({p}% {s})','Real {p}%':'আসল {p}%','Fake {p}%':'ভুয়া {p}%',
+'{n} words':'{n} শব্দ','1 word':'১ শব্দ','Short text (under 25 words) is harder to judge.':'ছোট লেখা (২৫ শব্দের কম) বিচার করা কঠিন।',
+'The model is fairly sure. A verdict is still a signal, not proof: check a trusted source before sharing.':'মডেল বেশ নিশ্চিত। তবুও রায় একটি সংকেত, প্রমাণ নয়: শেয়ার করার আগে একটি বিশ্বস্ত সূত্র দেখুন।',
+'The model leans this way. Check another source before sharing.':'মডেল এদিকে ঝুঁকছে। শেয়ার করার আগে আরেকটি সূত্রে যাচাই করুন।',
+"The model's score is close to 50%: treat this as a weak signal and check trusted sources.":'মডেলের স্কোর ৫০%-এর কাছাকাছি: এটিকে দুর্বল সংকেত ধরুন এবং বিশ্বস্ত সূত্রে যাচাই করুন।',
+'The model knows only {n} words of this text, fewer than 4. Paste more of the article.':'মডেল এই লেখার মাত্র {n}টি শব্দ চেনে, ৪টির কম। খবরের আরও অংশ পেস্ট করুন।',
 'Too many ALL-CAPS words':'অনেক বেশি বড় হাতের (ALL-CAPS) শব্দ','{n} exclamation marks':'{n}টি বিস্ময়চিহ্ন','Clickbait phrase ({n})':'ক্লিকবেইট বাক্যাংশ ({n})',
 'Emotional or clickbait wording ({n})':'আবেগপ্রবণ বা ক্লিকবেইট শব্দ ({n})','Attribution wording ({n})':'সূত্র উল্লেখের ভাষা ({n})','Includes specific figures':'নির্দিষ্ট সংখ্যা আছে',
-'Very short text, low reliability':'খুব ছোট লেখা, নির্ভরযোগ্যতা কম',
+'Very short text':'খুব ছোট লেখা','No strong writing signals found.':'লেখায় জোরালো কোনো সংকেত পাওয়া যায়নি।',
 'The WhyFake server is not reachable, so no verdict can be given. Start app.py and try again.':'WhyFake সার্ভারে পৌঁছানো যাচ্ছে না, তাই রায় দেওয়া সম্ভব নয়। app.py চালু করে আবার চেষ্টা করুন।',
 'The server sent an answer WhyFake could not read.':'সার্ভার এমন উত্তর পাঠিয়েছে যা WhyFake পড়তে পারেনি।','The server could not check this.':'সার্ভার এটি যাচাই করতে পারেনি।',
-'Source check (from the link only):':'উৎস যাচাই (শুধু লিংক থেকে):',
-"The model's real probability ({p}%) is between 40% and 60%, so it cannot tell.":'মডেলের আসল-সম্ভাবনা ({p}%) ৪০% থেকে ৬০%-এর মধ্যে, তাই এটি নিশ্চিত করে বলতে পারছে না।',
-'The model knows only {n} words in this text. Paste more of the article.':'মডেল এই লেখার মাত্র {n}টি শব্দ চেনে। খবরের আরও অংশ পেস্ট করুন।',
-'Emotion':'আবেগ','Clickbait':'ক্লিকবেইট','Shouting':'চিৎকার','No sources':'সূত্র নেই','Vague':'অস্পষ্ট',
-'Paste a link to a news article':'একটি খবরের লিংক পেস্ট করুন','Enter at least a short headline':'অন্তত একটি ছোট শিরোনাম লিখুন','Fetching article…':'খবর আনা হচ্ছে…','Checking…':'যাচাই চলছে…',
-'TF-IDF value × coefficient = ':'TF-IDF মান × সহগ = ','Words that pushed it toward {s}:':'যে শব্দগুলো মডেলকে {s}-এর দিকে ঠেলেছে:','{n} words of the text are in its vocabulary.':'লেখার {n}টি শব্দ এর শব্দভান্ডারে আছে।',
+'Source check (from the link only):':'উৎস যাচাই (শুধু লিংক থেকে):','Source:':'উৎস:',
+'Paste a link to a news article':'একটি খবরের লিংক পেস্ট করুন','Enter at least a short headline':'অন্তত একটি ছোট শিরোনাম লিখুন','Fetching article…':'খবর আনা হচ্ছে…','Checking…':'যাচাই চলছে…','Check':'যাচাই করুন',
+'Toward real':'আসলের দিকে','Toward fake':'ভুয়ার দিকে','Word':'শব্দ','Push':'প্রভাব',
+'Words in your text that pushed the {m} most toward each side, strongest first.':'আপনার লেখার যে শব্দগুলো {m}-কে প্রতিটি দিকে সবচেয়ে বেশি ঠেলেছে, শক্তিশালীটি আগে।',
+'model':'মডেল','Article from {a} · {w} words · downloaded in {t} s':'খবরের উৎস {a} · {w} শব্দ · {t} সেকেন্ডে ডাউনলোড','English':'ইংরেজি','Bangla':'বাংলা',
+'{m} · knows {n} words of this text':'{m} · এই লেখার {n}টি শব্দ চেনে',
 'Both models give the same verdict.':'দুটি মডেলই একই রায় দিয়েছে।','The two models disagree.':'দুটি মডেলের রায় আলাদা।',
 "The v2 model's real score is {d} points {hl} than the original model's.":'v2 মডেলের আসল-স্কোর মূল মডেলের চেয়ে {d} পয়েন্ট {hl}।','higher':'বেশি','lower':'কম',
 'This text contains the word “Reuters”: it is the original model’s strongest “real” word, while v2 never saw it in training.':'এই লেখায় “Reuters” শব্দটি আছে: এটি মূল মডেলের সবচেয়ে শক্তিশালী “আসল” শব্দ, অথচ v2 প্রশিক্ষণে এটি কখনো দেখেনি।',
 'This text does not contain “Reuters”, so the difference comes from the rest of what each model learned.':'এই লেখায় “Reuters” নেই, তাই পার্থক্যটি আসে প্রতিটি মডেল বাকি যা শিখেছে তা থেকে।',
-'Verdicts in this box use the model score only (real probability ≤ 40% → fake, ≥ 60% → real, in between → uncertain); the main verdict above uses the same rule and also says uncertain when the model knows fewer than 4 words of the text.':'এই বাক্সের রায় শুধু মডেলের স্কোর থেকে (আসল-সম্ভাবনা ≤ ৪০% → ভুয়া, ≥ ৬০% → আসল, মাঝামাঝি → অনিশ্চিত); ওপরের মূল রায়েও একই নিয়ম, আর মডেল লেখার ৪টির কম শব্দ চিনলে সেটি অনিশ্চিত বলে।',
-'No link was given, so the website could not be checked. Use “Article link” to check who published a story.':'কোনো লিংক দেওয়া হয়নি, তাই ওয়েবসাইট যাচাই করা যায়নি। খবরটি কে প্রকাশ করেছে জানতে “খবরের লিংক” ব্যবহার করুন।',
+'Both columns use the same rule as the main verdict (real if the probability is 50% or more).':'দুটি কলামেই মূল রায়ের নিয়ম (সম্ভাবনা ৫০% বা বেশি হলে আসল)।',
+'Words that pushed it toward {s}:':'যে শব্দগুলো একে {s}-এর দিকে ঠেলেছে:',
+'No link was given, so the website could not be checked. Use the “Link” tab to check who published a story.':'কোনো লিংক দেওয়া হয়নি, তাই ওয়েবসাইট যাচাই করা যায়নি। খবরটি কে প্রকাশ করেছে জানতে “লিংক” ট্যাব ব্যবহার করুন।',
 'The link redirected to a different site, which was checked too:':'লিংকটি অন্য একটি সাইটে নিয়ে গেছে, সেটিও যাচাই করা হয়েছে:','No headline to search':'খোঁজার মতো শিরোনাম নেই',
-' Verify the claims below before sharing.':' শেয়ার করার আগে নিচের দাবিগুলো যাচাই করুন।','High model confidence. Still check a trusted source before sharing.':'মডেলের আস্থা বেশি। তবুও শেয়ার করার আগে একটি বিশ্বস্ত সূত্র দেখে নিন।',
-'Moderate confidence. Verify with another source.':'মাঝারি আস্থা। অন্য একটি সূত্রে যাচাই করুন।','No strong writing signals found.':'লেখায় জোরালো কোনো সংকেত পাওয়া যায়নি।',
-'Words flagged by the rule check:':'নিয়ম-চেকে চিহ্নিত শব্দ:',
-'Words in your text that pushed the {m} toward each side, strongest first (TF-IDF value × model coefficient; hover a word for its value). It decided {s}.':'আপনার লেখার যে শব্দগুলো {m}-কে প্রতিটি দিকে ঠেলেছে, সবচেয়ে শক্তিশালীটি আগে (TF-IDF মান × মডেলের সহগ; মান দেখতে শব্দের ওপর মাউস রাখুন)। এর সিদ্ধান্ত: {s}।',
-'model':'মডেল','Article from {a} · {w} words · downloaded in {t} s':'খবরের উৎস {a} · {w} শব্দ · {t} সেকেন্ডে ডাউনলোড','Language: বাংলা (Bangla)':'ভাষা: বাংলা','Language: English':'ভাষা: ইংরেজি','Bangla model':'বাংলা মডেল',
-'Toward real:':'আসলের দিকে:','Toward fake:':'ভুয়ার দিকে:','Sensational wording':'চাঞ্চল্যকর ভাষা','Attribution wording':'সূত্র উল্লেখের ভাষা','Needs verification':'যাচাই দরকার',
-'Offline mode: the server could not be reached, so only the rule-based check ran. A verdict is a signal, not proof.':'অফলাইন মোড: সার্ভারে পৌঁছানো যায়নি, তাই শুধু নিয়ম-ভিত্তিক চেক চলেছে। রায় একটি সংকেত, প্রমাণ নয়।',
-'Model':'মডেল','{n} known words':'{n}টি চেনা শব্দ','. A verdict is a signal, not proof: check trusted sources before sharing.':'। রায় একটি সংকেত, প্রমাণ নয়: শেয়ার করার আগে বিশ্বস্ত সূত্র দেখুন।',
-'WhyFake report':'WhyFake রিপোর্ট','Result':'ফল','Checked':'যাচাইয়ের সময়','Link':'লিংক','Source check':'উৎস যাচাই','Compare':'তুলনা','Text':'লেখা','original LR':'মূল LR',
+'Sensational wording':'চাঞ্চল্যকর ভাষা','Attribution wording':'সূত্র উল্লেখের ভাষা','Needs verification':'যাচাই দরকার',
+'WhyFake report':'WhyFake রিপোর্ট','Result':'ফল','Model':'মডেল','Checked':'যাচাইয়ের সময়','Link':'লিংক','Source check':'উৎস যাচাই','Compare':'তুলনা','Text':'লেখা','original LR':'মূল LR',
 'Report copied':'রিপোর্ট কপি হয়েছে','Copy is not allowed here':'এখানে কপি করার অনুমতি নেই',
-'compare: original {a}, v2 {b}':'তুলনা: মূল {a}, v2 {b}','No checks yet. Analyze a story and it will appear here with its date and time.':'এখনো কোনো যাচাই নেই। একটি খবর বিশ্লেষণ করলে সেটি তারিখ ও সময়সহ এখানে দেখা যাবে।',
-'Delete all history?':'সব ইতিহাস মুছবেন?','Total checks':'মোট যাচাই','No analyses yet.':'এখনো কোনো বিশ্লেষণ নেই।',
+'compare: original {a}, v2 {b}':'তুলনা: মূল {a}, v2 {b}','No checks yet. Check a story and it will appear here with its date and time.':'এখনো কোনো যাচাই নেই। একটি খবর যাচাই করলে সেটি তারিখ ও সময়সহ এখানে দেখা যাবে।',
+'No checks match.':'মেলে এমন কোনো যাচাই নেই।','{n} checks · {r} likely real · {f} likely fake · {x} not judged':'{n}টি যাচাই · {r}টি সম্ভবত আসল · {f}টি সম্ভবত ভুয়া · {x}টি বিচার হয়নি',
+'Delete all history?':'সব ইতিহাস মুছবেন?','Delete':'মুছুন','No history to export':'এক্সপোর্ট করার মতো ইতিহাস নেই','Delete all stored data?':'সংরক্ষিত সব ডেটা মুছবেন?','All data deleted':'সব ডেটা মুছে ফেলা হয়েছে',
+'Analyze anyway':'তবুও বিশ্লেষণ করুন','Analyze the text anyway':'তবুও লেখাটি বিশ্লেষণ করুন',
+'This link imitates {o}. It is not {o}\'s official website.':'এই লিংকটি {o}-এর নকল। এটি {o}-এর অফিসিয়াল ওয়েবসাইট নয়।',
+'This link is from {o}, a known satire or fake-news site. It is not a news report.':'এই লিংকটি {o}-এর, যা একটি পরিচিত ব্যঙ্গ বা ভুয়া খবরের সাইট। এটি কোনো সংবাদ প্রতিবেদন নয়।',
+'This site is not in our list of recognised news portals.':'এই সাইটটি আমাদের স্বীকৃত সংবাদ পোর্টালের তালিকায় নেই।',
+'The link led to another site after the download.':'ডাউনলোডের পর লিংকটি অন্য একটি সাইটে নিয়ে গেছে।',
+'WhyFake has not downloaded this page.':'WhyFake এই পাতাটি ডাউনলোড করেনি।',
+'You chose to analyse a link that is not from a recognised news outlet.':'আপনি এমন একটি লিংক বিশ্লেষণ করতে বেছে নিয়েছেন যা কোনো স্বীকৃত সংবাদমাধ্যমের নয়।',
+'The source check list has {n} outlets and {s} satire/fake sites.':'উৎস যাচাইয়ের তালিকায় {n}টি সংবাদমাধ্যম ও {s}টি ব্যঙ্গ/ভুয়া সাইট আছে।',
 'Frontend':'ফ্রন্টএন্ড','Ready':'প্রস্তুত','History in this browser':'এই ব্রাউজারে ইতিহাস','{n} checks':'{n}টি যাচাই','ML backend':'ML ব্যাকএন্ড','Connected':'সংযুক্ত','Default model':'ডিফল্ট মডেল',
 '{m} loaded':'{m} লোড হয়েছে','Check by link':'লিংক দিয়ে যাচাই','Available ({s} s limit)':'চালু ({s} সেকেন্ড সীমা)','Off':'বন্ধ','Server stores your text':'সার্ভার আপনার লেখা সংরক্ষণ করে','Yes':'হ্যাঁ','No':'না',
-'Not reachable (offline mode)':'পৌঁছানো যাচ্ছে না (অফলাইন মোড)','Evidence lookup':'প্রমাণ খোঁজা','Planned':'পরিকল্পনাধীন','Bangla model':'বাংলা মডেল',
-'Loaded (automatic for Bangla text)':'লোড হয়েছে (বাংলা লেখায় স্বয়ংক্রিয়)','Not loaded':'লোড হয়নি',
+'Not reachable':'পৌঁছানো যাচ্ছে না','Source check list':'উৎস যাচাইয়ের তালিকা','{n} entries':'{n}টি এন্ট্রি',
 'Headline only':'শুধু শিরোনাম','Headline never seen in training':'প্রশিক্ষণে কখনো না-দেখা শিরোনাম','First 2 sentences':'প্রথম ২টি বাক্য','First 4 sentences':'প্রথম ৪টি বাক্য','Full article':'পুরো খবর',
 'On headlines, the full-article model recognised {a}% of real headlines as real; the short-view model recognises {b}%.':'শিরোনামে পুরো-খবর মডেল আসল শিরোনামের {a}%-কে আসল চিনেছে; শর্ট-ভিউ মডেল চেনে {b}%।',
 'McIntire':'McIntire (অন্য উৎসের খবর)','Hand: as collected':'নিজে সংগ্রহ করা: যেমন পাওয়া গেছে','Hand: length-matched':'নিজে সংগ্রহ করা: দৈর্ঘ্য মেলানো','Hand: verbatim fakes':'নিজে সংগ্রহ করা: হুবহু ভুয়া',
 'Inside ISOT the same models score {a} (original), {b} (v2) and {c} (short-view) F1. Much of that comes from source style, so the drop on other news is large. v2 transfers best, so it is the default.':'ISOT-এর ভেতরে একই মডেলগুলোর F1: {a} (মূল), {b} (v2) এবং {c} (শর্ট-ভিউ)। এর বড় অংশ আসে উৎসের লেখার ধরন থেকে, তাই অন্য খবরে পতন বড়। অন্য খবরে v2 সবচেয়ে ভালো কাজ করে, তাই এটি ডিফল্ট।',
-'(used)':'(ব্যবহৃত)','No Bangla results file.':'বাংলা ফলাফলের ফাইল নেই।',
+'(used)':'(ব্যবহৃত)','No Bangla results file.':'বাংলা ফলাফলের ফাইল নেই।','Metrics load from the server.':'মেট্রিক সার্ভার থেকে লোড হয়।',
 'Shortcut check (Logistic Regression, 80/20 split, macro-F1): {a} with all words; {b} after deleting outlet names, sign-offs and boilerplate; {c} after also deleting dates and COVID words. Part of the score comes from where and when an article was published, not from what it says.':'শর্টকাট যাচাই (লজিস্টিক রিগ্রেশন, ৮০/২০ ভাগ, macro-F1): সব শব্দসহ {a}; সংবাদমাধ্যমের নাম, সমাপ্তি-চিহ্ন ও গৎবাঁধা লেখা বাদ দিলে {b}; তারিখ ও কোভিড-শব্দও বাদ দিলে {c}। স্কোরের একটি অংশ আসে খবরটি কোথায় ও কখন প্রকাশিত হয়েছে তা থেকে, খবরে কী বলা হয়েছে তা থেকে নয়।',
 'Original (biased)':'মূল (পক্ষপাতদুষ্ট)','v1: dateline removed':'v1: ডেটলাইন বাদ','v2: all Reuters removed':'v2: সব Reuters বাদ',
-'Metrics load from the server.':'মেট্রিক সার্ভার থেকে লোড হয়।','Metrics load from the server. Start the backend to see them.':'মেট্রিক সার্ভার থেকে লোড হয়। দেখতে ব্যাকএন্ড চালু করুন।',
-'No history to export':'এক্সপোর্ট করার মতো ইতিহাস নেই','Delete all stored data?':'সংরক্ষিত সব ডেটা মুছবেন?','All data deleted':'সব ডেটা মুছে ফেলা হয়েছে','Delete':'মুছুন',
 'Logistic Regression':'লজিস্টিক রিগ্রেশন','Naive Bayes':'নেইভ বেইজ','Random Forest':'র‍্যান্ডম ফরেস্ট','Linear SVM':'লিনিয়ার SVM',
 'v2 Logistic Regression (Reuters cues removed)':'v2 লজিস্টিক রিগ্রেশন (Reuters সংকেত বাদ)','Original Logistic Regression (ISOT as downloaded)':'মূল লজিস্টিক রিগ্রেশন (ডাউনলোড করা ISOT)',
 'Short-view model (trained on headlines too)':'শর্ট-ভিউ মডেল (শিরোনামেও প্রশিক্ষিত)','Bangla Logistic Regression (BanFakeNews-2.0)':'বাংলা লজিস্টিক রিগ্রেশন (BanFakeNews-2.0)',
-'v2 LR':'v2 LR','Original LR':'মূল LR','Short-view':'শর্ট-ভিউ','Bangla LR':'বাংলা LR',
-// source check: labels and the notes of the satire/fake list (trusted_sources.json)
+'v2 LR':'v2 LR','Original LR':'মূল LR','Short-view':'শর্ট-ভিউ','Bangla LR':'বাংলা LR','Dark mode':'ডার্ক মোড','Light mode':'লাইট মোড',
 'Known outlet':'পরিচিত সংবাদমাধ্যম','Known satire/fake source':'পরিচিত ব্যঙ্গ/ভুয়া উৎস','Unknown source':'অজানা উৎস','Not a valid link':'বৈধ লিংক নয়','Lookalike of {o}':'{o}-এর মতো দেখতে নকল',
 "Bangla satire site; its items are labelled fake in BanFakeNews-2.0 (byline 'মতিবেদক')":"বাংলা ব্যঙ্গ সাইট; BanFakeNews-2.0-এ এর লেখাগুলো ভুয়া হিসেবে চিহ্নিত (বাইলাইন 'মতিবেদক')",
 'self-declared satire':'নিজেকে ব্যঙ্গ সাইট বলে ঘোষণা করে','its own disclaimer says the stories are satirical and fictional':'এর নিজের ঘোষণায় বলা আছে, খবরগুলো ব্যঙ্গাত্মক ও কাল্পনিক',
 'its own disclaimer says it is for entertainment (satire)':'এর নিজের ঘোষণায় বলা আছে, এটি বিনোদনের জন্য (ব্যঙ্গ)','defunct site that imitated ABC News in 2016 (a lookalike domain)':'বন্ধ হয়ে যাওয়া সাইট, যা ২০১৬ সালে ABC News-এর নকল করত (দেখতে একই রকম ডোমেইন)'};
-const T=s=>bn&&BNS[s]!=null?BNS[s]:s,F=(s,o)=>T(s).replace(/\{(\w+)\}/g,(_,k)=>o[k]??''),lbl=k=>T(LBL[k]),LOC=()=>bn?'bn-BD':[];
-// Server messages (app.py, url_fetch.py) are English; translate them here so the server stays unchanged.
+const T=s=>bn&&BNS[s]!=null?BNS[s]:s,F=(s,o)=>T(s).replace(/\{(\w+)\}/g,(_,k)=>o[k]??''),LOC=()=>bn?'bn-BD':[];
+const VL={real:'Likely real',fake:'Likely fake',none:'Not judged'},CONF={high:'High',medium:'Medium',low:'Low'};
+// Server messages (app.py, url_fetch.py) are English; they are translated here so the server stays unchanged.
+const NA={'it has no headline':'এর কোনো শিরোনাম নেই'},NAre=[[/^it has only (\d+) words of text \(a news article has at least (\d+)\)$/,'এতে মাত্র $1টি শব্দ আছে (একটি খবরে অন্তত $2টি থাকে)'],
+ [/^the page calls itself “(.+)”, not an article, and has no publication date$/,'পাতাটি নিজেকে “$1” বলে, খবর নয়, এবং এতে প্রকাশের তারিখ নেই'],
+ [/^WhyFake found no article text on it.*$/,'এতে কোনো খবরের লেখা পাওয়া যায়নি (এটি হোমপেজ, ভিডিও, পেওয়াল বা JavaScript দিয়ে তৈরি পাতা হতে পারে)']];
 const SRV=[[/^(.+) did not answer within (\d+) seconds\.$/,'$1 $2 সেকেন্ডের মধ্যে সাড়া দেয়নি।'],
  [/^(.+) did not send the page within (\d+) seconds\.$/,'$1 $2 সেকেন্ডের মধ্যে পাতাটি পাঠায়নি।'],
  [/^Enter a full link that starts with http:\/\/ or https:\/\/$/,'http:// বা https:// দিয়ে শুরু হওয়া পূর্ণ লিংক দিন।'],
+ [/^This is not a valid web address\..*$/,'এটি বৈধ ওয়েব ঠিকানা নয়। লিংক দেখতে এমন হয়: https://www.example.com/news/story'],
+ [/^“(.+)” is not a real website name.*$/,'“$1” কোনো আসল ওয়েবসাইটের নাম নয় (এটি দেখতে example.com-এর মতো হওয়া উচিত)। লিংকটি দেখুন।'],
+ [/^Paste a link to a news article\.$/,'একটি খবরের লিংক পেস্ট করুন।'],
  [/^Could not find the website (.+)\. Check the link for typos\.$/,'$1 ওয়েবসাইটটি খুঁজে পাওয়া যায়নি। লিংকে বানান ভুল আছে কি না দেখুন।'],
  [/^That link points to a private or local network address, which WhyFake does not open\.$/,'লিংকটি একটি প্রাইভেট বা লোকাল নেটওয়ার্কের ঠিকানায় যায়; WhyFake এমন ঠিকানা খোলে না।'],
  [/^Could not connect to (.+)\. Check the link or your internet connection\.$/,'$1-এর সঙ্গে সংযোগ করা যায়নি। লিংক বা আপনার ইন্টারনেট সংযোগ দেখুন।'],
@@ -270,7 +334,8 @@ const SRV=[[/^(.+) did not answer within (\d+) seconds\.$/,'$1 $2 সেকে�
  [/^The page is larger than 5 MB.*$/,'পাতাটি ৫ MB-এর বেশি বড়, তাই WhyFake এটি পড়েনি।'],
  [/^The connection to (.+) broke while the page was loading\..*$/,'পাতা লোড হওয়ার সময় $1-এর সঙ্গে সংযোগ ভেঙে গেছে। আবার চেষ্টা করুন।'],
  [/^The link redirected more than (\d+) times.*$/,'লিংকটি $1 বারের বেশি অন্য ঠিকানায় পাঠিয়েছে, তাই WhyFake থেমে গেছে।'],
- [/^Could not find article text on that page.*$/,'ওই পাতায় খবরের লেখা পাওয়া যায়নি (এটি হোমপেজ, ভিডিও, পেওয়াল বা JavaScript দিয়ে তৈরি পাতা হতে পারে)। খবরের লেখা পেস্ট করুন।'],
+ [/^This page doesn't look like a news article: (.+?)\.( Paste the article text instead\.)?$/,(m,why)=>{let b=NA[why];if(!b)for(const[re,x]of NAre)if(re.test(why)){b=why.replace(re,x);break}
+   return'এই পাতাটি খবর বলে মনে হচ্ছে না'+(b?': '+b:'')+'। খবরের লেখা পেস্ট করুন।'}],
  [/^Please enter at least 10 characters, or paste a link\.$/,'অন্তত ১০টি অক্ষর লিখুন, অথবা একটি লিংক পেস্ট করুন।'],
  [/^None of these words are in the model's vocabulary.*$/,'এই শব্দগুলোর একটিও মডেলের শব্দভান্ডারে নেই, তাই এটি লেখাটি বিচার করতে পারে না।'],
  [/^WhyFake reads English and Bangla news\..*$/,'WhyFake ইংরেজি ও বাংলা খবর পড়তে পারে। এই লেখাটি দুটির কোনোটিই মনে হচ্ছে না।'],
@@ -294,132 +359,140 @@ function srcT(x){if(!bn)return{label:x.label,reason:x.reason};const r=x.reason||
   else if(x.trick==='edit_distance'){const n=g(/: (\d+) letters? different/);if(n)d=od+' থেকে '+n+'টি অক্ষর আলাদা'}
   if(od&&d)R='এই সাইটটি '+reg+', '+od+' নয়: '+d+'। ভুয়া সাইটগুলো এভাবে আসল সংবাদমাধ্যমের নাম নকল করে। তুলনা করতে আসল সাইটটি নিজে খুলুন।'}
  return{label:L,reason:R}}
-function setT(t){document.documentElement.dataset.t=t;$$('#sw button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));st.set('whyfake_theme',t)}
-$$('#sw button').forEach(b=>b.onclick=()=>setT(b.dataset.t));
-setT(st.get('whyfake_theme',matchMedia('(prefers-color-scheme: dark)').matches?'midnight':'day'));
-const tick=()=>{$('#clock').textContent=new Date().toLocaleString(LOC(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,30000);
-function show(v){if(!$('#v-'+v))v='analyze';$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- if(v==='history')rHist();if(v==='dashboard')rDash();if(v==='admin')rAdmin();if(v==='models')rModels();scrollTo(0,0)}
-$$('#nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v;show(b.dataset.v)});addEventListener('hashchange',()=>show(location.hash.slice(1)));
-const ymd=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-function addXP(n){P.xp+=n;const t=ymd(new Date());if(!P.days.includes(t))P.days.push(t);st.set('whyfake_prof',P);prof()}
-function prof(){const L=['Rookie','Reporter','Investigator','Detective','Truth Hunter'],lv=Math.min(4,Math.floor(P.xp/100));let s=0,d=new Date();while(P.days.includes(ymd(d))){s++;d.setDate(d.getDate()-1)}
- $('#lvl').textContent=F('Lv {n} {l}',{n:lv+1,l:T(L[lv])});$('#strk').textContent=F('{n}-day streak',{n:s});$('#xpbar').style.width=(lv>=4?100:P.xp%100)+'%'}prof();
+// Theme: light / dark only. Old theme names (day, ocean, sunset / midnight, neon) are mapped.
+function setTheme(t){t=t==='dark'||t==='midnight'||t==='neon'?'dark':'light';document.documentElement.dataset.theme=t;st.set('whyfake_theme',t);
+ const b=$('#theme');b.setAttribute('aria-label',T(t==='dark'?'Light mode':'Dark mode'));b.title=b.getAttribute('aria-label')}
+$('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+setTheme(st.get('whyfake_theme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+// Pages: Check, History, About. Old links (#analyze, #dashboard, #models, ...) still open the right page.
+const ROUTE={analyze:'check',claims:'check',quiz:'check',dashboard:'history',models:'about',admin:'about',learn:'about'};
+function show(v){v=ROUTE[v]||v;if(!$('#v-'+v))v='check';$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$$('#nav a').forEach(a=>a.classList.contains('on')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(v==='history')rHist();if(v==='about'){rModels();rStatus()}scrollTo(0,0)}
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
 const TIPS=[['Check the emotion','Fake stories are built to make you angry or scared. If a headline makes you furious, slow down.'],['Find the source','Real reports name people, offices and places. “Experts say” with no name is a warning.'],['Watch the shouting','ALL CAPS, many !!! marks and “share before they delete” are classic clickbait.'],['Look for details','Real news has dates, numbers and quotes you can verify. Fake news stays vague.'],['Cross-check','Search the main claim. If no trusted outlet reports it, be careful before sharing.']];
 const TIPS_BN=[['আবেগ যাচাই করুন','ভুয়া খবর বানানো হয় আপনাকে রাগিয়ে দিতে বা ভয় দেখাতে। কোনো শিরোনাম পড়ে খুব রাগ হলে একটু থামুন।'],['সূত্র খুঁজুন','আসল খবরে মানুষ, দপ্তর ও জায়গার নাম থাকে। নাম ছাড়া “বিশেষজ্ঞরা বলছেন” একটি সতর্ক-চিহ্ন।'],['চিৎকার খেয়াল করুন','বড় হাতের অক্ষর, অনেক !!! চিহ্ন আর “মুছে ফেলার আগে শেয়ার করুন” হলো ক্লিকবেইটের চেনা কৌশল।'],['খুঁটিনাটি দেখুন','আসল খবরে তারিখ, সংখ্যা আর উদ্ধৃতি থাকে যা যাচাই করা যায়। ভুয়া খবর অস্পষ্ট থাকে।'],['মিলিয়ে দেখুন','মূল দাবিটি খুঁজে দেখুন। কোনো বিশ্বস্ত সংবাদমাধ্যম খবরটি না দিলে শেয়ার করার আগে সাবধান হোন।']];
-function rLearn(){const L=bn?TIPS_BN:TIPS;$('#learn').innerHTML=L.map((t,i)=>`<div class="card"><div class="big-e">${'😡📰🔠🔢🔁'.match(/./gu)[i]}</div><h3>${t[0]}</h3><p>${t[1]}</p></div>`).join('');$('#dtip').textContent=L[new Date().getDate()%5][1]}rLearn();
-$$('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#mode button').forEach(x=>x.classList.toggle('on',x===b));$('#p-text').hidden=mode!=='text';$('#p-url').hidden=mode!=='url'});
-function wc(){const n=$('#txt').value.trim().split(/\s+/).filter(Boolean).length;$('#wc').textContent=n===1?T('1 word'):F('{n} words',{n});$('#hint').textContent=n&&n<25?T('Short text (under 25 words) can reduce accuracy.'):''}$('#txt').oninput=wc;
-const EX={real:'Bangladesh Bank kept its policy rate unchanged on Thursday, the central bank said in a statement, citing easing food inflation. Officials said the rate would be reviewed again in January after new inflation data is published.',fake:'SHOCKING TRUTH REVEALED: Scientists admit climate change is completely fake and part of a secret global tax scheme! Share before they delete this!!!',mix:'You won’t believe what this famous doctor said about vaccines. The government doesn’t want you to know this one miracle trick that cures everything.'};
-$$('[data-ex]').forEach(c=>c.onclick=()=>{$('#mode button').click();$('#txt').value=EX[c.dataset.ex];wc();$('#txt').focus()});
-$('#clear').onclick=()=>{$('#txt').value='';$('#url').value='';$('#uerr').textContent='';wc();$('#res').classList.remove('show')};$('#again').onclick=()=>{$('#clear').click();scrollTo({top:0,behavior:'smooth'})};
+function rLearn(){$('#learn').innerHTML=(bn?TIPS_BN:TIPS).map(t=>`<li><b>${t[0]}.</b> ${t[1]}</li>`).join('')}
+function setMode(m){mode=m;$$('#mode button').forEach(x=>{x.classList.toggle('on',x.dataset.m===m);x.setAttribute('aria-selected',x.dataset.m===m)});$('#p-text').hidden=m!=='text';$('#p-url').hidden=m!=='url';clearMsgs()}
+$$('#mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+const clearMsgs=()=>{$('#uerr').textContent='';$('#gate').hidden=true;$('#gate').innerHTML='';pending=null};
+function wc(){const n=$('#txt').value.trim().split(/\s+/).filter(Boolean).length;$('#wc').textContent=n===1?T('1 word'):F('{n} words',{n});$('#hint').textContent=n&&n<25?T('Short text (under 25 words) is harder to judge.'):''}$('#txt').oninput=wc;
+const EX={real:'Bangladesh Bank kept its policy rate unchanged on Thursday, the central bank said in a statement, citing easing food inflation. Officials said the rate would be reviewed again in January after new inflation data is published.',
+ fake:'SHOCKING TRUTH REVEALED: Scientists admit climate change is completely fake and part of a secret global tax scheme! Share before they delete this!!!',
+ bn:'ঢাকায় আজ সকালে বৃষ্টিতে বিভিন্ন সড়কে পানি জমে যায়। আবহাওয়া অধিদপ্তর জানিয়েছে, আগামী দুই দিন দেশের বিভিন্ন অঞ্চলে হালকা থেকে মাঝারি বৃষ্টি হতে পারে। সিটি করপোরেশন বলেছে, পানি সরাতে কর্মীরা কাজ করছেন।'};
+$$('[data-ex]').forEach(c=>c.onclick=()=>{setMode('text');$('#txt').value=EX[c.dataset.ex];wc();$('#txt').focus()});
+$('#again').onclick=()=>{$('#txt').value='';$('#url').value='';clearMsgs();wc();$('#res').classList.remove('show');scrollTo({top:0});(mode==='url'?$('#url'):$('#txt')).focus()};
+// Writing-style cues: hand-written word lists, never evaluated. Shown as tips only; they never change the verdict.
 const BAD=['shocking','secret','secretly','hoax','fake','exposed','miracle','truth','revealed','admit','scheme','conspiracy','banned','deleted','urgent','viral','cure','cures','unbelievable','aliens','share immediately','মিথ্যা','গোপন','চাঞ্চল্যকর','ভাইরাল','অবিশ্বাস্য'],
 GOOD=['reuters','associated press','according to','said','statement','officials','percent','spokesperson','report','data','ministry','study','council','সূত্র','জানিয়েছে','প্রতিবেদন','বিবৃতি'],
 CLICK=/you won['’]t believe|doesn['’]t want you|don['’]t want you to know|one miracle|share before|one trick|what happens next|before (it'?s|they) delete|mainstream media won['’]t/gi;
-function demo(text,model){const low=text.toLowerCase(),w=text.split(/\s+/).filter(Boolean),caps=w.filter(x=>x.length>3&&x===x.toUpperCase()&&/[A-Z]/.test(x)).length/Math.max(w.length,1),exc=(text.match(/!/g)||[]).length;
- const bad=BAD.filter(x=>low.includes(x)),good=GOOD.filter(x=>low.includes(x)&&!(model!=='original'&&x==='reuters')),ck=(text.match(CLICK)||[]).length;let s=0,sig=[];
- if(caps>.08){s+=2;sig.push(['bad','Too many ALL-CAPS words'])}if(exc>=2){s+=1.5;sig.push(['bad','{n} exclamation marks',{n:exc}])}
- if(ck){s+=1.5;sig.push(['bad','Clickbait phrase ({n})',{n:ck}])}if(bad.length){s+=bad.length*1.2;sig.push(['bad','Emotional or clickbait wording ({n})',{n:bad.length}])}
- if(good.length){s-=good.length*1.3;sig.push(['good','Attribution wording ({n})',{n:good.length}])}
- if(/\d/.test(text)){s-=.4;sig.push(['good','Includes specific figures'])}if(w.length<12)sig.push(['bad','Very short text, low reliability']);
- const f=Math.round(100/(1+Math.exp(-(s-.3)*.8))*10)/10;
- return{real_conf:Math.round((100-f)*10)/10,fake_conf:f,top_tokens:[...bad,...good].slice(0,8),signals:sig,bad,good,demo:true,axes:[Math.min(100,bad.length*30),Math.min(100,ck*45+(bad.length?10:0)),Math.min(100,caps*400+exc*20),good.length?Math.max(0,90-good.length*35):85,/\d/.test(text)?25:70]}}
-async function analyze(inp,model,cmp){let r,j={};const off=m=>{toast(m);if(inp.url)$('#uerr').textContent=m;return null};
- try{r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...inp,model_version:model,compare:cmp})})}catch(e){return off(T('The WhyFake server is not reachable, so no verdict can be given. Start app.py and try again.'))}
+function cues(text,model){const low=text.toLowerCase(),w=text.split(/\s+/).filter(Boolean),caps=w.filter(x=>x.length>3&&x===x.toUpperCase()&&/[A-Z]/.test(x)).length/Math.max(w.length,1),exc=(text.match(/!/g)||[]).length;
+ const bad=BAD.filter(x=>low.includes(x)),good=GOOD.filter(x=>low.includes(x)&&!(model!=='original'&&x==='reuters')),ck=(text.match(CLICK)||[]).length,sig=[];
+ if(caps>.08)sig.push(['bad','Too many ALL-CAPS words']);if(exc>=2)sig.push(['bad','{n} exclamation marks',{n:exc}]);if(ck)sig.push(['bad','Clickbait phrase ({n})',{n:ck}]);
+ if(bad.length)sig.push(['bad','Emotional or clickbait wording ({n})',{n:bad.length}]);if(good.length)sig.push(['good','Attribution wording ({n})',{n:good.length}]);
+ if(/\d/.test(text))sig.push(['good','Includes specific figures']);if(w.length<12)sig.push(['bad','Very short text']);return{signals:sig,bad,good}}
+async function analyze(inp,model){let r,j={};const off=m=>{$('#uerr').textContent=m;return null};
+ try{r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...inp,model_version:model,compare:true})})}catch(e){return off(T('The WhyFake server is not reachable, so no verdict can be given. Start app.py and try again.'))}
  try{j=await r.json()}catch(e){return off(T('The server sent an answer WhyFake could not read.'))}
- if(!r.ok){const m=trS(j.error||'The server could not check this.');toast(m);if(inp.url)$('#uerr').innerHTML=esc(m)+(j.source_check?'<div style="margin-top:8px"><b>'+T('Source check (from the link only):')+'</b>'+srcHtml(j.source_check)+'</div>':'');return null}
- const a=j.article,text=a?(a.title?a.title+'\n\n':'')+a.text:inp.text,d=demo(text,model);
- if(j.unsupported)return{...d,unsupported:j.unsupported,message:j.message,model_label:j.model,real_conf:50,fake_conf:50,top_tokens:[],explanation:[],demo:false,text,article:a};
- return{...d,...j,model_label:j.model,demo:false,text}}
-function decide(r){if(r.unsupported)return['unsure',trS(r.message)];
- let v=r.verdict?{real:'real',fake:'fake',uncertain:'unsure'}[r.verdict]:r.fake_conf>=60?'fake':r.fake_conf<=40?'real':'unsure',why=v==='unsure'?F("The model's real probability ({p}%) is between 40% and 60%, so it cannot tell.",{p:r.real_conf}):'';
- // The verdict comes only from the ML model. The writing-style cues (demo()) never change it.
- if(r.low_coverage){v='unsure';why=F('The model knows only {n} words in this text. Paste more of the article.',{n:r.known_terms})}
- return[v,why]}
-const verdict=r=>decide(r)[0];
-const hl=(t,bad,good)=>{let h=esc(t);const f=(l,c)=>l.forEach(w=>{h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),`<mark${c}>$1</mark>`)});f(bad,'');f(good,' class="g"');return h};
-function radar(v){const L=['Emotion','Clickbait','Shouting','No sources','Vague'],pt=(i,r)=>{const a=(-90+i*72)*Math.PI/180;return[100+r*Math.cos(a),100+r*Math.sin(a)]},poly=r=>[0,1,2,3,4].map(i=>pt(i,r).join(',')).join(' ');
- $('#radar').innerHTML=[30,55,80].map(r=>`<polygon points="${poly(r)}" fill="none" stroke="var(--ln)"/>`).join('')+[0,1,2,3,4].map(i=>`<line x1="100" y1="100" x2="${pt(i,80)[0]}" y2="${pt(i,80)[1]}" stroke="var(--ln)"/>`).join('')
- +`<polygon points="${v.map((x,i)=>pt(i,Math.max(6,x)*.8).join(',')).join(' ')}" fill="var(--sen)" fill-opacity=".3" stroke="var(--sen)" stroke-width="2"/>`
- +L.map((l,i)=>{const p=pt(i,98);return`<text x="${p[0]}" y="${p[1]+3}" font-size="10" text-anchor="middle" fill="var(--mu)">${T(l)}</text>`}).join('')}
-$('#go').onclick=async()=>{const model=$('#model').value,cmp=$('#cmpchk').checked;let inp;$('#uerr').textContent='';
- if(mode==='url'){const u=$('#url').value.trim();if(!u)return toast(T('Paste a link to a news article'));inp={url:u}}
- else{const text=$('#txt').value.trim();if(text.split(/\s+/).filter(Boolean).length<3)return toast(T('Enter at least a short headline'));inp={text}}
- const b=$('#go');b.disabled=true;b.textContent=T(inp.url?'Fetching article…':'Checking…');const r=await analyze(inp,model,cmp);b.disabled=false;b.textContent=bn?BN['#go']:'Check news';if(r)result(r,r.text,model)};
-const MV=x=>x.unsupported||x.low_coverage?'unsure':x.verdict?{real:'real',fake:'fake',uncertain:'unsure'}[x.verdict]:x.fake_conf>=60?'fake':x.fake_conf<=40?'real':'unsure',STAMP={real:'LIKELY REAL',fake:'LIKELY FAKE',unsure:'UNCERTAIN'};
-const wchips=l=>(l||[]).map(e=>typeof e==='string'?`<span class="chip">${esc(e)}</span>`:`<span class="chip" title="${T('TF-IDF value × coefficient = ')}${e.contribution}">${esc(e.word)}</span>`).join(' ');
-function rCmp(c,note){$('#cmpcard').hidden=!c&&!note;if(!c){if(note)$('#cmp').innerHTML=`<p class="tip">${esc(trS(note))}</p>`;return}
- const one=x=>{const v=MV(x);return`<div class="cmpcol"><div class="tip" style="margin:0"><b>${esc(T(x.model))}</b></div><div class="stamp ${v}">${T(STAMP[v])}</div><div class="bar">${T('Real')} <span>${x.real_conf}%</span><i><em style="width:${x.real_conf}%;background:var(--ok)"></em></i></div><div class="bar">${T('Fake')} <span>${x.fake_conf}%</span><i><em style="width:${x.fake_conf}%;background:var(--no)"></em></i></div><div class="tip">${F('Words that pushed it toward {s}:',{s:T(x.real_conf>=50?'real':'fake')})}</div><div style="margin-top:4px">${wchips(x.explanation)||'<span class="tip">'+T('none')+'</span>'}</div><div class="tip">${F('{n} words of the text are in its vocabulary.',{n:x.known_terms})}</div></div>`};
- const vo=MV(c.original),v2=MV(c.v2),d=Math.round((c.v2.real_conf-c.original.real_conf)*10)/10;
- $('#cmp').innerHTML=`<div class="cmpgrid">${one(c.original)}${one(c.v2)}</div><p class="tip" style="margin-top:12px"><b>${T(vo===v2?'Both models give the same verdict.':'The two models disagree.')}</b> ${F("The v2 model's real score is {d} points {hl} than the original model's.",{d:Math.abs(d),hl:T(d>=0?'higher':'lower')})} ${T(c.reuters_cue?'This text contains the word “Reuters”: it is the original model’s strongest “real” word, while v2 never saw it in training.':'This text does not contain “Reuters”, so the difference comes from the rest of what each model learned.')} ${T('Verdicts in this box use the model score only (real probability ≤ 40% → fake, ≥ 60% → real, in between → uncertain); the main verdict above uses the same rule and also says uncertain when the model knows fewer than 4 words of the text.')}</p>`}
-// Source check (M7): from the link text only; shown in its own card, never part of the verdict.
-const SRCC={known:'var(--att)',lookalike:'var(--sen)',satire:'var(--sen)',unknown:'var(--mu)',invalid:'var(--mu)'};
-function srcHtml(s){if(!s)return'<p class="tip">'+T('No link was given, so the website could not be checked. Use “Article link” to check who published a story.')+'</p>';
- const one=x=>{const t=srcT(x);return`<div style="margin:6px 0"><span class="srclabel" style="display:inline-block;padding:2px 10px;border:1.5px solid ${SRCC[x.status]};color:${SRCC[x.status]};border-radius:999px;font-weight:600">${esc(t.label)}</span> <b>${esc(x.host)}</b><p class="tip srcreason" style="margin:6px 0 0">${esc(t.reason)}</p></div>`};
- return one(s)+(s.redirected_to?'<p class="tip" style="margin-top:8px">'+T('The link redirected to a different site, which was checked too:')+'</p>'+one(s.redirected_to):'')}
+ if(!r.ok){const m=trS(j.error||'The server could not check this.');$('#uerr').innerHTML=esc(m)+(j.source_check&&j.stage!=='format'?'<div class="small" style="margin-top:6px;color:var(--ink)">'+T('Source check (from the link only):')+' '+srcTag(j.source_check)+' <b>'+esc(j.source_check.host)+'</b></div>':'');return null}
+ if(j.gate){gate(j,inp,model);return null}
+ const a=j.article,text=a?(a.title?a.title+'\n\n':'')+a.text:inp.text;return{...cues(text,model),...j,text,forced:!!inp.force}}
+// Link gate (server answer "gate"): red for lookalikes and satire/fake sites, amber for unlisted sites.
+function gateMsg(g,s){const c=g.after_redirect&&s.redirected_to?s.redirected_to:s;
+ return g.status==='lookalike'?F("This link imitates {o}. It is not {o}'s official website.",{o:c.outlet}):g.status==='satire'?F('This link is from {o}, a known satire or fake-news site. It is not a news report.',{o:c.outlet}):T('This site is not in our list of recognised news portals.')}
+function gate(j,inp,model){pending={j,inp,model};const g=j.gate,s=j.source_check,c=g.after_redirect&&s.redirected_to?s.redirected_to:s,box=$('#gate'),d=g.level==='danger';
+ box.className='gate'+(d?' danger':'');box.hidden=false;
+ box.innerHTML=`<div class="gt">${esc(gateMsg(g,s))}</div><p>${srcTag(c)} <b>${esc(c.host)}</b></p><p class="mu">${esc(srcT(c).reason)}</p><p class="mu small">${T(g.after_redirect?'The link led to another site after the download.':'WhyFake has not downloaded this page.')}</p>`
+  +(d?`<button class="linkbtn" id="gatego">${T('Analyze the text anyway')}</button>`:`<button class="btn" id="gatego" style="margin-top:10px">${T('Analyze anyway')}</button>`);
+ $('#gatego').onclick=()=>run({...inp,force:true},model)}
+const srcTag=x=>`<span class="tagl ${x.status}">${esc(srcT(x).label)}</span>`;
+async function run(inp,model){clearMsgs();$('#res').classList.remove('show');const b=$('#go');b.disabled=true;b.textContent=T(inp.url?'Fetching article…':'Checking…');
+ const r=await analyze(inp,model);b.disabled=false;b.textContent=T('Check');if(r)result(r,model)}
+$('#go').onclick=()=>{const model=$('#model').value;
+ if(mode==='url'){const u=$('#url').value.trim();if(!u){$('#uerr').textContent=T('Paste a link to a news article');return}run({url:u},model)}
+ else{const text=$('#txt').value.trim();if(text.split(/\s+/).filter(Boolean).length<3){$('#uerr').textContent=T('Enter at least a short headline');return}run({text},model)}};
+$('#url').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+// The verdict comes only from the server (the model's P(real)): real if >= 0.50, else fake; confidence from app.py.
+function V(r){if(r.unsupported==='language')return{v:'none',c:null,head:T('English and Bangla only'),line:'',sub:trS(r.message)};
+ if(r.verdict==='not_enough_text')return{v:'none',c:null,head:T('Not enough text to judge'),line:'',sub:r.known_terms?F('The model knows only {n} words of this text, fewer than 4. Paste more of the article.',{n:r.known_terms}):trS(r.message)};
+ const v=r.verdict,c=r.confidence,p=v==='real'?r.real_conf:r.fake_conf;
+ return{v,c,head:T(VL[v]),line:F('{c} confidence ({p}% {s})',{c:T(CONF[c]),p,s:T(v)}),
+  sub:T(c==='high'?'The model is fairly sure. A verdict is still a signal, not proof: check a trusted source before sharing.':c==='medium'?'The model leans this way. Check another source before sharing.':"The model's score is close to 50%: treat this as a weak signal and check trusted sources.")}}
+const summary=x=>x.v==='none'?T(VL.none):T(VL[x.v])+' · '+F('{c} confidence ({p}% {s})',{c:T(CONF[x.c]),p:x.v==='real'?x.real_conf:x.fake_conf,s:T(x.v)});
+const wlist=(l,mx)=>l&&l.length?'<ul class="wl">'+l.map(e=>`<li><span>${esc(e.word)}</span><i style="width:${Math.max(8,Math.abs(e.contribution)/mx*100)}%" title="${e.contribution}"></i></li>`).join('')+'</ul>':'<p class="small mu">'+T('none')+'</p>';
+function rCmp(c,note){if(!c){$('#cmp').innerHTML=note?`<p class="small mu">${esc(trS(note))}</p>`:'';$('#cmpcard').hidden=!note;return}$('#cmpcard').hidden=false;
+ const one=x=>{const s=V(x);return`<div class="cmpcol"><div class="small"><b>${esc(T(x.model))}</b></div><div class="cv ${s.v}">${esc(s.head)}</div><div class="small">${esc(s.line)}</div><div class="small mu" style="margin-top:6px">${F('Words that pushed it toward {s}:',{s:T(x.real_conf>=50?'real':'fake')})} ${(x.explanation||[]).slice(0,6).map(e=>esc(e.word)).join(', ')||T('none')}</div></div>`};
+ const vo=V(c.original).v,v2=V(c.v2).v,d=Math.round((c.v2.real_conf-c.original.real_conf)*10)/10;
+ $('#cmp').innerHTML=`<div class="cmpgrid">${one(c.original)}${one(c.v2)}</div><p class="small" style="margin-top:10px"><b>${T(vo===v2?'Both models give the same verdict.':'The two models disagree.')}</b> ${F("The v2 model's real score is {d} points {hl} than the original model's.",{d:Math.abs(d),hl:T(d>=0?'higher':'lower')})} ${T(c.reuters_cue?'This text contains the word “Reuters”: it is the original model’s strongest “real” word, while v2 never saw it in training.':'This text does not contain “Reuters”, so the difference comes from the rest of what each model learned.')} ${T('Both columns use the same rule as the main verdict (real if the probability is 50% or more).')}</p>`}
+function srcHtml(s){if(!s)return'<p class="small mu">'+T('No link was given, so the website could not be checked. Use the “Link” tab to check who published a story.')+'</p>';
+ const one=x=>`<p>${srcTag(x)} <b>${esc(x.host)}</b></p><p class="small mu srcreason">${esc(srcT(x).reason)}</p>`;
+ return one(s)+(s.redirected_to?'<p class="small">'+T('The link redirected to a different site, which was checked too:')+'</p>'+one(s.redirected_to):'')}
 let HEAD='';const headline=t=>(t||'').trim().split(/\n/)[0].split(/(?<=[.!?।])\s/)[0].slice(0,150);
-function rSrc(s,head){HEAD=head;$('#srcbox').innerHTML=srcHtml(s)}
 $('#gnews').onclick=()=>{if(!HEAD)return toast(T('No headline to search'));const b=/[\u0980-\u09FF]/.test(HEAD);window.open('https://news.google.com/search?q='+encodeURIComponent(HEAD)+(b?'&hl=bn&gl=BD&ceid=BD:bn':'&hl=en-US&gl=US&ceid=US:en'),'_blank','noopener')};
-function result(r,text,model,replay){const[v,why]=decide(r),conf=Math.max(r.real_conf,r.fake_conf);last={...r,v,text,model,ts:replay&&last?last.ts:Date.now()};
- rSrc(r.source_check,r.article&&r.article.title?r.article.title:headline(text));
- $('#res').classList.add('show');$('#stampBox').innerHTML=`<div class="stamp ${v}">${T(STAMP[v])}</div>`;
- $('#pct').textContent=r.unsupported?'—':(v==='unsure'?r.real_conf:conf)+'%';$('#pct').style.color=`var(--${v==='real'?'ok':v==='fake'?'no':'un'})`;$('#vt').textContent=T({real:'Likely real',fake:'Likely fake',unsure:r.unsupported?'Can’t tell yet':'real probability · uncertain'}[v]);
- const bnn=$('#bnnote');bnn.hidden=!r.notice;bnn.textContent=trS(r.notice);
- $('#vsub').textContent=why?why+T(' Verify the claims below before sharing.'):T(conf>=85?'High model confidence. Still check a trusted source before sharing.':'Moderate confidence. Verify with another source.');
- $('#rv').textContent=r.real_conf+'%';$('#fv').textContent=r.fake_conf+'%';$('#rb').style.width=r.real_conf+'%';$('#fb').style.width=r.fake_conf+'%';
- radar(r.axes);$('#marked').innerHTML=hl(text,r.bad,r.good);
- $('#signals').innerHTML=r.signals.length?r.signals.map(s=>`<span class="pill ${s[0]}">${esc(F(s[1],s[2]||{}))}</span>`).join(''):'<span class="tip">'+T('No strong writing signals found.')+'</span>';
- $('#tokhead').textContent=r.demo?T('Words flagged by the rule check:'):(r.toward_real||r.top_tokens||[]).length?F('Words in your text that pushed the {m} toward each side, strongest first (TF-IDF value × model coefficient; hover a word for its value). It decided {s}.',{m:T(r.model_short||'model'),s:T(r.real_conf>=50?'real':'fake')}):'';
- $('#tokens').innerHTML=r.demo?wchips(r.top_tokens):r.toward_real?'':wchips(r.explanation&&r.explanation.length?r.explanation:r.top_tokens);
- const A=r.article;$('#srcline').innerHTML=A?F('Article from {a} · {w} words · downloaded in {t} s',{a:`<a href="${esc(A.final_url)}" target="_blank" rel="noopener noreferrer">${esc(new URL(A.final_url).hostname)}</a>`,w:A.words,t:(A.fetch_ms/1000).toFixed(1)}):'';rCmp(r.compare,r.compare_note);
- $('#langline').innerHTML=r.demo?'':r.language==='bn'?`<span class="langtag">${T('Language: বাংলা (Bangla)')} · ${esc(T(r.model||'Bangla model'))}</span>`:r.language==='en'?`<span class="langtag">${T('Language: English')} · ${esc(T(r.model||''))}</span>`:'';
- const bx=(l,c)=>(l||[]).map(e=>`<span class="chip ${c}" title="${T('TF-IDF value × coefficient = ')}${e.contribution}">${esc(e.word)}</span>`).join(' ');
- $('#both').innerHTML=(r.toward_real&&(r.toward_real.length||r.toward_fake.length))?`<div class="xrow"><b style="color:var(--ok)">${T('Toward real:')}</b>${bx(r.toward_real,'toreal')||'<span class="tip">'+T('none')+'</span>'}</div><div class="xrow"><b style="color:var(--no)">${T('Toward fake:')}</b>${bx(r.toward_fake,'tofake')||'<span class="tip">'+T('none')+'</span>'}</div>`:'';
- let cs=text.split(/(?<=[.!?।])\s+/).filter(s=>s.length>25).slice(0,3);if(!cs.length)cs=[text];
- $('#claims').innerHTML=cs.map(s=>{const l=s.toLowerCase(),k=r.bad.some(w=>l.includes(w))?['no','Sensational wording']:r.good.some(w=>l.includes(w))?['ok','Attribution wording']:['un','Needs verification'];return`<div class="claim"><span>${esc(s.slice(0,220))}</span><span class="badge ${k[0]}">${T(k[1])}</span></div>`}).join('');
- const dn=$('#demo');dn.className='note'+(r.demo?'':' info');dn.innerHTML=r.demo?T('Offline mode: the server could not be reached, so only the rule-based check ran. A verdict is a signal, not proof.'):esc(T(r.model_label||'Model')+(r.known_terms?' · '+F('{n} known words',{n:r.known_terms}):''))+T('. A verdict is a signal, not proof: check trusted sources before sharing.');$('#claims2').innerHTML=$('#claims').innerHTML;$('.verdict').dataset.v=v;if(r.unsupported){$('#rv').textContent='—';$('#fv').textContent='—';$('#rb').style.width='0';$('#fb').style.width='0'}if(replay)return;const cs2=r.compare?{original:[MV(r.compare.original),r.compare.original.fake_conf],v2:[MV(r.compare.v2),r.compare.v2.fake_conf]}:null;
- H.unshift({id:last.ts,lang:r.language||'',text:A?text.slice(0,3000):text,url:A?A.url:'',title:A?A.title:'',v,conf,real_conf:r.real_conf,fake_conf:r.fake_conf,model,cmp:cs2,ts:last.ts});H=H.slice(0,500);saveH();addXP(10);toast('+10 XP');$('#res').scrollIntoView({behavior:'smooth',block:'nearest'})}
-$('#copy').onclick=async()=>{if(!last)return;try{const c=last.compare,cv=x=>lbl(MV(x))+' ('+T('fake')+' '+x.fake_conf+'%)';await navigator.clipboard.writeText(`${T('WhyFake report')}\n${T('Result')}: ${lbl(last.v)} (${Math.max(last.real_conf,last.fake_conf)}%)\n${T('Model')}: ${T(last.model_label||last.model)}\n${T('Checked')}: ${new Date(last.ts).toLocaleString(LOC())}${last.article?'\n'+T('Link')+': '+last.article.url:''}${last.source_check?'\n'+T('Source check')+': '+srcT(last.source_check).label+' ('+last.source_check.host+')':''}${c?'\n'+T('Compare')+': '+T('original LR')+' '+cv(c.original)+', v2 LR '+cv(c.v2):''}\n${T('Text')}: ${last.text.slice(0,300)}`);toast(T('Report copied'))}catch(e){toast(T('Copy is not allowed here'))}};
+const hl=(t,bad,good)=>{let h=esc(t);const f=(l,c)=>l.forEach(w=>{h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),`<mark${c}>$1</mark>`)});f(bad,'');f(good,' class="g"');return h};
+function result(r,model,replay){const s=V(r),text=r.text,A=r.article;last={...r,v:s.v,c:s.c,model,ts:replay&&last?last.ts:Date.now()};
+ $('#res').classList.add('show');const card=$('#vcard');card.dataset.v=s.v;
+ $('#langline').textContent=r.language?T(r.language==='bn'?'Bangla':'English')+' · '+T(r.model_short||''):'';
+ $('#stampBox').textContent=s.head;const pc=$('#pct');pc.textContent=s.line;pc.className='conf'+(s.c==='low'?' low':'');pc.hidden=!s.line;
+ const has=r.real_conf!=null&&!r.unsupported;$('#pbar').hidden=!has;
+ if(has){$('#rv').textContent=F('Real {p}%',{p:r.real_conf});$('#fv').textContent=F('Fake {p}%',{p:r.fake_conf});$('#rb').style.width=r.real_conf+'%'}
+ const sc=r.source_check;$('#srcstatus').innerHTML=sc?`${T('Source:')} ${srcTag(sc)} ${sc.outlet&&sc.status==='known'?esc(sc.outlet)+' · ':''}<span class="mu">${esc(sc.host)}</span>`+(r.forced?`<br><span class="small" style="color:var(--warn-ink)">${T('You chose to analyse a link that is not from a recognised news outlet.')}</span>`:''):'';
+ const bnn=$('#bnnote');bnn.hidden=!r.notice;bnn.textContent=trS(r.notice);$('#vsub').textContent=s.sub;
+ const tr=(r.toward_real||[]).slice(0,5),tf=(r.toward_fake||[]).slice(0,5),mx=Math.max(1e-9,...[...tr,...tf].map(e=>Math.abs(e.contribution)));
+ $('#whycard').hidden=!(tr.length||tf.length);$('#tokhead').textContent=F('Words in your text that pushed the {m} most toward each side, strongest first.',{m:T(r.model_short||'model')});
+ $('#both').innerHTML=`<div class="cols"><div><h4>${T('Toward real')}</h4>${wlist(tr,mx)}</div><div><h4>${T('Toward fake')}</h4>${wlist(tf,mx)}</div></div>`;
+ // More details
+ $('#srcline').innerHTML=A?F('Article from {a} · {w} words · downloaded in {t} s',{a:`<a href="${esc(A.final_url)}" target="_blank" rel="noopener noreferrer">${esc(new URL(A.final_url).hostname)}</a>`,w:A.words,t:(A.fetch_ms/1000).toFixed(1)}):'';
+ $('#demo').textContent=r.model?F('{m} · knows {n} words of this text',{m:T(r.model),n:r.known_terms??0}):'';
+ const tab=(l,h)=>`<div><h4>${h}</h4>${l.length?'<table><thead><tr><th>'+T('Word')+'</th><th>'+T('Push')+'</th></tr></thead><tbody>'+l.map(e=>`<tr><td>${esc(e.word)}</td><td>${e.contribution>0?'+':''}${e.contribution}</td></tr>`).join('')+'</tbody></table>':'<p class="small mu">'+T('none')+'</p>'}</div>`;
+ $('#fullx').innerHTML=(r.toward_real||r.toward_fake)?`<div class="cols">${tab(r.toward_real||[],T('Toward real'))}${tab(r.toward_fake||[],T('Toward fake'))}</div>`:'';
+ HEAD=A&&A.title?A.title:headline(text);$('#srcbox').innerHTML=srcHtml(sc);rCmp(r.compare,r.compare_note);
+ $('#signals').innerHTML=r.signals.length?r.signals.map(x=>`<span class="pill ${x[0]}">${esc(F(x[1],x[2]||{}))}</span>`).join(''):'<span class="small mu">'+T('No strong writing signals found.')+'</span>';
+ $('#marked').innerHTML=hl(text,r.bad,r.good);
+ let cs=text.split(/(?<=[.!?।])\s+/).filter(x=>x.length>25).slice(0,3);if(!cs.length)cs=[text];
+ $('#claims').innerHTML=cs.map(x=>{const l=x.toLowerCase(),k=r.bad.some(w=>l.includes(w))?['no','Sensational wording']:r.good.some(w=>l.includes(w))?['ok','Attribution wording']:['un','Needs verification'];return`<div class="claim"><span>${esc(x.slice(0,220))}</span><span class="badge ${k[0]}">${T(k[1])}</span></div>`}).join('');
+ if(replay)return;
+ const cs2=r.compare?{original:[V(r.compare.original).v,r.compare.original.fake_conf,r.compare.original.confidence],v2:[V(r.compare.v2).v,r.compare.v2.fake_conf,r.compare.v2.confidence]}:null;
+ H.unshift({id:last.ts,lang:r.language||'',text:A?text.slice(0,3000):text,url:A?A.url:'',title:A?A.title:'',v:s.v,c:s.c,conf:r.real_conf==null?null:Math.max(r.real_conf,r.fake_conf),real_conf:r.real_conf,fake_conf:r.fake_conf,model,cmp:cs2,src:sc?sc.status:'',ts:last.ts});H=H.slice(0,500);saveH();
+ card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+$('#copy').onclick=async()=>{if(!last)return;try{const c=last.compare,cv=x=>summary({v:V(x).v,c:x.confidence,real_conf:x.real_conf,fake_conf:x.fake_conf});
+ await navigator.clipboard.writeText(`${T('WhyFake report')}\n${T('Result')}: ${summary(last)}\n${T('Model')}: ${T(last.model||'')}\n${T('Checked')}: ${new Date(last.ts).toLocaleString(LOC())}${last.article?'\n'+T('Link')+': '+last.article.url:''}${last.source_check?'\n'+T('Source check')+': '+srcT(last.source_check).label+' ('+last.source_check.host+')':''}${c?'\n'+T('Compare')+': '+T('original LR')+' '+cv(c.original)+'; v2 LR '+cv(c.v2):''}\n${T('Text')}: ${last.text.slice(0,300)}`);toast(T('Report copied'))}catch(e){toast(T('Copy is not allowed here'))}};
 const fmt=ts=>new Date(ts).toLocaleString(LOC(),{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const MNAME={v2:'v2 LR',ablated_v2:'v2 LR',original:'Original LR',short_view:'Short-view',app:'Short-view',bangla:'Bangla LR'};
-function rHist(){const q=$('#hq').value.toLowerCase(),f=$('#hf').value,l=H.filter(h=>(f==='all'||h.v===f)&&(h.text+' '+(h.url||'')+' '+(h.title||'')).toLowerCase().includes(q));
- $('#hlist').innerHTML=l.length?l.map(h=>`<div class="item"><span class="dot ${h.v}"></span><div><p data-id="${h.id}">${h.url?'🔗 '+esc(h.title||h.url):esc(h.text)}</p><div class="meta">${lbl(h.v)} · ${h.conf}% · ${fmt(h.ts)} · ${esc(T(MNAME[h.lang==='bn'?'bangla':h.model]||h.model))}${h.lang==='bn'?' · বাংলা':''}${h.cmp?' · '+F('compare: original {a}, v2 {b}',{a:lbl(h.cmp.original[0]),b:lbl(h.cmp.v2[0])}):''}${h.url?' · '+esc(h.url):''}</div></div><button class="x" data-del="${h.id}" aria-label="${T('Delete')}">✕</button></div>`).join(''):'<div class="empty">'+T('No checks yet. Analyze a story and it will appear here with its date and time.')+'</div>';
- $$('#hlist p').forEach(p=>p.onclick=()=>{const h=H.find(x=>x.id==p.dataset.id);if(h.url){$$('#mode button')[1].click();$('#url').value=h.url}else{$('#mode button').click();$('#txt').value=h.text;wc()}location.hash='analyze'});
+function rHist(){const q=$('#hq').value.toLowerCase(),f=$('#hf').value,n=k=>H.filter(h=>h.v===k).length;
+ $('#hsum').textContent=F('{n} checks · {r} likely real · {f} likely fake · {x} not judged',{n:H.length,r:n('real'),f:n('fake'),x:n('none')});
+ const l=H.filter(h=>(f==='all'||h.v===f||(f==='low'&&h.c==='low'))&&(h.text+' '+(h.url||'')+' '+(h.title||'')).toLowerCase().includes(q));
+ $('#hlist').innerHTML=l.length?l.map(h=>`<div class="item"><span class="dot ${h.v}"></span><div><p data-id="${h.id}">${h.url?'🔗 '+esc(h.title||h.url):esc(h.text)}</p><div class="meta">${esc(summary(h))} · ${fmt(h.ts)} · ${esc(T(MNAME[h.lang==='bn'?'bangla':h.model]||h.model))}${h.cmp?' · '+F('compare: original {a}, v2 {b}',{a:T(VL[h.cmp.original[0]]||VL.none),b:T(VL[h.cmp.v2[0]]||VL.none)}):''}${h.url?' · '+esc(h.url):''}</div></div><button class="x" data-del="${h.id}" aria-label="${T('Delete')}">✕</button></div>`).join('')
+  :'<div class="empty">'+T(H.length?'No checks match.':'No checks yet. Check a story and it will appear here with its date and time.')+'</div>';
+ $$('#hlist p').forEach(p=>p.onclick=()=>{const h=H.find(x=>x.id==p.dataset.id);if(h.url){setMode('url');$('#url').value=h.url}else{setMode('text');$('#txt').value=h.text;wc()}location.hash='check'});
  $$('[data-del]').forEach(b=>b.onclick=()=>{H=H.filter(x=>x.id!=b.dataset.del);saveH();rHist()})}
 $('#hq').oninput=rHist;$('#hf').onchange=rHist;$('#hclear').onclick=()=>{if(H.length&&confirm(T('Delete all history?'))){H=[];saveH();rHist()}};
-function rDash(){const n=H.length,c=k=>H.filter(h=>h.v===k).length;
- $('#stats').innerHTML=[['t0',n,'Total checks','📋'],['ok',c('real'),'Real','✅'],['no',c('fake'),'Fake','🚨'],['un',c('unsure'),'Uncertain','🤔']].map(s=>`<div class="card stat ${s[0]}"><em>${s[3]}</em><b>${s[1]}</b><span>${T(s[2])}</span></div>`).join('');
- const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return d}),data=days.map(d=>{const a=H.filter(h=>new Date(h.ts).toDateString()===d.toDateString());return{l:d.toLocaleDateString(LOC(),{weekday:'short'}),r:a.filter(h=>h.v==='real').length,f:a.filter(h=>h.v==='fake').length,u:a.filter(h=>h.v==='unsure').length}}),mx=Math.max(1,...data.map(d=>d.r+d.f+d.u));
- $('#chart').innerHTML=data.map(d=>`<div class="col"><div class="stack" style="height:${(d.r+d.f+d.u)/mx*100}%"><s style="flex:${d.r};background:var(--ok)"></s><s style="flex:${d.u};background:var(--un)"></s><s style="flex:${d.f};background:var(--no)"></s></div>${d.l}</div>`).join('');
- $('#recent').innerHTML=H.slice(0,5).map(h=>`<tr><td>${esc(h.text.slice(0,48))}…</td><td><span class="dot ${h.v}" style="display:inline-block"></span> ${lbl(h.v)}</td></tr>`).join('')||'<tr><td class="empty">'+T('No analyses yet.')+'</td></tr>'}
-async function rAdmin(){const row=(a,b,c)=>`<tr><td>${T(a)}</td><td><b style="color:var(--${c})">${T(b)}</b></td></tr>`;let rows=row('Frontend','Ready','ok')+row('History in this browser',F('{n} checks',{n:H.length}),'ok');
- let j0=null;try{const r=await fetch('/api/health'),j=await r.json();j0=j;rows+=row('ML backend','Connected','ok')+row('Default model',esc(T(j.models[j.default_model])),'ok')+Object.values(j.models).map(m=>row('Model',F('{m} loaded',{m:esc(T(m))}),'ok')).join('')+row('Check by link',j.url_input?F('Available ({s} s limit)',{s:j.url_timeout_s}):'Off',j.url_input?'ok':'un')+row('Server stores your text',j.stores_text?'Yes':'No','ok')}
- catch(e){rows+=row('ML backend','Not reachable (offline mode)','un')}
- rows+=row('Evidence lookup','Planned','un')+row('Bangla model',j0&&j0.models&&j0.models.bangla?'Loaded (automatic for Bangla text)':'Not loaded',j0&&j0.models&&j0.models.bangla?'ok':'un');$('#sysrows').innerHTML=rows}
+async function rStatus(){const row=(a,b)=>`<tr><td>${T(a)}</td><td><b>${b}</b></td></tr>`;let rows=row('Frontend',T('Ready'))+row('History in this browser',F('{n} checks',{n:H.length}));
+ try{const j=await(await fetch('/api/health')).json();rows+=row('ML backend',T('Connected'))+row('Default model',esc(T(j.models[j.default_model])))+Object.values(j.models).map(m=>row('Model',F('{m} loaded',{m:esc(T(m))}))).join('')
+  +row('Check by link',j.url_input?F('Available ({s} s limit)',{s:j.url_timeout_s}):T('Off'))+row('Source check list',F('{n} entries',{n:j.source_check}))+row('Server stores your text',T(j.stores_text?'Yes':'No'));
+  if(j.source_check_outlets!=null)$('#srccount').textContent=F('The source check list has {n} outlets and {s} satire/fake sites.',{n:j.source_check_outlets,s:j.source_check_satire})}
+ catch(e){rows+=row('ML backend',T('Not reachable'))}$('#sysrows').innerHTML=rows}
 let MT=null;async function rModels(){try{const j=MT||await(await fetch('/api/models')).json();MT=j;
- const g=(m,v,k)=>{const x=j.app.find(r=>r.model===m&&r.view===v);return x?x[k]:'—'},V=[['title','Headline only'],['title_unseen','Headline never seen in training'],['lead2','First 2 sentences'],['lead4','First 4 sentences'],['full','Full article']].map(([v,l])=>[v,T(l)]);
- $('#mtab').innerHTML=V.map(([v,l])=>`<tr><td>${l}</td><td>${g('baseline_full_articles',v,'f1')}</td><td><b>${g('app_v3_augmented',v,'f1')}</b></td></tr>`).join('');
+ const g=(m,v,k)=>{const x=j.app.find(r=>r.model===m&&r.view===v);return x?x[k]:'—'},VW=[['title','Headline only'],['title_unseen','Headline never seen in training'],['lead2','First 2 sentences'],['lead4','First 4 sentences'],['full','Full article']];
+ $('#mtab').innerHTML=VW.map(([v,l])=>`<tr><td>${T(l)}</td><td>${g('baseline_full_articles',v,'f1')}</td><td><b>${g('app_v3_augmented',v,'f1')}</b></td></tr>`).join('');
  $('#mrec').textContent=F('On headlines, the full-article model recognised {a}% of real headlines as real; the short-view model recognises {b}%.',{a:g('baseline_full_articles','title','recall'),b:g('app_v3_augmented','title','recall')});
- const O=(set,fam)=>{const x=j.ood.find(r=>r.test_set===set&&r.model_family===fam);return x?x.f1+' <span class="tip">['+x.f1_ci_low+'–'+x.f1_ci_high+']</span>':'—'},SETS=[...new Set(j.ood.map(r=>r.test_set))];
- $('#oodtab').innerHTML=SETS.map(t=>`<tr><td>${esc(T(t))} <span class="tip">(n = ${j.ood.find(r=>r.test_set===t).n})</span></td><td>${O(t,'original')}</td><td><b>${O(t,'v2')}</b></td><td>${O(t,'short_view_model')}</td></tr>`).join('');
+ const O=(set,fam)=>{const x=j.ood.find(r=>r.test_set===set&&r.model_family===fam);return x?x.f1+' <span class="mu">['+x.f1_ci_low+'–'+x.f1_ci_high+']</span>':'—'},SETS=[...new Set(j.ood.map(r=>r.test_set))];
+ $('#oodtab').innerHTML=SETS.map(t=>`<tr><td>${esc(T(t))} <span class="mu">(n = ${j.ood.find(r=>r.test_set===t).n})</span></td><td>${O(t,'original')}</td><td><b>${O(t,'v2')}</b></td><td>${O(t,'short_view_model')}</td></tr>`).join('');
  const ins=fam=>{const x=j.ood.find(r=>r.model_family===fam);return x?x.in_dataset_f1:'—'};$('#oodrec').textContent=F('Inside ISOT the same models score {a} (original), {b} (v2) and {c} (short-view) F1. Much of that comes from source style, so the drop on other news is large. v2 transfers best, so it is the default.',{a:ins('original'),b:ins('v2'),c:ins('short_view_model')});
  const pm=(r,k)=>r[k]==null?'—':r[k]+(r[k+'_sd']!=null?' ± '+r[k+'_sd']:'');
- $('#bntab').innerHTML=j.bangla.filter(r=>r.evaluation==='cv5').map(r=>`<tr><td>${esc(T(r.model))}${r.model==='Logistic Regression'?' <b>'+T('(used)')+'</b>':''}</td>${['accuracy','macro_f1','f1_fake','f1_real'].map(k=>`<td>${pm(r,k)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="5" class="tip">'+T('No Bangla results file.')+'</td></tr>';
+ $('#bntab').innerHTML=j.bangla.filter(r=>r.evaluation==='cv5').map(r=>`<tr><td>${esc(T(r.model))}${r.model==='Logistic Regression'?' <b>'+T('(used)')+'</b>':''}</td>${['accuracy','macro_f1','f1_fake','f1_real'].map(k=>`<td>${pm(r,k)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="5" class="mu">'+T('No Bangla results file.')+'</td></tr>';
  const bl=v=>{const x=j.bangla.find(r=>r.evaluation==='holdout'&&r.variant===v);return x?x.macro_f1:'—'};
  $('#bnrec').textContent=j.bangla.length?F('Shortcut check (Logistic Regression, 80/20 split, macro-F1): {a} with all words; {b} after deleting outlet names, sign-offs and boilerplate; {c} after also deleting dates and COVID words. Part of the score comes from where and when an article was published, not from what it says.',{a:bl('all words'),b:bl('source/boilerplate/label cues removed'),c:bl('all cues removed (incl. dates, COVID)')}):'';
  $('#cvtab').innerHTML=j.thesis_cv.map(r=>`<tr><td>${T(r.version==='original'?'Original (biased)':r.version==='v1'?'v1: dateline removed':'v2: all Reuters removed')}</td>${['accuracy','precision','recall','f1'].map(k=>`<td>${r[k+'_mean']} ± ${r[k+'_std']}</td>`).join('')}</tr>`).join('')}
- catch(e){const m=T('Metrics load from the server.');$('#bntab').innerHTML='<tr><td colspan="5" class="tip">'+m+'</td></tr>';$('#oodtab').innerHTML='<tr><td colspan="4" class="tip">'+m+'</td></tr>';$('#mtab').innerHTML='<tr><td colspan="3" class="tip">'+T('Metrics load from the server. Start the backend to see them.')+'</td></tr>';$('#cvtab').innerHTML='<tr><td colspan="5" class="tip">'+m+'</td></tr>'}}
-function csv(){if(!H.length)return toast(T('No history to export'));const qq=x=>'"'+String(x??'').replace(/"/g,'""')+'"',cv=(h,k)=>h.cmp?h.cmp[k][0]+' (fake '+h.cmp[k][1]+'%)':'';
- const rows=[['date_time','input','language','url','result','confidence','real_conf','fake_conf','model','compare_original_lr','compare_v2_lr','text'],...H.map(h=>[new Date(h.ts).toISOString(),h.url?'url':'text',h.lang||'',qq(h.url),h.v,h.conf,h.real_conf,h.fake_conf,h.lang==='bn'?'bangla':h.model,qq(cv(h,'original')),qq(cv(h,'v2')),qq(h.text)])];
+ catch(e){const m='<tr><td colspan="5" class="mu">'+T('Metrics load from the server.')+'</td></tr>';['#bntab','#oodtab','#mtab','#cvtab'].forEach(s=>$(s).innerHTML=m)}}
+function csv(){if(!H.length)return toast(T('No history to export'));const qq=x=>'"'+String(x??'').replace(/"/g,'""')+'"',cv=(h,k)=>h.cmp?h.cmp[k][0]+(h.cmp[k][2]?' '+h.cmp[k][2]:'')+' (fake '+h.cmp[k][1]+'%)':'';
+ const rows=[['date_time','input','language','url','source_check','verdict','confidence','real_conf','fake_conf','model','compare_original_lr','compare_v2_lr','text'],...H.map(h=>[new Date(h.ts).toISOString(),h.url?'url':'text',h.lang||'',qq(h.url),h.src||'',h.v==='none'?'not_judged':h.v,h.c||'',h.real_conf??'',h.fake_conf??'',h.lang==='bn'?'bangla':h.model,qq(cv(h,'original')),qq(cv(h,'v2')),qq(h.text)])];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='whyfake_history.csv';a.click()}
-$('#csv').onclick=csv;$('#csv2').onclick=csv;$('#wipe').onclick=()=>{if(confirm(T('Delete all stored data?'))){H=[];saveH();toast(T('All data deleted'))}};
-const BN={'#nav [data-v=analyze] b':'বিশ্লেষণ','#nav [data-v=dashboard] b':'ড্যাশবোর্ড','#nav [data-v=claims] b':'দাবি যাচাই','#nav [data-v=history] b':'ইতিহাস','#nav [data-v=models] b':'মডেল','#nav [data-v=learn] b':'শিখুন','#nav [data-v=admin] b':'সিস্টেম','#v-analyze h1':'শেয়ার করার আগে খবরটি যাচাই করুন।','#v-claims h2':'দাবি যাচাই','#v-dashboard h2':'ড্যাশবোর্ড','#v-history h2':'ইতিহাস','#v-models h2':'মডেল','#v-learn h2':'ভুয়া খবর চেনার উপায়','#v-admin h2':'সিস্টেম','#go':'যাচাই করুন','#clear':'মুছুন','#copy':'রিপোর্ট কপি','#again':'আরেকটি যাচাই'};
-function lang(){Object.entries(BN).forEach(([s,t])=>{const e=$(s);if(!e)return;if(!e.dataset.en)e.dataset.en=e.textContent;e.textContent=bn?t:e.dataset.en});
- $$('[data-bn]').forEach(e=>{if(e.dataset.en==null)e.dataset.en=e.innerHTML;e.innerHTML=bn?e.dataset.bn:e.dataset.en});
+$('#csv').onclick=csv;$('#csv2').onclick=csv;$('#print').onclick=()=>window.print();$('#wipe').onclick=()=>{if(confirm(T('Delete all stored data?'))){H=[];saveH();toast(T('All data deleted'))}};
+function lang(){$$('[data-bn]').forEach(e=>{if(e.dataset.en==null)e.dataset.en=e.innerHTML;e.innerHTML=bn?e.dataset.bn:e.dataset.en});
  $$('[data-bn-ph]').forEach(e=>{if(e.dataset.enPh==null)e.dataset.enPh=e.placeholder;e.placeholder=bn?e.dataset.bnPh:e.dataset.enPh});
- $('#lang').textContent=bn?'English':'বাংলা';document.documentElement.lang=bn?'bn':'en';
- prof();wc();rLearn();tick();const cur=($('.view.on')||{}).id;if(cur==='v-history')rHist();if(cur==='v-dashboard')rDash();if(cur==='v-admin')rAdmin();if(cur==='v-models'&&MT)rModels();
- if(last&&$('#res').classList.contains('show'))result(last,last.text,last.model,true)}
+ const lb=$('#lang');lb.textContent=bn?'English':'বাংলা';lb.lang=bn?'en':'bn';document.documentElement.lang=bn?'bn':'en';setTheme(document.documentElement.dataset.theme);
+ wc();rLearn();const cur=($('.view.on')||{}).id;if(cur==='v-history')rHist();if(cur==='v-about'){if(MT)rModels();rStatus()}
+ if(pending)gate(pending.j,pending.inp,pending.model);if(last&&$('#res').classList.contains('show'))result(last,last.model,true)}
 $('#lang').onclick=()=>{bn=!bn;st.set('whyfake_lang',bn?'bn':'en');lang()};lang();
-wc();show(location.hash.slice(1)||'analyze');
+wc();show(location.hash.slice(1)||'check');
 </script></body></html>

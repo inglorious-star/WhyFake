@@ -1,0 +1,65 @@
+theme,width,page,texts_checked,lowest_ratio,lowest_needs,lowest_element,failures
+light,375,analyze,132,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,375,graphic: chart bar real,,6.43,3,#156a48 on #fffcf4,0
+light,375,graphic: chart bar fake,,6.34,3,#b3243a on #fffcf4,0
+light,375,graphic: chart bar not judged,,7.74,3,#5c4f3f on #fffcf4,0
+light,375,graphic: radar shape,,5.65,3,#965600 on #fffcf4,0
+light,375,graphic: amber link-warning border,,5.23,3,#8a5800 on #f5eedf,0
+light,375,graphic: red link-warning border,,5.63,3,#b3243a on #f5eedf,0
+light,375,graphic: WhyFake? red question mark,,5.76,3,#c0262d on #fffcf4,0
+light,375,claims,20,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,375,dashboard,42,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,375,history,48,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,375,models,143,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,375,learn,25,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,375,admin,49,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,375,red-link-warning,34,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,375,amber-link-warning,34,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,1280,analyze,136,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,1280,graphic: chart bar real,,6.43,3,#156a48 on #fffcf4,0
+light,1280,graphic: chart bar fake,,6.34,3,#b3243a on #fffcf4,0
+light,1280,graphic: chart bar not judged,,7.74,3,#5c4f3f on #fffcf4,0
+light,1280,graphic: radar shape,,5.65,3,#965600 on #fffcf4,0
+light,1280,graphic: amber link-warning border,,5.23,3,#8a5800 on #f5eedf,0
+light,1280,graphic: red link-warning border,,5.63,3,#b3243a on #f5eedf,0
+light,1280,graphic: WhyFake? red question mark,,5.76,3,#c0262d on #fffcf4,0
+light,1280,claims,24,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,1280,dashboard,46,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,1280,history,52,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,1280,models,147,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,1280,learn,29,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,1280,admin,53,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,1280,red-link-warning,38,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+light,1280,amber-link-warning,38,4.93,4.5,"span#clock ""Wed, Nov 25, 07:59 PM"" #5c4f3f on #d6cbb3",0
+dark,375,analyze,132,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,375,graphic: chart bar real,,8.84,3,#4cd19c on #131c2e,0
+dark,375,graphic: chart bar fake,,6.94,3,#ff7d8c on #131c2e,0
+dark,375,graphic: chart bar not judged,,8.21,3,#a9b5c8 on #131c2e,0
+dark,375,graphic: radar shape,,8.53,3,#f2a93b on #131c2e,0
+dark,375,graphic: amber link-warning border,,10.09,3,#f2b84b on #0e1627,0
+dark,375,graphic: red link-warning border,,7.37,3,#ff7d8c on #0e1627,0
+dark,375,graphic: WhyFake? red question mark,,5.72,3,#ff5f5f on #131c2e,0
+dark,375,claims,20,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,375,dashboard,42,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,375,history,48,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,375,models,143,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,375,learn,25,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,375,admin,49,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,375,red-link-warning,34,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,375,amber-link-warning,34,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,1280,analyze,136,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,1280,graphic: chart bar real,,8.84,3,#4cd19c on #131c2e,0
+dark,1280,graphic: chart bar fake,,6.94,3,#ff7d8c on #131c2e,0
+dark,1280,graphic: chart bar not judged,,8.21,3,#a9b5c8 on #131c2e,0
+dark,1280,graphic: radar shape,,8.53,3,#f2a93b on #131c2e,0
+dark,1280,graphic: amber link-warning border,,10.09,3,#f2b84b on #0e1627,0
+dark,1280,graphic: red link-warning border,,7.37,3,#ff7d8c on #0e1627,0
+dark,1280,graphic: WhyFake? red question mark,,5.72,3,#ff5f5f on #131c2e,0
+dark,1280,claims,24,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,1280,dashboard,46,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,1280,history,52,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,1280,models,147,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,1280,learn,29,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,1280,admin,53,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,1280,red-link-warning,38,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0
+dark,1280,amber-link-warning,38,4.67,4.5,"span#clock ""Wed, Nov 25, 08:00 PM"" #a9b5c8 on #3a4557",0

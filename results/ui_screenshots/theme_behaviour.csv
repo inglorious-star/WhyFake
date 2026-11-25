@@ -1,0 +1,14 @@
+case,expected,got,saved,label,pass
+"first visit, computer set to light",light,light,,Light,True
+"first visit, computer set to dark",dark,dark,,Dark,True
+click toggle (computer dark),light,light,"""light""",Light,True
+reload after choosing light (computer dark),light,light,"""light""",Light,True
+click again + reload,dark,dark,"""dark""",Dark,True
+Bangla interface: toggle label,dark,dark,"""dark""",ডার্ক,True
+old saved theme 'midnight' (computer light),dark,dark,"""dark""",Dark,True
+old saved theme 'neon' (computer light),dark,dark,"""dark""",Dark,True
+old saved theme 'day' (computer light),light,light,"""light""",Light,True
+old saved theme 'ocean' (computer light),light,light,"""light""",Light,True
+old saved theme 'sunset' (computer light),light,light,"""light""",Light,True
+old saved theme 'rubbish' (computer light),light,light,,Light,True
+very old key veritas_theme 'neon',dark,dark,"""dark""",Dark,True

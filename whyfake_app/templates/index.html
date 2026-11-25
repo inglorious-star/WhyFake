@@ -1,15 +1,22 @@
-<!doctype html><html lang="en" data-t="day"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WhyFake – Check a story before you share it</title><link rel="icon" href="data:,">
+<!doctype html><html lang="en" data-t="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WhyFake? – Check a story before you share it</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f3ead7'/%3E%3Ctext x='16' y='26' font-family='Georgia,serif' font-weight='700' font-size='28' text-anchor='middle' fill='%23c0262d'%3E%3F%3C/text%3E%3C/svg%3E">
+<script>/* Theme before the page is drawn (no flash). Only Light and Dark exist since 2026-11-25. A choice saved by an older
+   version (day/ocean/sunset -> light, midnight/neon -> dark) is converted; no saved choice -> the computer's setting. */
+function themeOf(t){t={day:"light",ocean:"light",sunset:"light",midnight:"dark",neon:"dark"}[t]||t;return t==="light"||t==="dark"?t:null}
+(function(){var t=null;try{t=JSON.parse(localStorage.getItem("whyfake_theme")||localStorage.getItem("veritas_theme")||"null")}catch(e){}
+ var n=themeOf(t);try{if(t!=null&&n!==t){if(n)localStorage.setItem("whyfake_theme",JSON.stringify(n));else localStorage.removeItem("whyfake_theme")}localStorage.removeItem("veritas_theme")}catch(e){}
+ document.documentElement.dataset.t=n||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")})();</script>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Writing-style cue colours (not the model): --sen amber = sensational wording, --att blue-grey = attribution
    wording. Red (--no) and green (--ok) are kept for the model's own Fake / Real verdict only. */
-:root{--sen:#c77700;--att:#5b6f86}:root[data-t=midnight],:root[data-t=neon]{--sen:#f2a93b;--att:#9fb2c8}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--on:#fff}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-:root[data-t=day]{--bg:#eef1f6;--pn:#fff;--in:#f3f5fa;--ink:#14213d;--mu:#65708a;--ln:#dde2ec;--a:#2f5bff;--b:#7a4dff;--ok:#0c8f61;--no:#d42a48;--un:#b98100}
-:root[data-t=midnight]{--bg:#0b1020;--pn:#141b30;--in:#0f1528;--ink:#eef1ff;--mu:#9aa5c6;--ln:#263050;--a:#6f8cff;--b:#a77bff;--ok:#34d399;--no:#ff6b86;--un:#f5b83d;--on:#0b1020}
-:root[data-t=ocean]{--bg:#e4f5f8;--pn:#fff;--in:#f0fafc;--ink:#0b2a3a;--mu:#547788;--ln:#cde5eb;--a:#0b8fb0;--b:#13b5a2;--ok:#0b8a73;--no:#d42a48;--un:#b07a00}
-:root[data-t=sunset]{--bg:#fff0e8;--pn:#fff;--in:#fff7f3;--ink:#3a1a2c;--mu:#86596b;--ln:#f2d8cf;--a:#e2506b;--b:#ee8a38;--ok:#0c8f61;--no:#c9203f;--un:#a87000}
+/* 2026-11-25: two themes only. Light = cream newspaper (paper, brown-black ink); Dark = blue-grey newspaper with dark
+   navy cards. --brand = the red of the Check button and of the "?" in the WhyFake? wordmark; --onb = text on it.
+   --h1/--h2 = hero banner. Every text colour has contrast >= 4.5:1 on its card and on the background (tests/ui_screenshots.py). */
+:root[data-t=light]{--bg:#ece3cf;--pn:#fffcf4;--in:#f5eedf;--ink:#2a2118;--mu:#5c4f3f;--ln:#ddd0b5;--a:#1d4f8a;--b:#8a5a2b;--ok:#156a48;--no:#b3243a;--un:#8a5800;--sen:#965600;--att:#4b5e73;--brand:#c0262d;--onb:#fff;--on:#fff;--h1:#1d3f6e;--h2:#6e3426;--paper:url(/static/bg/news-light.svg)}
+:root[data-t=dark]{--bg:#1b2431;--pn:#131c2e;--in:#0e1627;--ink:#e9eef6;--mu:#a9b5c8;--ln:#2b3954;--a:#8db4ff;--b:#d6b16f;--ok:#4cd19c;--no:#ff7d8c;--un:#f2b84b;--sen:#f2a93b;--att:#a3b6cc;--brand:#ff5f5f;--onb:#131c2e;--on:#0e1627;--h1:#23406e;--h2:#3d5a7a;--paper:url(/static/bg/news-dark.svg)}
+@media(max-width:600px){:root[data-t=light]{--paper:url(/static/bg/news-light-phone.svg)}:root[data-t=dark]{--paper:url(/static/bg/news-dark-phone.svg)}}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:15px/1.55 "Hind Siliguri","Noto Sans Bengali","Nirmala UI","Vrinda",system-ui,sans-serif;background:var(--bg);color:var(--ink);transition:background .3s}
 h1,h2,h3,.disp{font-family:"Bricolage Grotesque","Hind Siliguri",system-ui,sans-serif;letter-spacing:-.01em}
@@ -34,8 +41,8 @@ main{padding:22px 32px 56px;max-width:1120px;width:100%}
 .xp div{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}
 .xp i{display:block;height:5px;background:var(--in);border-radius:9px;margin-top:4px;overflow:hidden}
 .xp em{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .6s}
-.sw{display:flex;gap:7px}.sw button{width:24px;height:24px;border-radius:50%;border:2px solid var(--pn);box-shadow:0 0 0 1px var(--ln)}
-.sw button.on{box-shadow:0 0 0 2px var(--ink)}
+.thm{display:inline-flex;align-items:center;gap:7px;min-height:44px;border:1px solid var(--ln);background:var(--pn);border-radius:99px;padding:0 15px;font-size:13px;font-weight:600}.thm:hover{border-color:var(--a)}.thm .i{width:18px;height:18px}
+.wm .q{color:var(--brand);font-weight:800;margin-left:1px}
 .view{display:none}.view.on{display:block}
 h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;font-weight:800;max-width:17ch}
 .lead{color:var(--mu);max-width:56ch;margin:10px 0 22px}
@@ -92,21 +99,23 @@ aside{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:6px 6p
 .brand,.tipc{display:none}nav{flex-direction:row;width:100%;justify-content:space-around}
 nav button{flex-direction:column;gap:2px;padding:6px 4px;font-size:10px;align-items:center;min-width:0}
 main{padding:16px 16px 100px}.res,.two{grid-template-columns:1fr}.mini{grid-template-columns:1fr}}
-:root[data-t=neon]{--bg:#06130f;--pn:#0e211a;--in:#0a1a14;--ink:#eafff4;--mu:#8fbfa6;--ln:#1f3d31;--a:#10b981;--b:#06b6d4;--ok:#34d399;--no:#ff5c8a;--un:#fbbf24;--on:#04140d}
-body{background:radial-gradient(60% 50% at 8% 0%,color-mix(in srgb,var(--a) 24%,transparent),transparent),radial-gradient(50% 45% at 100% 8%,color-mix(in srgb,var(--b) 22%,transparent),transparent),radial-gradient(45% 40% at 60% 100%,color-mix(in srgb,#ff7ab6 14%,transparent),transparent),var(--bg);background-attachment:fixed}
+/* Newspaper collage (static/bg/*.svg, made by make_background.py; offline, invented headlines) fixed behind the page.
+   Phones get a simpler, fainter version. Cards stay solid on top of it. */
+html{background:var(--bg)}body{background:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg) var(--paper) center/cover no-repeat}
+@media(max-width:600px){body::before{opacity:.75}}@media print{body::before{display:none}}
 .logo{box-shadow:0 10px 22px -8px var(--a)}
 .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 6px 14px -6px var(--c1);flex:none}
 nav b{font-weight:600}
 nav button.on{background:linear-gradient(100deg,color-mix(in srgb,var(--a) 18%,var(--pn)),var(--pn));color:var(--ink);box-shadow:inset 3px 0 0 var(--a)}
 .card{box-shadow:0 20px 40px -30px color-mix(in srgb,var(--a) 60%,transparent)}
-.btn.pri{background:linear-gradient(120deg,var(--a),var(--b));border:0;box-shadow:0 12px 24px -12px var(--a)}
-.hero{position:relative;overflow:hidden;border-radius:26px;padding:32px 34px;margin-bottom:22px;background:linear-gradient(120deg,var(--a),var(--b) 62%,#ff7ab6);color:#fff;box-shadow:0 24px 44px -26px var(--a)}
+.btn.pri{background:var(--brand);color:var(--onb);border:0;box-shadow:0 12px 24px -12px var(--brand)}.btn.pri:hover{filter:brightness(1.08)}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:32px 34px;margin-bottom:22px;background:linear-gradient(120deg,var(--h1),var(--h2));color:#fff;box-shadow:0 24px 44px -26px var(--h1)}
 .hero h1{color:inherit;max-width:15ch}.hero .lead{color:inherit;opacity:.9;margin-bottom:0}
 .hero .emo{position:absolute;right:28px;top:18px;display:flex;gap:12px;font-size:46px}.hero .emo span:nth-child(2){margin-top:38px}
-:root[data-t=neon] .hero{color:#04140d}
 .stat{color:#fff;border:0;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--s1),var(--s2))}
 .stat b,.stat span{color:#fff!important}.stat em{position:absolute;right:14px;top:10px;font-size:30px;font-style:normal}
-.stat.t0{--s1:#4f6bff;--s2:#8a5cff}.stat.ok{--s1:#0fb37a;--s2:#12c4b0}.stat.no{--s1:#f0446a;--s2:#ff7a59}.stat.un{--s1:#f5a524;--s2:#f08a2c}
+.stat.t0{--s1:#3a4fb8;--s2:#5a3fb0}.stat.ok{--s1:#0d7550;--s2:#0b6e64}.stat.no{--s1:#b8283f;--s2:#b03c26}.stat.un{--s1:#935700;--s2:#9c4d0d}
 .verdict[data-v=real]{background:linear-gradient(160deg,color-mix(in srgb,var(--ok) 18%,var(--pn)),var(--pn))}
 .verdict[data-v=fake]{background:linear-gradient(160deg,color-mix(in srgb,var(--no) 18%,var(--pn)),var(--pn))}
 .big-e{font-size:36px;line-height:1.2;margin-bottom:4px}
@@ -122,11 +131,11 @@ nav button.on{background:linear-gradient(100deg,color-mix(in srgb,var(--a) 18%,v
 .linkbtn{border:0;background:none;color:var(--a);text-decoration:underline;padding:6px 0;font-weight:600;margin-top:6px}
 /* Phones only (2026-11-25): nothing is removed or hidden, the desktop look is unchanged. The model list's longest
    option made the page 492 px wide at 375 px (sideways scrolling): the list now takes the full row and may cut
-   its text. Every button, chip, tab and theme dot is at least 44 px tall so it is easy to tap. */
+   its text. Every button, chip, tab and the theme toggle is at least 44 px tall so it is easy to tap. */
 @media(max-width:600px){
 main{min-width:0}.row select{flex:1 1 100%;min-width:0;width:100%}
 .btn,.chip,.seg button,.linkbtn,.cmpchk,select,input:not([type=checkbox]){min-height:44px}
-.chip,.cmpchk{display:inline-flex;align-items:center}.sw{flex-wrap:wrap}.sw button{width:44px;height:44px}.x{min-width:44px;min-height:44px}}
+.chip,.cmpchk{display:inline-flex;align-items:center}.x{min-width:44px;min-height:44px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/></symbol>
@@ -136,9 +145,11 @@ main{min-width:0}.row select{flex:1 1 100%;min-width:0;width:100%}
 <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></symbol>
 <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
 <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol></defs></svg>
 <div class="app">
-<aside><div class="brand"><span class="logo"><svg class="i"><use href="#i-shield"/></svg></span>WhyFake</div>
+<aside><div class="brand"><span class="logo"><svg class="i"><use href="#i-shield"/></svg></span><span class="wm">WhyFake<span class="q">?</span></span></div>
 <nav id="nav">
 <button class="on" data-v="analyze"><span class="ic" style="--c1:#4f6bff;--c2:#7a4dff">🔎</span><b>Analyze</b></button>
 <button data-v="dashboard"><span class="ic" style="--c1:#06b6d4;--c2:#3b82f6">📊</span><b>Dashboard</b></button>
@@ -151,7 +162,7 @@ main{min-width:0}.row select{flex:1 1 100%;min-width:0;width:100%}
 <main>
 <div class="top"><span id="clock"></span><div class="sp"></div>
 <div class="xp"><div><span id="lvl"></span><span id="strk"></span></div><i><em id="xpbar"></em></i></div>
-<button class="chip" id="lang">বাংলা</button><div class="sw" id="sw"><button data-t="day" title="Day" style="background:linear-gradient(135deg,#2f5bff,#7a4dff)"></button><button data-t="midnight" title="Midnight" style="background:linear-gradient(135deg,#0b1020,#6f8cff)"></button><button data-t="ocean" title="Ocean" style="background:linear-gradient(135deg,#0b8fb0,#13b5a2)"></button><button data-t="sunset" title="Sunset" style="background:linear-gradient(135deg,#e2506b,#ee8a38)"></button><button data-t="neon" title="Neon" style="background:linear-gradient(135deg,#10b981,#06b6d4)"></button></div></div>
+<button class="chip" id="lang">বাংলা</button><button class="thm" id="thm" type="button"><svg class="i"><use href="#i-sun"/></svg><span>Light</span></button></div>
 
 <section class="view on" id="v-analyze">
 <div class="hero"><div class="emo"><span>📰</span><span>🔎</span><span>🛡️</span></div><h1>Check a story before you share it.</h1>
@@ -190,6 +201,7 @@ main{min-width:0}.row select{flex:1 1 100%;min-width:0;width:100%}
 <section class="view" id="v-learn"><h2>How to spot fake news</h2><p class="lead" data-bn="পাঁচটি অভ্যাস, যা যেকোনো ভাষার যেকোনো খবরে কাজ করে।">Five habits that work on any article, in any language.</p><div class="learn" id="learn"></div></section>
 
 <section class="view" id="v-admin"><h2>System</h2><p class="lead" data-bn="সরাসরি অবস্থা ও আপনার ডেটার নিয়ন্ত্রণ।">Live status and your data controls.</p><div class="card">
+<div class="wm disp" style="font-size:26px;font-weight:800;margin-bottom:10px">WhyFake<span class="q">?</span></div>
 <h3 data-bn="সিস্টেমের অবস্থা">System status</h3><table><tbody id="sysrows"><tr><td>Frontend</td><td><b style="color:var(--ok)">Ready</b></td></tr></tbody></table>
 <h3 style="margin-top:18px" data-bn="গোপনীয়তা">Privacy</h3><p class="tip" data-bn="সার্ভার আপনার লেখা শুধু মেমোরিতে যাচাই করে, সংরক্ষণ বা লগ করে না। আপনার ইতিহাস শুধু এই ব্রাউজারে থাকে, এবং এখান থেকে মুছে ফেলতে পারেন।">The server checks your text in memory and does not store or log it. Your history is kept only in this browser, and you can delete it here.</p>
 <div class="row"><button class="btn" id="csv2" data-bn="CSV এক্সপোর্ট">Export CSV</button><button class="btn" onclick="window.print()" data-bn="প্রিন্ট / PDF সংরক্ষণ">Print / Save PDF</button><button class="btn dg" id="wipe" data-bn="আমার সব ডেটা মুছুন">Delete all my data</button></div></div></section>
@@ -214,7 +226,7 @@ const LBL={real:'Likely real',fake:'Likely fake',none:'Not judged'},CONF={high:'
 // language of the news text, which the server detects. T(s) translates a fixed English string, F(s,{k})
 // also fills {k} placeholders, trS(m) translates messages the server sends (errors, notices).
 let bn=st.get('whyfake_lang','en')==='bn';
-const BNS={'Real':'আসল','Fake':'ভুয়া','LIKELY REAL':'সম্ভবত আসল','LIKELY FAKE':'সম্ভবত ভুয়া','NOT JUDGED':'বিচার হয়নি',
+const BNS={'Light':'লাইট','Dark':'ডার্ক','Light theme: switch to dark':'লাইট থিম: ডার্ক থিমে যেতে চাপুন','Dark theme: switch to light':'ডার্ক থিম: লাইট থিমে যেতে চাপুন','Real':'আসল','Fake':'ভুয়া','LIKELY REAL':'সম্ভবত আসল','LIKELY FAKE':'সম্ভবত ভুয়া','NOT JUDGED':'বিচার হয়নি',
 'Likely real':'সম্ভবত আসল','Likely fake':'সম্ভবত ভুয়া','Not judged':'বিচার হয়নি','Not enough text to judge':'বিচার করার মতো যথেষ্ট লেখা নেই','English and Bangla only':'শুধু ইংরেজি ও বাংলা',
 'High':'বেশি','Medium':'মাঝারি','Low':'কম','{c} confidence ({p}% {s})':'{c} আস্থা ({p}% {s})','Low confidence':'কম আস্থা',
 'The model is fairly sure. A verdict is still a signal, not proof: check a trusted source before sharing.':'মডেল বেশ নিশ্চিত। তবুও রায় একটি সংকেত, প্রমাণ নয়: শেয়ার করার আগে একটি বিশ্বস্ত সূত্র দেখুন।',
@@ -331,9 +343,12 @@ function srcT(x){if(!bn)return{label:x.label,reason:x.reason};const r=x.reason||
   else if(x.trick==='edit_distance'){const n=g(/: (\d+) letters? different/);if(n)d=od+' থেকে '+n+'টি অক্ষর আলাদা'}
   if(od&&d)R='এই সাইটটি '+reg+', '+od+' নয়: '+d+'। ভুয়া সাইটগুলো এভাবে আসল সংবাদমাধ্যমের নাম নকল করে। তুলনা করতে আসল সাইটটি নিজে খুলুন।'}
  return{label:L,reason:R}}
-function setT(t){document.documentElement.dataset.t=t;$$('#sw button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));st.set('whyfake_theme',t)}
-$$('#sw button').forEach(b=>b.onclick=()=>setT(b.dataset.t));
-setT(st.get('whyfake_theme',matchMedia('(prefers-color-scheme: dark)').matches?'midnight':'day'));
+// Light/Dark toggle. The theme itself is set in <head> (saved choice, else the computer's setting); a click saves the choice.
+function thmUI(){const t=document.documentElement.dataset.t,b=$('#thm');b.querySelector('use').setAttribute('href',t==='dark'?'#i-moon':'#i-sun');
+ b.querySelector('span').textContent=T(t==='dark'?'Dark':'Light');b.title=T(t==='dark'?'Dark theme: switch to light':'Light theme: switch to dark');b.setAttribute('aria-label',b.title)}
+function setT(t){document.documentElement.dataset.t=themeOf(t)||'light';thmUI()}
+$('#thm').onclick=()=>{setT(document.documentElement.dataset.t==='dark'?'light':'dark');st.set('whyfake_theme',document.documentElement.dataset.t)};
+setT(document.documentElement.dataset.t);
 const tick=()=>{$('#clock').textContent=new Date().toLocaleString(LOC(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,30000);
 function show(v){if(!$('#v-'+v))v='analyze';$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  if(v==='history')rHist();if(v==='dashboard')rDash();if(v==='admin')rAdmin();if(v==='models')rModels();scrollTo(0,0)}
@@ -470,7 +485,7 @@ const BN={'#nav [data-v=analyze] b':'বিশ্লেষণ','#nav [data-v=das
 function lang(){Object.entries(BN).forEach(([s,t])=>{const e=$(s);if(!e)return;if(!e.dataset.en)e.dataset.en=e.textContent;e.textContent=bn?t:e.dataset.en});
  $$('[data-bn]').forEach(e=>{if(e.dataset.en==null)e.dataset.en=e.innerHTML;e.innerHTML=bn?e.dataset.bn:e.dataset.en});
  $$('[data-bn-ph]').forEach(e=>{if(e.dataset.enPh==null)e.dataset.enPh=e.placeholder;e.placeholder=bn?e.dataset.bnPh:e.dataset.enPh});
- $('#lang').textContent=bn?'English':'বাংলা';document.documentElement.lang=bn?'bn':'en';
+ $('#lang').textContent=bn?'English':'বাংলা';thmUI();document.documentElement.lang=bn?'bn':'en';
  prof();wc();rLearn();tick();const cur=($('.view.on')||{}).id;if(cur==='v-history')rHist();if(cur==='v-dashboard')rDash();if(cur==='v-admin')rAdmin();if(cur==='v-models'&&MT)rModels();
  if(pending)gate(pending.j,pending.inp,pending.model,pending.cmp);if(last&&$('#res').classList.contains('show'))result(last,last.text,last.model,true)}
 $('#lang').onclick=()=>{bn=!bn;st.set('whyfake_lang',bn?'bn':'en');lang()};lang();

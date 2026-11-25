@@ -39,11 +39,20 @@ Shown next to the verdict, never changing it: writing-style cues from hand-writt
 ("sensational wording": ALL CAPS, "!", clickbait phrases, emotional words; "attribution wording": named
 sources, "said", figures). They are untested advice, not the model, and say nothing about truth.
 Interface: the original WhyFake page (banner, clock, XP levels, radar chart, separate Dashboard, Claims,
-History, Models, Learn and System pages, five colour themes). Red and green only for the model's verdict
+History, Models, Learn and System pages). Red and green only for the model's verdict
 (and the red link warning); amber for the writing-style cues and the amber link warning; blue-grey for
 attribution wording. On phones (up to 600 px wide) the model list takes a full row and every button is at
 least 44 px tall; nothing is hidden. The "Clean Newsroom" redesign of 2026-11-25 is NOT used; it is kept
 only on the git branch app-verdict-linkgate-redesign.
+Themes and branding (2026-11-25): two themes, **Light** (cream newspaper paper, light cards, dark text) and
+**Dark** (blue-grey newspaper paper, dark navy cards, light text), switched with the sun/moon button at the
+top right. The first visit follows the computer's light/dark setting; after a click the choice is remembered
+in the browser. Themes saved by older versions (Day, Ocean, Sunset -> Light; Midnight, Neon -> Dark) are
+converted automatically. Behind the page is a faded collage of newspaper pages with invented headlines
+(`static/bg/*.svg`, drawn by `make_background.py`; local files, works offline; a simpler, fainter version on
+phones). The name is written **WhyFake?** with a red "?" in the same red as the Check news button (also in the
+browser tab title and on the System page). All text has a contrast of at least 4.5:1 in both themes
+(`python tests/ui_screenshots.py` checks this and saves screenshots to `results/ui_screenshots/`).
 Without the server there is no verdict (the page says the server is not reachable).
 ```
 
@@ -53,7 +62,8 @@ Without the server there is no verdict (the page says the server is not reachabl
 | `thesis_prep.py` | Exact copies of the training `preprocess_text()` and the v2 Reuters rule |
 | `source_check.py`, `trusted_sources.json` | Source check of a link (Known outlet / Lookalike / Satire / Unknown) and its list of outlets |
 | `url_fetch.py` | Link format check, download (10 s limit, clear errors), trafilatura extraction, news-article check |
-| `templates/index.html` | The interface: Analyze, Dashboard, Claims, History, Models, Learn, System (English and বাংলা UI, 5 themes) |
+| `templates/index.html` | The interface: Analyze, Dashboard, Claims, History, Models, Learn, System (English and বাংলা UI, Light and Dark theme) |
+| `make_background.py`, `static/bg/` | Draws the newspaper-collage background (4 SVG files: light/dark, laptop/phone) |
 | `textprep.py` | Cleaning used only by the optional short-view model |
 | `training/train_app_model.py` | Rebuilds the short-view model and `results/app_model_metrics.csv` |
 | `models/` | Short-view model only. The thesis models are loaded from `../models/v2/` and `../models/original/`. |

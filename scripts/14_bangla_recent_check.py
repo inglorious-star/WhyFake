@@ -36,10 +36,14 @@ What it does
      every BBC headline), because "news" is a strong FAKE word in this model.
   5. Summary: % real predicted real, % fake predicted fake, accuracy, macro-F1,
      mean word counts. n = 20: an indicative check only, not a benchmark.
-  6. The app's 3-way verdict for each item (column app_verdict): P(real) <= 0.40
-     fake, >= 0.60 real, in between "uncertain" (as shown in WhyFake), and how
-     many items of each class end up in each verdict. The 2-way columns
-     (prediction, accuracy, macro-F1) are unchanged.
+  6. The app's verdict and confidence for each item, with the same rule as
+     verdict_from() / confidence_from() in whyfake_app/app.py (since 2026-11-25):
+     verdict = real if P(real) >= 0.50, else fake (so app_verdict now always
+     equals the prediction column); confidence (column app_confidence) = high if
+     P(real) >= 0.80 or <= 0.20, medium if 0.65-0.80 or 0.20-0.35, low if
+     0.35-0.65. The summary counts how many items of each class get each
+     confidence level, and how many of those are correct. (Before 2026-11-25 the
+     app had a third verdict, "uncertain", for 0.40 < P(real) < 0.60.)
 
 Reads
   data/bangla_recent_items.csv, data/bangla_recent_fetched.csv (cache; created if missing)
@@ -80,13 +84,19 @@ sys.path.insert(0, os.path.join(BASE_DIR, "whyfake_app"))
 import url_fetch  # noqa: E402  (the app's downloader + trafilatura extraction)
 
 VERDICT_WORDS = ["ভুয়া", "মিথ্যা", "ফ্যাক্টচেক", "গুজব"]
-# The app's 3-way verdict (same rule as verdict_from() in whyfake_app/app.py):
-# P(real) <= 0.40 -> fake, >= 0.60 -> real, in between -> uncertain.
-UNCERTAIN_LOW, UNCERTAIN_HIGH = 0.40, 0.60
-
-
+# The app's verdict and confidence (same rule as verdict_from() / confidence_from() in
+# whyfake_app/app.py, copied here so this script does not need Flask or the app's models).
 def app_verdict(p_real):
-    return "fake" if p_real <= UNCERTAIN_LOW else "real" if p_real >= UNCERTAIN_HIGH else "uncertain"
+    return "real" if p_real >= 0.50 else "fake"
+
+
+def app_confidence(p_real):
+    if p_real >= 0.80 or p_real <= 0.20:
+        return "high"
+    if p_real >= 0.65 or p_real <= 0.35:
+        return "medium"
+    return "low"
+
 # Outlet names the test pages add to their own text (for the sensitivity column only).
 OUTLET_STRINGS = [r"\s*[-–|]\s*BBC News বাংলা\s*$", r"BBC News বাংলা", r"বিবিসি বাংলা", r"বিবিসি",
                   r"প্রথম আলো", r"দ্য ডেইলি স্টার", r"ডেইলি স্টার"]
@@ -158,6 +168,7 @@ def main():
             "text_word_count": len(raw.split()), "known_vocabulary_words": int(X.nnz),
             "prediction": pred, "correct": int(pred == it["label"]),
             "probability_real": round(p_real, 4), "app_verdict": app_verdict(p_real),
+            "app_confidence": app_confidence(p_real),
             "top_words_toward_prediction": "; ".join(w for w, _ in toward),
             "top_word_contributions": "; ".join(f"{c:.3f}" for _, c in toward),
             "top_word_cue_types": "; ".join(cue_type(w) or "-" for w, _ in toward),
@@ -167,7 +178,7 @@ def main():
     res.to_csv(os.path.join(RESULTS_DIR, "bangla_recent_check.csv"), index=False)
 
     y, p = res["label"].values, res["prediction"].values
-    summ = pd.DataFrame([{
+    row = {
         "n_items": len(res), "n_real": int((y == 1).sum()), "n_fake": int((y == 0).sum()),
         "pct_real_predicted_real": round((p[y == 1] == 1).mean() * 100, 1),
         "pct_fake_predicted_fake": round((p[y == 0] == 0).mean() * 100, 1),
@@ -179,21 +190,23 @@ def main():
         "mean_words_fake": round(res.loc[y == 0, "text_word_count"].mean(), 1),
         "pct_real_predicted_real_outlet_names_removed":
             round((res.loc[y == 1, "probability_real_outlet_names_removed"] >= 0.5).mean() * 100, 1),
-        "n_uncertain": int((res["app_verdict"] == "uncertain").sum()),
-        "real_items_app_real": int(((y == 1) & (res["app_verdict"] == "real")).sum()),
-        "real_items_app_uncertain": int(((y == 1) & (res["app_verdict"] == "uncertain")).sum()),
-        "real_items_app_fake": int(((y == 1) & (res["app_verdict"] == "fake")).sum()),
-        "fake_items_app_fake": int(((y == 0) & (res["app_verdict"] == "fake")).sum()),
-        "fake_items_app_uncertain": int(((y == 0) & (res["app_verdict"] == "uncertain")).sum()),
-        "fake_items_app_real": int(((y == 0) & (res["app_verdict"] == "real")).sum()),
-        "note": "n = 20: indicative only; app_verdict uses 0.40 < P(real) < 0.60 -> uncertain",
-    }])
+        "app_verdict_equals_prediction": bool((res["app_verdict"].map({"real": 1, "fake": 0})
+                                               == res["prediction"]).all()),
+    }
+    for c in ("high", "medium", "low"):
+        for lab, name in ((1, "real"), (0, "fake")):
+            g = res[(res["label"] == lab) & (res["app_confidence"] == c)]
+            row[f"{name}_items_{c}_confidence"] = len(g)
+            row[f"{name}_items_{c}_confidence_correct"] = int(g["correct"].sum())
+    row["note"] = ("n = 20: indicative only; app_verdict = real if P(real) >= 0.50 (as prediction); "
+                   "app_confidence high >= 0.80 or <= 0.20, medium 0.65-0.80 or 0.20-0.35, low 0.35-0.65")
+    summ = pd.DataFrame([row])
     summ.to_csv(os.path.join(RESULTS_DIR, "bangla_recent_summary.csv"), index=False)
 
     pd.set_option("display.width", 250)
     pd.set_option("display.max_colwidth", 60)
     print(res[["source", "topic", "label", "text_word_count", "prediction", "probability_real", "app_verdict",
-               "top_words_toward_prediction", "top_word_cue_types",
+               "app_confidence", "top_words_toward_prediction", "top_word_cue_types",
                "probability_real_outlet_names_removed"]].to_string(index=False))
     print("\nSummary (n = 20, indicative only):")
     print(summ.T.to_string(header=False))

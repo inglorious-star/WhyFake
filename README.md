@@ -34,7 +34,8 @@ Tested on Windows 11 with Python 3.14.7 (plain `python`, no virtual environment)
    python tests/test_app.py
    ```
 
-   runs the app tests (English, Bangla, links, compare mode, history, Uncertain, errors; see the top of
+   runs the app tests (English, Bangla, links and the link warnings, compare mode, history, confidence
+   levels, layout at phone and laptop width, errors; see the top of
    the file). `python whyfake_app/app.py --selftest` checks that the app cleans text exactly like the
    training scripts (needs `data/`).
 
@@ -94,27 +95,30 @@ Every number in the thesis comes from a CSV in `results/`; figures are in `resul
 | M5 | `11_latency.py`, `12_url_latency.py` | How fast is a check (text, link) | `latency.csv` |
 | M6 | `13_bangla.py`, `14_bangla_recent_check.py` | Bangla fake news (BanFakeNews-2.0) | `bangla_*.csv` |
 | M7 | `15_source_check.py` | Can WhyFake spot lookalike news domains? | `source_check_results.csv` |
-| M8 | `16_calibration.py` | Are the probabilities trustworthy? Is 0.40-0.60 a good Uncertain band? | `calibration_*.csv` |
+| M8 | `16_calibration.py` | Are the probabilities trustworthy? Is 0.40-0.60 a good Uncertain band? (band retired 2026-11-25) | `calibration_*.csv` |
 | M9 | `17_multisource.py` | Does training on two sources (ISOT + McIntire) generalise better? | `multisource_*.csv` |
 
 ## M7-M9 in simple words (2026-11-24)
 
 **M7 Source check.** The text model cannot see *who* published a story, so WhyFake now also checks the
-link's web address against a list of 46 real outlets (English and Bangla) and 7 satire/fake sites
-(`whyfake_app/trusted_sources.json`). It answers *Known outlet*, *Lookalike of X* (tricks such as
+link's web address against a list of real outlets (46 entries at first, about 100 since 2026-11-25; English and
+Bangla) and 7 satire/fake sites (`whyfake_app/trusted_sources.json`). It answers *Known outlet*, *Lookalike of X* (tricks such as
 `prothomalo.com.fake-site.net`, `pr0thomalo.com`, `prothomalo-news.com`, a different ending, Cyrillic letters),
 *Known satire/fake source* or *Unknown source*. Tested on link strings only (no fake site was created or
-visited): all 30 real outlet links recognised, all 30 generated lookalikes caught, and 1 false alarm on 30
-real sites that are not on the list (`cbsnews.com` is one letter from `tbsnews.net`). We generated the
-lookalikes ourselves, so this shows that each rule works, not that it would catch every trick.
-The check is a separate panel and never changes the model's verdict.
+visited). Latest run (2026-11-25, ~100 outlets): all 30 real outlet links and all 28 newly listed links
+recognised, all 30 generated lookalikes caught, and 2 false alarms on 30 real sites that are not on the list
+(`news24.com` and `mtnews24.com` look like `bdnews24.com`, because "news24" is a common name). The first run
+(46 outlets) had 1 false alarm (`cbsnews.com`, one letter from `tbsnews.net`; CBS News is now on the list).
+We generated the lookalikes ourselves, so this shows that each rule works, not that it would catch every
+trick. Since 2026-11-25 the check runs before the download and can stop it (see below); it never changes the
+model's verdict.
 
 **M8 Calibration.** Calibration (Platt/sigmoid scaling, fitted on training data only) makes the
 probabilities almost perfect *inside* each dataset, but on news from other sources (McIntire) it makes
 them worse: the model becomes more sure of itself exactly where it is often wrong. By the rule we set in
 advance, the app keeps the uncalibrated models. Widening the Uncertain band to 0.35-0.65 or 0.30-0.70 raised
 the precision of "Likely fake" on McIntire by less than 3 points, short of the 5 points the rule asks for,
-so the band stays 0.40-0.60.
+so the band stayed 0.40-0.60. (On 2026-11-25 the team removed the Uncertain band altogether; see below.)
 
 **M9 Multi-source model ("v3").** Adding 80% of McIntire to the training data lifts McIntire-test results a
 lot, as expected, because that is now the same collection it learned from. But on our own 2025-26
@@ -124,6 +128,30 @@ Its top words show why: it learned McIntire's style (contractions, election-mont
 
 Overall: in-dataset scores are very high, but the models largely learn source style; WhyFake's verdict is
 a signal, and the source check and the "search trusted news" button help users verify it.
+
+## App changes of 2026-11-25 in simple words
+
+**One clear verdict.** WhyFake now always says *Likely real* (the model's probability of "real" is 50% or
+more) or *Likely fake* (below 50%), the same 50% line that every number in the thesis uses. Next to it, a
+confidence level says how far the probability is from 50%: High (80% or more, or 20% or less), Medium
+(65-80% or 20-35%), Low (35-65%), e.g. "Likely fake · Low confidence (58% fake)". The old "Uncertain" answer
+is gone. The only time there is no verdict is when the model knows fewer than 4 words of the text ("Not
+enough text to judge"). The models did not change. On the 20 recent Bangla items (`14_bangla_recent_check.py`)
+High-confidence answers were right 6 of 8 times, Medium 5 of 6, Low 2 of 6.
+
+**Links are checked first.** Before WhyFake downloads a link it checks (1) that it is a real web address and
+(2) who it is from: a known outlet goes on; a copy of a real outlet's address or a known satire/fake site gets
+a red warning; a site that is not on the list gets an amber warning. In both cases the user can still choose
+"Analyze anyway". After downloading, (3) the page must look like a news article (a headline and at least 120
+words). The outlet list grew to about 100 real outlets, and near-misspellings are only checked for outlet
+names of 6 or more letters.
+
+**Same interface as before.** The app keeps its original interface: the banner, clock, XP levels, the
+writing-style radar, and the separate Analyze, Dashboard, Claims, History, Models, Learn and System pages,
+with compare mode, source check and the word explanation shown openly. Only the verdict text, the link
+warnings and the phone layout changed (at 375 px wide: no sideways scrolling, buttons at least 44 px tall).
+A redesigned "Clean Newsroom" page was tried on 2026-11-25 and dropped; it is kept only on the git branch
+`app-verdict-linkgate-redesign`.
 
 ## Data
 

@@ -29,63 +29,91 @@ real_outlet,,https://www.kalerkantho.com/online/national,,Known outlet,Kaler Kan
 real_outlet,,https://m.jugantor.com/national,,Known outlet,Jugantor,m.jugantor.com,jugantor.com,Known outlet,known,Jugantor,,0,1
 real_outlet,,https://www.ittefaq.com.bd/national,,Known outlet,The Daily Ittefaq,www.ittefaq.com.bd,ittefaq.com.bd,Known outlet,known,The Daily Ittefaq,,0,1
 real_outlet,,https://samakal.com/bangladesh,,Known outlet,Samakal,samakal.com,samakal.com,Known outlet,known,Samakal,,0,1
-lookalike,subdomain,https://jagonews24.com.secure-login.com/news/2026/11/24/story,jagonews24.com,Lookalike of Jago News 24,Jago News 24,jagonews24.com.secure-login.com,secure-login.com,Lookalike of Jago News 24,lookalike,Jago News 24,subdomain,1,1
-lookalike,subdomain,https://thefinancialexpress.com.bd.news-update.com/news/2026/11/24/story,thefinancialexpress.com.bd,Lookalike of The Financial Express,The Financial Express,thefinancialexpress.com.bd.news-update.com,news-update.com,Lookalike of The Financial Express,lookalike,The Financial Express,subdomain,1,1
-lookalike,subdomain,https://samakal.com.share-link.com/news/2026/11/24/story,samakal.com,Lookalike of Samakal,Samakal,samakal.com.share-link.com,share-link.com,Lookalike of Samakal,lookalike,Samakal,subdomain,1,1
-lookalike,subdomain,https://aljazeera.com.viral-today.com/news/2026/11/24/story,aljazeera.com,Lookalike of Al Jazeera,Al Jazeera,aljazeera.com.viral-today.com,viral-today.com,Lookalike of Al Jazeera,lookalike,Al Jazeera,subdomain,1,1
-lookalike,subdomain,https://observerbd.com.info-portal.com/news/2026/11/24/story,observerbd.com,Lookalike of The Daily Observer,The Daily Observer,observerbd.com.info-portal.com,info-portal.com,Lookalike of The Daily Observer,lookalike,The Daily Observer,subdomain,1,1
-lookalike,extra_words,https://deshrupantor-news.com/news/2026/11/24/story,deshrupantor.com,Lookalike of Desh Rupantor,Desh Rupantor,deshrupantor-news.com,deshrupantor-news.com,Lookalike of Desh Rupantor,lookalike,Desh Rupantor,extra_words,1,1
-lookalike,extra_words,https://aljazeera24.com/news/2026/11/24/story,aljazeera.com,Lookalike of Al Jazeera,Al Jazeera,aljazeera24.com,aljazeera24.com,Lookalike of Al Jazeera,lookalike,Al Jazeera,extra_words,1,1
-lookalike,extra_words,https://bssnewslive.net/news/2026/11/24/story,bssnews.net,Lookalike of Bangladesh Sangbad Sangstha (BSS),Bangladesh Sangbad Sangstha (BSS),bssnewslive.net,bssnewslive.net,Lookalike of Bangladesh Sangbad Sangstha (BSS),lookalike,Bangladesh Sangbad Sangstha (BSS),extra_words,1,1
-lookalike,extra_words,https://dhakapost-bd.com/news/2026/11/24/story,dhakapost.com,Lookalike of Dhaka Post,Dhaka Post,dhakapost-bd.com,dhakapost-bd.com,Lookalike of Dhaka Post,lookalike,Dhaka Post,extra_words,1,1
-lookalike,extra_words,https://dailyrisingbd.com/news/2026/11/24/story,risingbd.com,Lookalike of Risingbd,Risingbd,dailyrisingbd.com,dailyrisingbd.com,Lookalike of Risingbd,lookalike,Risingbd,extra_words,1,1
-lookalike,other_tld,https://bssnews.org/news/2026/11/24/story,bssnews.net,Lookalike of Bangladesh Sangbad Sangstha (BSS),Bangladesh Sangbad Sangstha (BSS),bssnews.org,bssnews.org,Lookalike of Bangladesh Sangbad Sangstha (BSS),lookalike,Bangladesh Sangbad Sangstha (BSS),other_tld,1,1
-lookalike,other_tld,https://dhakapost.org/news/2026/11/24/story,dhakapost.com,Lookalike of Dhaka Post,Dhaka Post,dhakapost.org,dhakapost.org,Lookalike of Dhaka Post,lookalike,Dhaka Post,other_tld,1,1
-lookalike,other_tld,https://thefinancialexpress.info/news/2026/11/24/story,thefinancialexpress.com.bd,Lookalike of The Financial Express,The Financial Express,thefinancialexpress.info,thefinancialexpress.info,Lookalike of The Financial Express,lookalike,The Financial Express,other_tld,1,1
-lookalike,other_tld,https://bdnews24.co/news/2026/11/24/story,bdnews24.com,Lookalike of bdnews24.com,bdnews24.com,bdnews24.co,bdnews24.co,Lookalike of bdnews24.com,lookalike,bdnews24.com,other_tld,1,1
+now_listed,,https://www.cbc.ca/news/world,,Known outlet,CBC News,www.cbc.ca,cbc.ca,Known outlet,known,CBC News,,0,1
+now_listed,,https://www.abc.net.au/news,,Known outlet,ABC News (Australia),www.abc.net.au,abc.net.au,Known outlet,known,ABC News (Australia),,0,1
+now_listed,,https://www.nbcnews.com/world,,Known outlet,NBC News,www.nbcnews.com,nbcnews.com,Known outlet,known,NBC News,,0,1
+now_listed,,https://www.cbsnews.com/world/,,Known outlet,CBS News,www.cbsnews.com,cbsnews.com,Known outlet,known,CBS News,,0,1
+now_listed,,https://www.usatoday.com/news/,,Known outlet,USA Today,www.usatoday.com,usatoday.com,Known outlet,known,USA Today,,0,1
+now_listed,,https://www.latimes.com/world-nation,,Known outlet,Los Angeles Times,www.latimes.com,latimes.com,Known outlet,known,Los Angeles Times,,0,1
+now_listed,,https://www.wsj.com/world,,Known outlet,The Wall Street Journal,www.wsj.com,wsj.com,Known outlet,known,The Wall Street Journal,,0,1
+now_listed,,https://www.independent.co.uk/news/world,,Known outlet,The Independent,www.independent.co.uk,independent.co.uk,Known outlet,known,The Independent,,0,1
+now_listed,,https://www.telegraph.co.uk/news/,,Known outlet,The Telegraph,www.telegraph.co.uk,telegraph.co.uk,Known outlet,known,The Telegraph,,0,1
+now_listed,,https://news.sky.com/world,,Known outlet,Sky News,news.sky.com,sky.com,Known outlet,known,Sky News,,0,1
+now_listed,,https://www.euronews.com/news/international,,Known outlet,Euronews,www.euronews.com,euronews.com,Known outlet,known,Euronews,,0,1
+now_listed,,https://www.scmp.com/news/asia,,Known outlet,South China Morning Post,www.scmp.com,scmp.com,Known outlet,known,South China Morning Post,,0,1
+now_listed,,https://www.straitstimes.com/asia,,Known outlet,The Straits Times,www.straitstimes.com,straitstimes.com,Known outlet,known,The Straits Times,,0,1
+now_listed,,https://www.japantimes.co.jp/news/,,Known outlet,The Japan Times,www.japantimes.co.jp,japantimes.co.jp,Known outlet,known,The Japan Times,,0,1
+now_listed,,https://www.hindustantimes.com/world-news,,Known outlet,Hindustan Times,www.hindustantimes.com,hindustantimes.com,Known outlet,known,Hindustan Times,,0,1
+now_listed,,https://www.ndtv.com/world-news,,Known outlet,NDTV,www.ndtv.com,ndtv.com,Known outlet,known,NDTV,,0,1
+now_listed,,https://www.thenews.com.pk/latest,,Known outlet,The News International,www.thenews.com.pk,thenews.com.pk,Known outlet,known,The News International,,0,1
+now_listed,,https://www.arabnews.com/world,,Known outlet,Arab News,www.arabnews.com,arabnews.com,Known outlet,known,Arab News,,0,1
+now_listed,,https://theprint.in/world/,,Known outlet,ThePrint,theprint.in,theprint.in,Known outlet,known,ThePrint,,0,1
+now_listed,,https://www.politico.com/news,,Known outlet,Politico,www.politico.com,politico.com,Known outlet,known,Politico,,0,1
+now_listed,,https://www.dailyinqilab.com/national,,Known outlet,Inqilab,www.dailyinqilab.com,dailyinqilab.com,Known outlet,known,Inqilab,,0,1
+now_listed,,https://ekattor.tv/national,,Known outlet,Ekattor TV,ekattor.tv,ekattor.tv,Known outlet,known,Ekattor TV,,0,1
+now_listed,,https://www.rtvonline.com/bangladesh,,Known outlet,RTV,www.rtvonline.com,rtvonline.com,Known outlet,known,RTV,,0,1
+now_listed,,https://jamuna.tv/news/bangladesh,,Known outlet,Jamuna TV,jamuna.tv,jamuna.tv,Known outlet,known,Jamuna TV,,0,1
+now_listed,,https://www.amadershomoy.com/bangladesh,,Known outlet,Amader Shomoy,www.amadershomoy.com,amadershomoy.com,Known outlet,known,Amader Shomoy,,0,1
+now_listed,,https://www.bhorerkagoj.com/national,,Known outlet,Bhorer Kagoj,www.bhorerkagoj.com,bhorerkagoj.com,Known outlet,known,Bhorer Kagoj,,0,1
+now_listed,,https://sangbad.net.bd/news/,,Known outlet,Sangbad,sangbad.net.bd,sangbad.net.bd,Known outlet,known,Sangbad,,0,1
+now_listed,,https://www.dailyjanakantha.com/national,,Known outlet,Janakantha,www.dailyjanakantha.com,dailyjanakantha.com,Known outlet,known,Janakantha,,0,1
+lookalike,subdomain,https://kalbela.com.secure-login.com/news/2026/11/24/story,kalbela.com,Lookalike of Kalbela,Kalbela,kalbela.com.secure-login.com,secure-login.com,Lookalike of Kalbela,lookalike,Kalbela,subdomain,1,1
+lookalike,subdomain,https://dhakatribune.com.news-update.com/news/2026/11/24/story,dhakatribune.com,Lookalike of Dhaka Tribune,Dhaka Tribune,dhakatribune.com.news-update.com,news-update.com,Lookalike of Dhaka Tribune,lookalike,Dhaka Tribune,subdomain,1,1
+lookalike,subdomain,https://bd-pratidin.com.share-link.com/news/2026/11/24/story,bd-pratidin.com,Lookalike of Bangladesh Pratidin,Bangladesh Pratidin,bd-pratidin.com.share-link.com,share-link.com,Lookalike of Bangladesh Pratidin,lookalike,Bangladesh Pratidin,subdomain,1,1
+lookalike,subdomain,https://washingtonpost.com.viral-today.com/news/2026/11/24/story,washingtonpost.com,Lookalike of The Washington Post,The Washington Post,washingtonpost.com.viral-today.com,viral-today.com,Lookalike of The Washington Post,lookalike,The Washington Post,subdomain,1,1
+lookalike,subdomain,https://ekushey-tv.com.info-portal.com/news/2026/11/24/story,ekushey-tv.com,Lookalike of Ekushey Television,Ekushey Television,ekushey-tv.com.info-portal.com,info-portal.com,Lookalike of Ekushey Television,lookalike,Ekushey Television,subdomain,1,1
+lookalike,extra_words,https://ekattor-news.tv/news/2026/11/24/story,ekattor.tv,Lookalike of Ekattor TV,Ekattor TV,ekattor-news.tv,ekattor-news.tv,Lookalike of Ekattor TV,lookalike,Ekattor TV,extra_words,1,1
+lookalike,extra_words,https://washingtonpost24.com/news/2026/11/24/story,washingtonpost.com,Lookalike of The Washington Post,The Washington Post,washingtonpost24.com,washingtonpost24.com,Lookalike of The Washington Post,lookalike,The Washington Post,extra_words,1,1
+lookalike,extra_words,https://observerbdlive.com/news/2026/11/24/story,observerbd.com,Lookalike of The Daily Observer,The Daily Observer,observerbdlive.com,observerbdlive.com,Lookalike of The Daily Observer,lookalike,The Daily Observer,extra_words,1,1
+lookalike,extra_words,https://bonikbarta-bd.com/news/2026/11/24/story,bonikbarta.com,Lookalike of Bonik Barta,Bonik Barta,bonikbarta-bd.com,bonikbarta-bd.com,Lookalike of Bonik Barta,lookalike,Bonik Barta,extra_words,1,1
+lookalike,extra_words,https://dailysangbad.net.bd/news/2026/11/24/story,sangbad.net.bd,Lookalike of Sangbad,Sangbad,dailysangbad.net.bd,dailysangbad.net.bd,Lookalike of Sangbad,lookalike,Sangbad,extra_words,1,1
+lookalike,other_tld,https://thefinancialexpress.net/news/2026/11/24/story,thefinancialexpress.com.bd,Lookalike of The Financial Express,The Financial Express,thefinancialexpress.net,thefinancialexpress.net,Lookalike of The Financial Express,lookalike,The Financial Express,other_tld,1,1
+lookalike,other_tld,https://banglanews24.org/news/2026/11/24/story,banglanews24.com,Lookalike of Banglanews24,Banglanews24,banglanews24.org,banglanews24.org,Lookalike of Banglanews24,lookalike,Banglanews24,other_tld,1,1
+lookalike,other_tld,https://dhakatribune.info/news/2026/11/24/story,dhakatribune.com,Lookalike of Dhaka Tribune,Dhaka Tribune,dhakatribune.info,dhakatribune.info,Lookalike of Dhaka Tribune,lookalike,Dhaka Tribune,other_tld,1,1
+lookalike,other_tld,https://hindustantimes.co/news/2026/11/24/story,hindustantimes.com,Lookalike of Hindustan Times,Hindustan Times,hindustantimes.co,hindustantimes.co,Lookalike of Hindustan Times,lookalike,Hindustan Times,other_tld,1,1
 lookalike,other_tld,https://bloomberg.net/news/2026/11/24/story,bloomberg.com,Lookalike of Bloomberg,Bloomberg,bloomberg.net,bloomberg.net,Lookalike of Bloomberg,lookalike,Bloomberg,other_tld,1,1
 lookalike,char_swap,https://jugant0r.com/news/2026/11/24/story,jugantor.com,Lookalike of Jugantor,Jugantor,jugant0r.com,jugant0r.com,Lookalike of Jugantor,lookalike,Jugantor,char_swap,1,1
-lookalike,char_swap,https://thedai1ystar.net/news/2026/11/24/story,thedailystar.net,Lookalike of The Daily Star,The Daily Star,thedai1ystar.net,thedai1ystar.net,Lookalike of The Daily Star,lookalike,The Daily Star,char_swap,1,1
-lookalike,char_swap,https://sornoynews.tv/news/2026/11/24/story,somoynews.tv,Lookalike of Somoy TV,Somoy TV,sornoynews.tv,sornoynews.tv,Lookalike of Somoy TV,lookalike,Somoy TV,char_swap,1,1
-lookalike,char_swap,https://kalerkanth0.com/news/2026/11/24/story,kalerkantho.com,Lookalike of Kaler Kantho,Kaler Kantho,kalerkanth0.com,kalerkanth0.com,Lookalike of Kaler Kantho,lookalike,Kaler Kantho,char_swap,1,1
-lookalike,char_swap,https://dhakap0st.com/news/2026/11/24/story,dhakapost.com,Lookalike of Dhaka Post,Dhaka Post,dhakap0st.com,dhakap0st.com,Lookalike of Dhaka Post,lookalike,Dhaka Post,char_swap,1,1
-lookalike,typo,https://jagnewt24.com/news/2026/11/24/story,jagonews24.com,Lookalike of Jago News 24,Jago News 24,jagnewt24.com,jagnewt24.com,Lookalike of Jago News 24,lookalike,Jago News 24,edit_distance,1,1
-lookalike,typo,https://orisingbd.com/news/2026/11/24/story,risingbd.com,Lookalike of Risingbd,Risingbd,orisingbd.com,orisingbd.com,Lookalike of Risingbd,lookalike,Risingbd,edit_distance,1,1
-lookalike,typo,https://washingtoypost.com/news/2026/11/24/story,washingtonpost.com,Lookalike of The Washington Post,The Washington Post,washingtoypost.com,washingtoypost.com,Lookalike of The Washington Post,lookalike,The Washington Post,edit_distance,1,1
-lookalike,typo,https://thehindkju.com/news/2026/11/24/story,thehindu.com,Lookalike of The Hindu,The Hindu,thehindkju.com,thehindkju.com,Lookalike of The Hindu,lookalike,The Hindu,edit_distance,1,1
-lookalike,typo,https://ittefeaq.com.bd/news/2026/11/24/story,ittefaq.com.bd,Lookalike of The Daily Ittefaq,The Daily Ittefaq,ittefeaq.com.bd,ittefeaq.com.bd,Lookalike of The Daily Ittefaq,lookalike,The Daily Ittefaq,edit_distance,1,1
-lookalike,non_latin,https://xn--thefinancalexpress-mip.com.bd/news/2026/11/24/story,thefinancialexpress.com.bd,Lookalike of The Financial Express,The Financial Express,thefinancіalexpress.com.bd,thefinancіalexpress.com.bd,Lookalike of The Financial Express,lookalike,The Financial Express,non_latin,1,1
+lookalike,char_swap,https://econornist.com/news/2026/11/24/story,economist.com,Lookalike of The Economist,The Economist,econornist.com,econornist.com,Lookalike of The Economist,lookalike,The Economist,char_swap,1,1
+lookalike,char_swap,https://dai1y-sun.com/news/2026/11/24/story,daily-sun.com,Lookalike of Daily Sun,Daily Sun,dai1y-sun.com,dai1y-sun.com,Lookalike of Daily Sun,lookalike,Daily Sun,char_swap,1,1
+lookalike,char_swap,https://0bserverbd.com/news/2026/11/24/story,observerbd.com,Lookalike of The Daily Observer,The Daily Observer,0bserverbd.com,0bserverbd.com,Lookalike of The Daily Observer,lookalike,The Daily Observer,char_swap,1,1
+lookalike,char_swap,https://bang1anews24.com/news/2026/11/24/story,banglanews24.com,Lookalike of Banglanews24,Banglanews24,bang1anews24.com,bang1anews24.com,Lookalike of Banglanews24,lookalike,Banglanews24,char_swap,1,1
+lookalike,typo,https://samaakl.com/news/2026/11/24/story,samakal.com,Lookalike of Samakal,Samakal,samaakl.com,samaakl.com,Lookalike of Samakal,lookalike,Samakal,edit_distance,1,1
+lookalike,typo,https://bnoimkbarta.com/news/2026/11/24/story,bonikbarta.com,Lookalike of Bonik Barta,Bonik Barta,bnoimkbarta.com,bnoimkbarta.com,Lookalike of Bonik Barta,lookalike,Bonik Barta,edit_distance,1,1
+lookalike,typo,https://dtshrupantor.com/news/2026/11/24/story,deshrupantor.com,Lookalike of Desh Rupantor,Desh Rupantor,dtshrupantor.com,dtshrupantor.com,Lookalike of Desh Rupantor,lookalike,Desh Rupantor,edit_distance,1,1
+lookalike,typo,https://franc2ek4.com/news/2026/11/24/story,france24.com,Lookalike of France 24,France 24,franc2ek4.com,franc2ek4.com,Lookalike of France 24,lookalike,France 24,edit_distance,1,1
+lookalike,typo,https://csmnoitor.com/news/2026/11/24/story,csmonitor.com,Lookalike of The Christian Science Monitor,The Christian Science Monitor,csmnoitor.com,csmnoitor.com,Lookalike of The Christian Science Monitor,lookalike,The Christian Science Monitor,edit_distance,1,1
+lookalike,non_latin,https://xn--blomberg-obh.com/news/2026/11/24/story,bloomberg.com,Lookalike of Bloomberg,Bloomberg,blоomberg.com,blоomberg.com,Lookalike of Bloomberg,lookalike,Bloomberg,non_latin,1,1
+lookalike,non_latin,https://xn--bdnws24-9gg.com/news/2026/11/24/story,bdnews24.com,Lookalike of bdnews24.com,bdnews24.com,bdnеws24.com,bdnеws24.com,Lookalike of bdnews24.com,lookalike,bdnews24.com,non_latin,1,1
 lookalike,non_latin,https://xn--tbsnws-6of.net/news/2026/11/24/story,tbsnews.net,Lookalike of The Business Standard,The Business Standard,tbsnеws.net,tbsnеws.net,Lookalike of The Business Standard,lookalike,The Business Standard,non_latin,1,1
-lookalike,non_latin,https://xn--bssnws-6of.net/news/2026/11/24/story,bssnews.net,Lookalike of Bangladesh Sangbad Sangstha (BSS),Bangladesh Sangbad Sangstha (BSS),bssnеws.net,bssnеws.net,Lookalike of Bangladesh Sangbad Sangstha (BSS),lookalike,Bangladesh Sangbad Sangstha (BSS),non_latin,1,1
-lookalike,non_latin,https://xn--bd-ratidin-2vi.com/news/2026/11/24/story,bd-pratidin.com,Lookalike of Bangladesh Pratidin,Bangladesh Pratidin,bd-рratidin.com,bd-рratidin.com,Lookalike of Bangladesh Pratidin,lookalike,Bangladesh Pratidin,non_latin,1,1
+lookalike,non_latin,https://xn--ajkerptrika-3ij.com/news/2026/11/24/story,ajkerpatrika.com,Lookalike of Ajker Patrika,Ajker Patrika,ajkerpаtrika.com,ajkerpаtrika.com,Lookalike of Ajker Patrika,lookalike,Ajker Patrika,non_latin,1,1
 lookalike,non_latin,https://xn--nytims-7of.com/news/2026/11/24/story,nytimes.com,Lookalike of The New York Times,The New York Times,nytimеs.com,nytimеs.com,Lookalike of The New York Times,lookalike,The New York Times,non_latin,1,1
-unlisted_real,,https://www.cbc.ca/news/world,,Unknown source,,www.cbc.ca,cbc.ca,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.abc.net.au/news,,Unknown source,,www.abc.net.au,abc.net.au,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.nbcnews.com/world,,Unknown source,,www.nbcnews.com,nbcnews.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.cbsnews.com/world/,,Unknown source,,www.cbsnews.com,cbsnews.com,Lookalike of The Business Standard,lookalike,The Business Standard,edit_distance,1,0
-unlisted_real,,https://www.usatoday.com/news/,,Unknown source,,www.usatoday.com,usatoday.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.latimes.com/world-nation,,Unknown source,,www.latimes.com,latimes.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.wsj.com/world,,Unknown source,,www.wsj.com,wsj.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.independent.co.uk/news/world,,Unknown source,,www.independent.co.uk,independent.co.uk,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.telegraph.co.uk/news/,,Unknown source,,www.telegraph.co.uk,telegraph.co.uk,Unknown source,unknown,,,0,1
-unlisted_real,,https://news.sky.com/world,,Unknown source,,news.sky.com,sky.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.euronews.com/news/international,,Unknown source,,www.euronews.com,euronews.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.scmp.com/news/asia,,Unknown source,,www.scmp.com,scmp.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.straitstimes.com/asia,,Unknown source,,www.straitstimes.com,straitstimes.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.japantimes.co.jp/news/,,Unknown source,,www.japantimes.co.jp,japantimes.co.jp,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.hindustantimes.com/world-news,,Unknown source,,www.hindustantimes.com,hindustantimes.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.ndtv.com/world-news,,Unknown source,,www.ndtv.com,ndtv.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.thenews.com.pk/latest,,Unknown source,,www.thenews.com.pk,thenews.com.pk,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.arabnews.com/world,,Unknown source,,www.arabnews.com,arabnews.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://theprint.in/world/,,Unknown source,,theprint.in,theprint.in,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.politico.com/news,,Unknown source,,www.politico.com,politico.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.dailyinqilab.com/national,,Unknown source,,www.dailyinqilab.com,dailyinqilab.com,Unknown source,unknown,,,0,1
 unlisted_real,,https://www.bd24live.com/bangla/,,Unknown source,,www.bd24live.com,bd24live.com,Unknown source,unknown,,,0,1
 unlisted_real,,https://www.dhakatimes24.com/national,,Unknown source,,www.dhakatimes24.com,dhakatimes24.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://ekattor.tv/national,,Unknown source,,ekattor.tv,ekattor.tv,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.rtvonline.com/bangladesh,,Unknown source,,www.rtvonline.com,rtvonline.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://jamuna.tv/news/bangladesh,,Unknown source,,jamuna.tv,jamuna.tv,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.amadershomoy.com/bangladesh,,Unknown source,,www.amadershomoy.com,amadershomoy.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.bhorerkagoj.com/national,,Unknown source,,www.bhorerkagoj.com,bhorerkagoj.com,Unknown source,unknown,,,0,1
-unlisted_real,,https://sangbad.net.bd/news/,,Unknown source,,sangbad.net.bd,sangbad.net.bd,Unknown source,unknown,,,0,1
-unlisted_real,,https://www.dailyjanakantha.com/national,,Unknown source,,www.dailyjanakantha.com,dailyjanakantha.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.theglobeandmail.com/world/,,Unknown source,,www.theglobeandmail.com,theglobeandmail.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.irishtimes.com/world/,,Unknown source,,www.irishtimes.com,irishtimes.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.rte.ie/news/,,Unknown source,,www.rte.ie,rte.ie,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.smh.com.au/world,,Unknown source,,www.smh.com.au,smh.com.au,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.nzherald.co.nz/world/,,Unknown source,,www.nzherald.co.nz,nzherald.co.nz,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.thestar.com.my/news/world,,Unknown source,,www.thestar.com.my,thestar.com.my,Unknown source,unknown,,,0,1
+unlisted_real,,https://newsinfo.inquirer.net/,,Unknown source,,newsinfo.inquirer.net,inquirer.net,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.bangkokpost.com/world,,Unknown source,,www.bangkokpost.com,bangkokpost.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.koreaherald.com/,,Unknown source,,www.koreaherald.com,koreaherald.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://kyivindependent.com/,,Unknown source,,kyivindependent.com,kyivindependent.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.haaretz.com/world-news,,Unknown source,,www.haaretz.com,haaretz.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.timesofisrael.com/,,Unknown source,,www.timesofisrael.com,timesofisrael.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.thenationalnews.com/news/,,Unknown source,,www.thenationalnews.com,thenationalnews.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://gulfnews.com/world,,Unknown source,,gulfnews.com,gulfnews.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.khaleejtimes.com/world,,Unknown source,,www.khaleejtimes.com,khaleejtimes.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://kathmandupost.com/national,,Unknown source,,kathmandupost.com,kathmandupost.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.chicagotribune.com/news/,,Unknown source,,www.chicagotribune.com,chicagotribune.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.bostonglobe.com/world/,,Unknown source,,www.bostonglobe.com,bostonglobe.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.propublica.org/,,Unknown source,,www.propublica.org,propublica.org,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.news24.com/news24/world,,Unknown source,,www.news24.com,news24.com,Lookalike of bdnews24.com,lookalike,bdnews24.com,edit_distance,1,0
+unlisted_real,,https://barta24.com/,,Unknown source,,barta24.com,barta24.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.priyo.com/,,Unknown source,,www.priyo.com,priyo.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://ekhon.tv/,,Unknown source,,ekhon.tv,ekhon.tv,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.techshohor.com/,,Unknown source,,www.techshohor.com,techshohor.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.mtnews24.com/,,Unknown source,,www.mtnews24.com,mtnews24.com,Lookalike of bdnews24.com,lookalike,bdnews24.com,edit_distance,1,0
+unlisted_real,,https://www.dainikshiksha.com/,,Unknown source,,www.dainikshiksha.com,dainikshiksha.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://bartamanpatrika.com/,,Unknown source,,bartamanpatrika.com,bartamanpatrika.com,Unknown source,unknown,,,0,1
+unlisted_real,,https://www.sangbadpratidin.in/,,Unknown source,,www.sangbadpratidin.in,sangbadpratidin.in,Unknown source,unknown,,,0,1

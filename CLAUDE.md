@@ -42,8 +42,14 @@ dataset-specific stylistic artifacts (e.g. the Reuters source attribution in ISO
   ../aibc_fake_news_detection/satyascan; its venv no longer works after the move). Nothing imports them.
   Phase-I models stay in `models/` (scripts 3_-5c_ use them).
 - `tests/test_app.py` - end-to-end app tests (unittest, no pytest): starts app.py on a free port; API tests;
-  headless-Edge click-through via a small same-origin proxy inside the test (history, Uncertain, compare,
-  Bangla notice, whole UI in Bangla); --selftest. `python tests/test_app.py` (~40 s). 22/22 passed 2026-11-24.
+  headless-Edge click-through via a small same-origin proxy inside the test (verdict + confidence, not enough
+  text, compare checkbox, Bangla notice, red/amber link gate + Analyze anyway, history + dashboard incl. old
+  "unsure" migration, whole UI in Bangla on all 7 pages; at 375 px and 1280 px EVERY page and panel of the
+  original interface is present and visible (PARTS list in the test) and there is no horizontal scroll; at
+  375 px also buttons >= 44 px tall and cards in one column); ArticleCheckTests (offline); --selftest.
+  `python tests/test_app.py` (~50-80 s). 27 tests, all passed 2026-11-25 (the real-link test skips itself
+  if the site does not answer). WHYFAKE_TEST_DUMP=file saves
+  what the page recorded.
 - `requirements.txt` (exact versions, only packages imported), `run_whyfake.bat` (double-click: starts the app,
   opens http://localhost:5000 when /api/health answers), `results/SUMMARY.md` (M1-M9 + figure captions),
   README sections "How to run" and "Reproduce the results".
@@ -76,7 +82,7 @@ dataset-specific stylistic artifacts (e.g. the Reuters source attribution in ISO
   what they read, and what they write.
 - Explain every script you write in plain language: the students must defend it in a viva.
 
-## Status (as of 2026-11-24, evening: finishing pass done - Bangla UI, archive, setup files, tests, SUMMARY, git)
+## Status (as of 2026-11-25: decisive verdict + confidence, link gate, ~100-outlet list; ORIGINAL interface kept)
 Done in Phase-I: pipeline, 3 models, Flask app, RF feature importance ("reuters" = top feature,
 importance 0.188), ablation v1/v2.
 
@@ -173,51 +179,60 @@ http://localhost:5000; `python whyfake_app/app.py --selftest` checks preprocessi
 - url_fetch.py: download via trafilatura's SSRF-safe urllib3 pool (private/local IPs refused),
   hard 10 s budget incl. up to 5 redirects, max 5 MB, HTML only; trafilatura.bare_extraction for
   title + text; < 30 words -> "no article text" error. Errors are user-readable (HTTP 422).
-- Explanation: TF-IDF value x LR coefficient per word; top 6 toward real and top 6 toward fake are shown.
-- Compare mode: checkbox; /api/predict with compare=true returns original LR and v2 LR results for
+- Explanation: TF-IDF value x LR coefficient per word; server returns 10 per side (was 6), "Why this result"
+  shows them all as chips (hover = value).
+- Compare mode: checkbox "Compare original vs v2" (as in the original interface); /api/predict with compare=true returns original LR and v2 LR results for
   the same input + whether "reuters" occurs. Verdict thresholds: see "Verdicts" below.
-- History: browser localStorage only (search, filter, CSV export incl. url and compare columns);
+- History: browser localStorage only (search, filter All / Likely real / Likely fake / Low confidence / Not
+  judged, CSV export incl. url and compare columns; CSV "result" = real/fake/not_judged, "confidence" = level);
   old "veritas_*" keys are migrated to "whyfake_*". The server stores nothing. No SQLite: 2026-11-19
   decision to keep the browser history instead.
 - Models page numbers come from results/cv_summary.csv, results/ood_results.csv,
   results/bangla_results.csv and whyfake_app/results/app_model_metrics.csv.
 - Bangla (M6): auto-detected (> 30% Bangla letters) -> models/bangla LR; explanation shows top words toward
   real AND toward fake for every model; compare mode is English-only (Bangla shows a note); other languages
-  (e.g. Hindi) get a clear "English and Bangla only" message. Body font Hind Siliguri with offline fallbacks
-  Noto Sans Bengali / Nirmala UI / Vrinda.
-- Verdicts (2026-11-20, all languages): the server returns "verdict" from P(real): <= 0.40 fake, >= 0.60 real,
-  0.40 < P < 0.60 "uncertain" (verdict_from() in app.py); the page shows "Uncertain" with the real
-  probability (label renamed from "Unsure"; internal history key still "unsure"). WhyFake also shows
-  Uncertain when the model knows < 4 words of the text.
+  (e.g. Hindi) get a clear "English and Bangla only" message (no verdict).
+- Verdicts (since 2026-11-25, all languages; replaces the 2026-11-20 Uncertain band): server returns "verdict"
+  = "real" if P(real) >= 0.50 else "fake" (verdict_from() in app.py; the same 0.50 threshold as every thesis
+  metric) and "confidence" (confidence_from()): high P >= 0.80 or <= 0.20, medium 0.65-0.80 or 0.20-0.35,
+  low 0.35-0.65. Page: "Likely fake · Low confidence (58% fake)". There is NO "uncertain" verdict any more.
+  Only exception: model knows < 4 words -> verdict "not_enough_text", confidence null ("Not enough text to
+  judge"). Old browser-history entries with v "unsure" are converted with the 0.50 rule from their stored
+  real_conf (old entries do not record known words). History v = real / fake / none, c = confidence.
 - Writing-style cues = the old "warning-sign check" (demo() in templates/index.html, inherited from the aibc
-  hackathon app; hand-written word lists and weights, never evaluated). Since 2026-11-20 it is TIPS ONLY:
-  radar, red/green highlights, claim tags and signal pills are shown, labelled as hand-written rules, but
-  it NEVER changes the verdict (the old overrides "model real + >= 2 warning signs -> Unsure" and "model
-  fake + no signs + >= 2 credible signals -> Unsure" are removed), and there is no offline rule-based
-  verdict any more (no server -> no verdict). Every verdict now comes from the model's P(real) alone.
-  Reason: app verdicts must be traceable to the thesis model; the rules are untested and partly repeat
-  the "said" source-style shortcut, and are English-only in practice.
-- Wording (2026-11-20): no rule-based cue is presented as evidence of truth. User-visible names are now
-  "Writing-style cues" (radar card + signal pills), "Sensational wording" (was "Suspicious wording"; red),
-  "Attribution wording" (was "Credible source or reporting language" / "Has attribution"; green). Model
-  verdict text "Looks credible" -> "Likely real". Example chips and the quiz use "Attribution wording" /
-  "Sensational wording" instead of "Credible". "trusted outlet/source" phrases kept: they advise users to
-  check reliable outlets and are not rule cues.
-- "Spot the fake" quiz REMOVED completely (2026-11-20; not part of the thesis): menu item, page section,
-  CSS, JavaScript and its Bangla labels. XP for analyses is unchanged. An old #quiz link opens Analyze.
-- Colours (2026-11-20): red (--no) / green (--ok) ONLY for the model: verdict stamp and background,
-  Real/Fake bars, history dots, dashboard counts, compare stamps, model explanation words toward
-  real/fake. Writing-style cues use neutral colours: --sen amber (sensational wording: highlights, pills,
-  claim tag, radar shape) and --att blue-grey (attribution wording); "Needs verification" claim tag grey.
-- Source check (M7, 2026-11-24): whyfake_app/source_check.py + trusted_sources.json (46 entries = 43 registered
-  domains of real outlets, English + Bangla, BBC Bangla as bbc.com/bengali; 7 satire/fake sites incl.
-  motikontho.wordpress.com). For URL input only, from the link TEXT (no download): "Known outlet" /
-  "Lookalike of X" (tricks: non_latin, subdomain, other_tld, char_swap, extra_words, edit_distance with
-  limit 2 for 8+ letters, 1 for 5-7, 0 for <= 4) / "Known satire/fake source" / "Unknown source" (not a
-  warning). Server field "source_check" (also on a 422 download error; "redirected_to" if the final page is
-  on another host). Own card "Source check" in neutral colours (known --att, lookalike/satire --sen,
-  unknown --mu) + "Search this headline in trusted news" button (Google News, new tab). NEVER changes
-  the verdict. Copy report includes the source check line.
+  hackathon app; hand-written word lists, never evaluated). TIPS ONLY: highlights, claim tags and signal pills,
+  radar chart, labelled as hand-written rules, shown openly; they NEVER change the verdict; no server -> no
+  verdict. Reason: app verdicts must be traceable to the thesis model.
+- Link gate (2026-11-25), in app.py predict(): 1 url_fetch.validate_link() (http/https, valid host labels,
+  2+ letter TLD; IP literals pass the format step) -> 422 stage "format". 2 source check BEFORE download:
+  known -> continue; lookalike / satire -> HTTP 200 {"gate": {"level": "danger", ...}} (red: "This link
+  imitates X. It is not X's official website." / satire: "...a known satire or fake-news site...") with a
+  small "Analyze the text anyway" link; unknown -> {"gate": {"level": "warning"}} (amber: "This site is not in
+  our list of recognised news portals.") with an "Analyze anyway" button. "Anyway" re-sends "force": true.
+  A redirect to another non-known host is gated the same way (after_redirect). 3 after download:
+  url_fetch.not_article_reason(): headline AND >= 120 words of body; if og:type ("pagetype") is present and
+  not article/news AND there is no date -> not an article -> 422 stage "not_article" ("This page doesn't look
+  like a news article: ..."). fetch_article() itself still only rejects < 30 words (scripts 12/14 unchanged).
+  The gate stops or allows analysis; it never changes the model's verdict.
+- Source check (M7): whyfake_app/source_check.py + trusted_sources.json (since 2026-11-25: 99 entries = 97
+  outlet names, ~100 outlets: major international + Bangladesh national dailies, portals, TV, BSS, UNB; real
+  domains only; BBC Bangla bbc.com/bengali, DW Bangla dw.com/bn; ABC News abcnews.go.com has
+  "lookalike_check": false because go.com is shared; 7 satire/fake sites). Tricks: non_latin, subdomain,
+  other_tld, char_swap, extra_words, edit_distance (2 edits for names of 8+ letters, 1 for 6-7, none for
+  <= 5: changed 2026-11-25). Server field "source_check" (also on 422 errors; "redirected_to").
+- Interface (decision 2026-11-25): the ORIGINAL page is kept (branch old-ui-with-fixes, merged into main):
+  hero banner, clock, XP/levels, radar, 5 colour themes, side menu (bottom bar on phones) with separate
+  Analyze, Dashboard, Claims, History, Models, Learn, System pages; compare, writing-style cues, source check
+  and word explanation shown openly; Google Fonts link kept (Bricolage Grotesque / Hind Siliguri, offline
+  fallbacks). Changed only: verdict text (stamp LIKELY REAL / LIKELY FAKE / NOT JUDGED + line "Likely fake ·
+  Low confidence (58% fake)"), Uncertain removed from verdict, history filter, Dashboard (4th tile = Low
+  confidence; chart grey = not judged) and Models page (50% rule + confidence table + link steps); link gate
+  box #gate (.lgate: amber --un / red --no) under the link field with "Analyze anyway"; System page row
+  "Source check list"; phone CSS in @media(max-width:600px) only (model list full row, which removed the
+  492 px sideways scroll at 375 px; buttons/chips/tabs/theme dots >= 44 px tall). Desktop CSS unchanged.
+  Logo, tip of the day and hero emoji were already hidden on phones in the original design (still are).
+  Quiz stays removed. The "Clean Newsroom" redesign (one column, "More details", About page) is kept ONLY on
+  branch app-verdict-linkgate-redesign (commit 1b37957); do not use it for screenshots.
 - Bangla interface (2026-11-24): the "বাংলা" button now translates the WHOLE page, not just the menu. Static
   text: `data-bn` / `data-bn-ph` attributes in index.html; JS text: T()/F() with the BNS dictionary; server
   messages (errors, notice, compare note) translated client-side by regex table SRV/trS(); Source check label
@@ -276,17 +291,25 @@ results/figures/bangla_cm_logistic_regression.png, bangla_f1_comparison.png; lat
   Length confound as in English: real articles mean 849.7 words, fake claims 15.0.
   App decision (rule: notice only if > 3 of 10 real predicted fake): 3 -> no notice at first (borderline);
   2026-11-20 the team decided to add it anyway (see WhyFake app section).
-  3-way app verdict (column app_verdict; 0.40 < P(real) < 0.60 -> uncertain): 5 of 20 Uncertain.
-  Real items: 7 real / 2 uncertain / 1 fake (only the Jamaat article, P 0.40, stays "fake").
-  Fake items: 4 fake / 3 uncertain / 3 real. Two-way numbers above are unchanged.
+  Re-run 2026-11-25 with the new app rule (P(real) and predictions unchanged): app_verdict = prediction
+  (>= 0.50), new column app_confidence. Real items: 6 high (6 correct), 1 medium (1 correct), 3 low (0 correct:
+  the 3 misses, P 0.45 / 0.49 / 0.40). Fake items: 2 high (0 correct: French police 0.86, internet shutdown
+  0.83 predicted real), 5 medium (4 correct; Indian hospital 0.70 wrong), 3 low (2 correct; Neymar 0.59 wrong).
+  Overall correct: high 6/8, medium 5/6, low 2/6. (Old 3-way numbers with "uncertain" are retired.)
 - whyfake_app/url_fetch.py now also returns the page's publication date ("date"), used by script 14.
 
 Phase-II M7 done (15_source_check.py -> results/source_check_results.csv, source_check_items.csv).
-Link strings only, nothing downloaded. 30 real outlet links (18 real article links from data/ood_links.csv +
-bangla_recent_items.csv, 12 section/home links in mixed forms): 30/30 "Known outlet" with the right name,
-0 false alarms. 30 lookalikes generated from listed outlets (6 tricks x 5, random_state 42): 30/30 flagged
-with the right outlet (each trick 5/5). 30 real UNLISTED sites (20 English, 10 Bangla): 29/30 "Unknown
-source", 1 false alarm (cbsnews.com -> "Lookalike of The Business Standard", 1 letter from tbsnews.net).
+Link strings only, nothing downloaded. Re-run 2026-11-25 with the ~100-outlet list and the 6+-letter
+edit-distance rule (first run 2026-11-24 had 46 entries: 29/30 unlisted correct, cbsnews.com false alarm).
+A: 30 real outlet links (18 article links from data/ood_links.csv + bangla_recent_items.csv, 12 section/home
+links): 30/30 "Known outlet", right name. A2 (new): the 28 first-run set-C links that are now listed (incl.
+cbsnews.com): 28/28 Known outlet, right name. B: 30 lookalikes (6 tricks x 5, random_state 42, re-drawn from
+the new list): 30/30 flagged with the right outlet. C: 30 real UNLISTED sites (2 from the first run +
+28 never used before; 20 English, 10 Bangla): 28/30 "Unknown source", 2 false alarms (6.7%): news24.com and
+mtnews24.com -> "Lookalike of bdnews24.com" by edit distance (bdnews24 has 8 letters -> 2 edits allowed;
+"news24" is generic). NOT tuned away after seeing the test set; a fix (ignore generic parts like news/24/bd in
+edit distance) would need a fresh test set. Note: cbsnews.com is now correct because it is LISTED; unlisted, it
+would still be 1 edit from tbsnews (7 letters) under the 6+ rule.
 Limitation: we generated the lookalikes with the same tricks the checker looks for, so 100% shows each
 rule works, not robustness to unseen tricks.
 
@@ -319,17 +342,20 @@ App test 2026-11-24 (after M7-M9, server + headless Edge): 3 English texts, 2 Ba
 Jazeera 98.0% real, Prothom Alo 86.4% real, both "Known outlet"), 2 lookalike strings on the reserved .invalid
 ending (download fails with a clear message, source check "Lookalike of Prothom Alo" (subdomain) / "Lookalike
 of BBC" (extra_words) still shown), compare mode: all as expected; --selftest PASSED. Note: the Bangla rumour
-test text (lemon water cures cancer) got P(real) 59.9% -> Uncertain, just under "Likely real".
+test text (lemon water cures cancer) got P(real) 59.9% (then "Uncertain"; since 2026-11-25 "Likely real ·
+Low confidence").
 These changes were made 2026-11-24, after the 2026-11-23 code freeze, at the team's request.
+The 2026-11-25 changes (verdict rule, link gate, outlet list, redesign) are also post-freeze, at the team's
+request. Models unchanged (no retraining).
 
 ## Remaining work (in order)
 1. (M4 done, see Status.) Open item: one fake hand-collected row (Northeast News, "headline only")
    still lacks its article body from archive.is; fill it in data/ood_links.csv and re-run 10_ then 9_.
 2. (M5 done for text and URL input, see Status.)
-3. Web app (Nakib): automated tests cover analyze text/URL, compare, history search/filter, Bangla UI on
-   every page (tests/test_app.py). Still for a PERSON: click through once in a normal browser (themes,
-   CSV export download, Print/PDF, mobile width) and read the Bangla wording (written by Claude, not yet
-   checked by a native speaker). Old apps are archived in _archive/ (delete later if wanted).
+3. Web app (Nakib): automated tests cover check text/URL, link gate, compare, history search/filter, Bangla
+   UI, every old page/panel + layout at 375/1280 px (tests/test_app.py). Still for a PERSON: click through once in a normal browser
+   and on a real phone (dark mode, CSV export download, Print/PDF) and read the Bangla wording (written by
+   Claude, not yet checked by a native speaker). Decide on the 2 M7 false alarms (news24.com, mtnews24.com). Old apps are archived in _archive/ (delete later if wanted).
 4. Optional only if ahead: Google Fact Check Tools API lookup; public deployment.
 5. Thesis book: add M7-M9 (numbers only from the CSVs; results/SUMMARY.md lists them with figure captions).
 6. GitHub: create the repository and push (steps in the 2026-11-24 session; set git user.name/email first).

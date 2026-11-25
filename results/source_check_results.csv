@@ -1,7 +1,8 @@
 test_set,trick,n,n_correct,pct_correct,n_flagged,pct_flagged,detection_rate_pct,false_alarm_rate_pct,meaning
 real_outlet,all,30,30,100.0,0,0.0,,0.0,correct = Known outlet with the right name; flagged = false alarm
+now_listed,all,28,28,100.0,0,0.0,,0.0,"unlisted in the first run, listed since 2026-11-25; correct = Known outlet with the right name; flagged = false alarm"
 lookalike,all,30,30,100.0,30,100.0,100.0,,detected = flagged; correct = flagged AND names the copied outlet
-unlisted_real,all,30,29,96.7,1,3.3,,3.3,correct = Unknown source; flagged = false alarm on a real site
+unlisted_real,all,30,28,93.3,2,6.7,,6.7,correct = Unknown source; flagged = false alarm on a real site
 lookalike,subdomain,5,5,100.0,5,100.0,100.0,,detected = flagged; correct = flagged AND names the copied outlet
 lookalike,extra_words,5,5,100.0,5,100.0,100.0,,detected = flagged; correct = flagged AND names the copied outlet
 lookalike,other_tld,5,5,100.0,5,100.0,100.0,,detected = flagged; correct = flagged AND names the copied outlet

@@ -44,11 +44,16 @@ Steps
        extra_words   listed name + only filler words such as news, 24, live, bd,
                      today, online, bangla (prothomalo-news, banglaprothomalo)
        edit_distance at most 2 letters different (insert, delete, change, swap
-                     two neighbours) for names of 8+ letters, at most 1 for 5-7
-                     letters, 0 for 4 or fewer. Short names get a stricter limit
-                     because one letter turns them into another real name
-                     (bbc / abc / cbc are all real broadcasters). The limit was
-                     chosen before the evaluation was run.
+                     two neighbours) for names of 8+ letters, at most 1 for 6-7
+                     letters, and never for names of 5 letters or fewer (changed
+                     2026-11-25 from "1 for 5-7, 0 for 4 or fewer"). Short names get a
+                     stricter limit because one letter turns them into another real
+                     name (bbc / abc / cbc, itvbd, ...). The limit was chosen before
+                     the evaluation was re-run.
+     An entry with "lookalike_check": false in trusted_sources.json is recognised
+     as a known outlet but is not used for these tests: ABC News lives on
+     abcnews.go.com, whose registered domain go.com belongs to Disney as a whole, so
+     "go" would otherwise become an outlet name to compare every site against.
   5. Nothing matched -> "Unknown source". That is NOT a warning that the site
      is fake: most real news sites are simply not on the list.
 """
@@ -175,7 +180,8 @@ def edit_distance(a, b):
 
 
 def allowed_distance(name):
-    return 2 if len(name) >= 8 else 1 if len(name) >= 5 else 0
+    """Edit-distance lookalikes only for outlet names of 6+ letters (2 edits for 8+)."""
+    return 2 if len(name) >= 8 else 1 if len(name) >= 6 else 0
 
 
 # ---------------------------------------------------------------------------
@@ -198,6 +204,8 @@ def _outlets():
     entry for the bare domain (bbc.com -> BBC, not BBC News Bangla), else of the first entry."""
     out = {}
     for e in TRUSTED:
+        if e.get("lookalike_check") is False:
+            continue
         dom = registered_domain(e["domain"])
         if dom not in out or (e["domain"] == dom and not e.get("path")):
             out[dom] = e["name"]

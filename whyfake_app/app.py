@@ -2,14 +2,22 @@
 WhyFake  --  Flask web app of the thesis (FYDP Phase-II)
 ========================================================
 The one web app kept for the thesis. A user pastes a news text or a link;
-WhyFake says Likely real / Likely fake / Uncertain and shows which words drove
-the decision.
+WhyFake says Likely real or Likely fake with a confidence level (High / Medium /
+Low) and shows which words drove the decision.
+
+Verdict (since 2026-11-25): real if the model's P(real) >= 0.50, else fake: the same
+threshold as every metric in the thesis. Confidence: High if P >= 0.80 or <= 0.20,
+Medium if 0.65-0.80 or 0.20-0.35, Low if 0.35-0.65. Only exception: if the model
+knows fewer than 4 words of the text, the verdict is "not_enough_text" ("Not enough
+text to judge"). There is no "uncertain" verdict any more.
 
 Pages and API
     /                    the single-page interface (templates/index.html)
     POST /api/predict    {"text": "..."} or {"url": "https://..."},
                          optional "model_version": "v2" (default) | "original" | "short_view",
-                         optional "compare": true -> also returns original LR and v2 LR side by side
+                         optional "compare": true -> also returns original LR and v2 LR side by side,
+                         optional "force": true -> analyse a link even though the source check
+                         warned ("Analyze anyway")
     GET  /api/health     which models are loaded
     GET  /api/models     measured metrics, read from the project's results/ CSVs
 
@@ -39,13 +47,22 @@ for that word). A positive coefficient pushes toward "real", a negative one
 toward "fake". The app lists the words with the largest contributions toward
 real and toward fake (same for English and Bangla).
 
-Source check (experiment M7, scripts/15_source_check.py): for a link, source_check.py
-looks at the link text only (no download) and says Known outlet / Lookalike of X /
-Known satire/fake source / Unknown source, using trusted_sources.json. It is returned
-as "source_check" (also when the download fails) and NEVER changes the verdict.
-M8 (16_calibration.py) and M9 (17_multisource.py) tested a calibrated model, wider
-Uncertain bands and a multi-source "v3" model; their decision rules kept the
-uncalibrated v2 LR and the 0.40-0.60 band, so the models here are unchanged.
+Link gate (since 2026-11-25), in this order:
+  1. url_fetch.validate_link(): http/https and a real-looking domain, else HTTP 422
+     with stage "format".
+  2. Source check (experiment M7, source_check.py + trusted_sources.json, link text only,
+     BEFORE any download): Known outlet -> go on. Lookalike of X or Known satire/fake
+     source -> stop with a red warning ("gate" level "danger"); Unknown source -> stop
+     with an amber warning (level "warning"). Both answers are HTTP 200 with "gate" and
+     no verdict; the page offers "Analyze anyway", which re-sends with "force": true.
+     After a redirect to another site, that site is checked the same way.
+  3. After the download, url_fetch.not_article_reason(): a headline and 120+ words of
+     text (og:type / publication date used when the page has them), else HTTP 422 with
+     stage "not_article".
+The source check stops or allows the analysis; it never changes the model's verdict.
+M8 (16_calibration.py) and M9 (17_multisource.py) tested a calibrated model and a
+multi-source "v3" model; their decision rules kept the uncalibrated v2 LR, so the models
+here are unchanged. (M8 also tested widths of the old Uncertain band, which no longer exists.)
 
 Privacy: submitted text and links are processed in memory only. The server
 writes nothing to disk and logs no text. History is kept in the user's browser.
@@ -75,22 +92,33 @@ import url_fetch     # noqa: E402
 import source_check  # noqa: E402
 
 DEFAULT_MODEL = "v2"
-MIN_KNOWN_TERMS = 4      # fewer known words than this -> the model cannot judge reliably
+MIN_KNOWN_TERMS = 4      # fewer known words than this -> "Not enough text to judge", no verdict
 MAX_CHARS = 100_000      # longer input is cut (a very long article is still ~15,000 words)
 BANGLA_THRESHOLD = 0.30  # > 30% of the letters in U+0980-U+09FF -> Bangla model
-# Verdict from the model's real-probability p (same for every model and language):
-#   p <= 0.40 -> "fake",  p >= 0.60 -> "real",  0.40 < p < 0.60 -> "uncertain"
-UNCERTAIN_LOW, UNCERTAIN_HIGH = 0.40, 0.60
+# Verdict (2026-11-25, same for every model and language): the 0.50 threshold that every
+# metric in the thesis uses.  p = the model's probability that the text is real.
+#   p >= 0.50 -> "real" ("Likely real"),  p < 0.50 -> "fake" ("Likely fake")
+# Confidence = how far p is from 0.50:
+#   high    p >= 0.80 or p <= 0.20
+#   medium  0.65 <= p < 0.80 or 0.20 < p <= 0.35
+#   low     0.35 < p < 0.65
+# Exception: the model knows fewer than MIN_KNOWN_TERMS words of the text ->
+# verdict "not_enough_text" and no confidence ("Not enough text to judge").
+VERDICT_THRESHOLD = 0.50
 BANGLA_NOTICE = ("Bangla model is trained on news from 2018-2020; "
                  "results on recent news may be less reliable.")
 
 
 def verdict_from(p_real):
-    if p_real <= UNCERTAIN_LOW:
-        return "fake"
-    if p_real >= UNCERTAIN_HIGH:
-        return "real"
-    return "uncertain"
+    return "real" if p_real >= VERDICT_THRESHOLD else "fake"
+
+
+def confidence_from(p_real):
+    if p_real >= 0.80 or p_real <= 0.20:
+        return "high"
+    if p_real >= 0.65 or p_real <= 0.35:
+        return "medium"
+    return "low"
 
 app = Flask(__name__)
 
@@ -157,17 +185,21 @@ def classify(key, title, body):
     known = int(X.nnz)
     out = {"model": m["label"], "model_short": m["short"], "model_version": key, "known_terms": known}
     if known == 0:
-        out.update(unsupported="vocabulary", verdict="uncertain", real_conf=50.0, fake_conf=50.0, top_tokens=[],
-                   explanation=[], toward_real=[], toward_fake=[], message="None of these words are in the model's vocabulary, "
-                                           "so it cannot judge this text.")
+        out.update(unsupported="vocabulary", verdict="not_enough_text", confidence=None, real_conf=None,
+                   fake_conf=None, top_tokens=[], explanation=[], toward_real=[], toward_fake=[],
+                   low_coverage=True, message="None of these words are in the model's vocabulary, "
+                                               "so it cannot judge this text.")
         return out
     p_fake, p_real = (float(p) for p in m["model"].predict_proba(X)[0])
     t2 = time.perf_counter()
-    expl = explain(m, X[0], toward_real=p_real >= 0.5)
-    out.update(verdict=verdict_from(p_real), real_conf=round(p_real * 100, 1), fake_conf=round(p_fake * 100, 1),
+    expl = explain(m, X[0], toward_real=p_real >= VERDICT_THRESHOLD)
+    enough = known >= MIN_KNOWN_TERMS
+    out.update(verdict=verdict_from(p_real) if enough else "not_enough_text",
+               confidence=confidence_from(p_real) if enough else None,
+               real_conf=round(p_real * 100, 1), fake_conf=round(p_fake * 100, 1),
                explanation=expl, top_tokens=[e["word"] for e in expl],
-               toward_real=explain(m, X[0], True, k=6), toward_fake=explain(m, X[0], False, k=6),
-               low_coverage=known < MIN_KNOWN_TERMS,
+               toward_real=explain(m, X[0], True, k=10), toward_fake=explain(m, X[0], False, k=10),
+               low_coverage=not enough,
                preprocess_ms=round((t1 - t0) * 1000, 2), predict_ms=round((t2 - t1) * 1000, 2))
     return out
 
@@ -186,6 +218,8 @@ def home():
 def health():
     return jsonify({"status": "ok", "models": {k: v["label"] for k, v in MODELS.items()},
                     "default_model": DEFAULT_MODEL, "url_input": True, "source_check": len(source_check.TRUSTED),
+                    "source_check_outlets": len({e["name"] for e in source_check.TRUSTED}),
+                    "source_check_satire": len(source_check.SATIRE),
                     "languages": {"en": "v2 (default), original, short_view", "bn": "bangla (automatic)"},
                     "bangla_threshold": BANGLA_THRESHOLD,
                     "url_timeout_s": url_fetch.TIMEOUT_S, "stores_text": False})
@@ -235,6 +269,26 @@ def handle_error(e):
     return (f"<h1>Error {code}</h1><p>{type(e).__name__}. Check the terminal running app.py.</p>", code)
 
 
+def gate_answer(src, checked=None):
+    """Answer for a link that is not from a known outlet: no download (or, after a redirect to
+    another site, no analysis), only a warning. The page offers "Analyze anyway" (force=true).
+    level "danger" (red) for lookalikes and known satire/fake sites, "warning" (amber) for
+    sites that are simply not on the list."""
+    c = checked or src
+    if c["status"] == "lookalike":
+        level = "danger"
+        msg = f"This link imitates {c['outlet']}. It is not {c['outlet']}'s official website."
+    elif c["status"] == "satire":
+        level = "danger"
+        msg = f"This link is from {c['outlet']}, a known satire or fake-news site. It is not a news report."
+    else:
+        level = "warning"
+        msg = "This site is not in our list of recognised news portals."
+    return {"gate": {"level": level, "status": c["status"], "message": msg,
+                     "after_redirect": checked is not None},
+            "source_check": src}
+
+
 @app.route("/api/predict", methods=["POST"])
 def predict():
     data = request.get_json(silent=True) or {}
@@ -247,8 +301,17 @@ def predict():
     t_start = time.perf_counter()
     src = None
     if url:
-        # Source check first, from the link text alone: it is shown even if the download fails.
+        # Link gate (2026-11-25). 1: is it a web address at all? 2: source check from the
+        # link text, BEFORE anything is downloaded. 3 (after the download): is it a news article?
+        force = bool(data.get("force"))   # the user pressed "Analyze anyway" on a gate warning
+        try:
+            url = url_fetch.validate_link(url)
+        except url_fetch.FetchError as e:
+            return jsonify({"error": str(e), "stage": "format",
+                            "source_check": source_check.check_url(url)}), 422
         src = source_check.check_url(url)
+        if not force and src["status"] != "known":
+            return jsonify(gate_answer(src))
         try:
             article = url_fetch.fetch_article(url)
         except url_fetch.FetchError as e:
@@ -256,6 +319,12 @@ def predict():
         final = source_check.check_url(article.get("final_url") or url)
         if final["host"] != src["host"]:
             src["redirected_to"] = final      # the page came from another site after redirects
+            if not force and final["status"] != "known":
+                return jsonify(gate_answer(src, final))
+        why = url_fetch.not_article_reason(article)
+        if why:
+            return jsonify({"error": f"{url_fetch.NOT_ARTICLE}: {why}. Paste the article text instead.",
+                            "stage": "not_article", "source_check": src}), 422
         title, body = article["title"], article["text"][:MAX_CHARS]
     else:
         title, body = "", (data.get("text") or "").strip()[:MAX_CHARS]

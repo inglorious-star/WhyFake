@@ -43,10 +43,12 @@ dataset-specific stylistic artifacts (e.g. the Reuters source attribution in ISO
   Phase-I models stay in `models/` (scripts 3_-5c_ use them).
 - `tests/test_app.py` - end-to-end app tests (unittest, no pytest): starts app.py on a free port; API tests;
   headless-Edge click-through via a small same-origin proxy inside the test (verdict + confidence, not enough
-  text, compare, Bangla notice, red/amber link gate + Analyze anyway, history incl. old "unsure" migration,
-  whole UI in Bangla, layout at 375 px and 1280 px: no horizontal scroll, tap targets >= 44 px, verdict card on
-  screen); ArticleCheckTests (offline); --selftest. `python tests/test_app.py` (~75 s). 26 tests, all passed
-  2026-11-25 (the real-link test skips itself if the site does not answer). WHYFAKE_TEST_DUMP=file saves
+  text, compare checkbox, Bangla notice, red/amber link gate + Analyze anyway, history + dashboard incl. old
+  "unsure" migration, whole UI in Bangla on all 7 pages; at 375 px and 1280 px EVERY page and panel of the
+  original interface is present and visible (PARTS list in the test) and there is no horizontal scroll; at
+  375 px also buttons >= 44 px tall and cards in one column); ArticleCheckTests (offline); --selftest.
+  `python tests/test_app.py` (~50-80 s). 27 tests, all passed 2026-11-25 (the real-link test skips itself
+  if the site does not answer). WHYFAKE_TEST_DUMP=file saves
   what the page recorded.
 - `requirements.txt` (exact versions, only packages imported), `run_whyfake.bat` (double-click: starts the app,
   opens http://localhost:5000 when /api/health answers), `results/SUMMARY.md` (M1-M9 + figure captions),
@@ -80,7 +82,7 @@ dataset-specific stylistic artifacts (e.g. the Reuters source attribution in ISO
   what they read, and what they write.
 - Explain every script you write in plain language: the students must defend it in a viva.
 
-## Status (as of 2026-11-25: decisive verdict + confidence, link gate, ~100-outlet list, "Clean Newsroom" page)
+## Status (as of 2026-11-25: decisive verdict + confidence, link gate, ~100-outlet list; ORIGINAL interface kept)
 Done in Phase-I: pipeline, 3 models, Flask app, RF feature importance ("reuters" = top feature,
 importance 0.188), ablation v1/v2.
 
@@ -177,10 +179,12 @@ http://localhost:5000; `python whyfake_app/app.py --selftest` checks preprocessi
 - url_fetch.py: download via trafilatura's SSRF-safe urllib3 pool (private/local IPs refused),
   hard 10 s budget incl. up to 5 redirects, max 5 MB, HTML only; trafilatura.bare_extraction for
   title + text; < 30 words -> "no article text" error. Errors are user-readable (HTTP 422).
-- Explanation: TF-IDF value x LR coefficient per word; "Why" shows top 5 per side, More details up to 10.
-- Compare mode: always requested by the page (inside More details); /api/predict with compare=true returns original LR and v2 LR results for
+- Explanation: TF-IDF value x LR coefficient per word; server returns 10 per side (was 6), "Why this result"
+  shows them all as chips (hover = value).
+- Compare mode: checkbox "Compare original vs v2" (as in the original interface); /api/predict with compare=true returns original LR and v2 LR results for
   the same input + whether "reuters" occurs. Verdict thresholds: see "Verdicts" below.
-- History: browser localStorage only (search, filter, CSV export incl. url and compare columns);
+- History: browser localStorage only (search, filter All / Likely real / Likely fake / Low confidence / Not
+  judged, CSV export incl. url and compare columns; CSV "result" = real/fake/not_judged, "confidence" = level);
   old "veritas_*" keys are migrated to "whyfake_*". The server stores nothing. No SQLite: 2026-11-19
   decision to keep the browser history instead.
 - Models page numbers come from results/cv_summary.csv, results/ood_results.csv,
@@ -195,10 +199,10 @@ http://localhost:5000; `python whyfake_app/app.py --selftest` checks preprocessi
   Only exception: model knows < 4 words -> verdict "not_enough_text", confidence null ("Not enough text to
   judge"). Old browser-history entries with v "unsure" are converted with the 0.50 rule from their stored
   real_conf (old entries do not record known words). History v = real / fake / none, c = confidence.
-- Writing-style cues = the old "warning-sign check" (cues() in templates/index.html, inherited from the aibc
+- Writing-style cues = the old "warning-sign check" (demo() in templates/index.html, inherited from the aibc
   hackathon app; hand-written word lists, never evaluated). TIPS ONLY: highlights, claim tags and signal pills,
-  labelled as hand-written rules, inside "More details"; they NEVER change the verdict; no server -> no
-  verdict. Reason: app verdicts must be traceable to the thesis model. Radar chart removed 2026-11-25.
+  radar chart, labelled as hand-written rules, shown openly; they NEVER change the verdict; no server -> no
+  verdict. Reason: app verdicts must be traceable to the thesis model.
 - Link gate (2026-11-25), in app.py predict(): 1 url_fetch.validate_link() (http/https, valid host labels,
   2+ letter TLD; IP literals pass the format step) -> 422 stage "format". 2 source check BEFORE download:
   known -> continue; lookalike / satire -> HTTP 200 {"gate": {"level": "danger", ...}} (red: "This link
@@ -216,19 +220,19 @@ http://localhost:5000; `python whyfake_app/app.py --selftest` checks preprocessi
   "lookalike_check": false because go.com is shared; 7 satire/fake sites). Tricks: non_latin, subdomain,
   other_tld, char_swap, extra_words, edit_distance (2 edits for names of 8+ letters, 1 for 6-7, none for
   <= 5: changed 2026-11-25). Server field "source_check" (also on 422 errors; "redirected_to").
-- "Clean Newsroom" page (2026-11-25, templates/index.html rewritten): system fonts only (Georgia serif
-  headings, system-ui body, Noto Sans Bengali / Nirmala UI for Bangla), works offline (Google Fonts link
-  removed). Colours: #FAF8F3 bg, #1A1A1A ink, #E5E1D8 rules; red #B3261E / green #1E7F4F ONLY for the verdict
-  (and the red link warning); amber #B26A00 for warnings / low confidence, but #8A5300 when amber is TEXT
-  (#B26A00 is 4.0:1, below 4.5:1); blue-grey #4A5D73 for cues. Light/dark toggle only (old 5 themes mapped).
-  One 760px column; top bar WhyFake + tagline + Check · History · About + EN/বাংলা + theme. Check page: Text |
-  Link tabs, big Check button, 3 examples (news report, viral claim, Bangla), model choice under "Change model".
-  Result: one verdict card (serif verdict, confidence line, P(real) bar, source line for links, Bangla
-  notice), "Why" = top 5 words toward real and toward fake (server now returns 10 per side), then ONE
-  "More details" (closed): full explanation table, source check + Google News button, compare (always
-  computed for English: page sends compare=true), writing-style cues + claims. Dashboard merged into
-  History (summary line); Models + System + Learn merged into About. XP/levels, clock, radar, hero removed.
-  Old #analyze/#dashboard/#models/#admin/#learn/#quiz links still route.
+- Interface (decision 2026-11-25): the ORIGINAL page is kept (branch old-ui-with-fixes, merged into main):
+  hero banner, clock, XP/levels, radar, 5 colour themes, side menu (bottom bar on phones) with separate
+  Analyze, Dashboard, Claims, History, Models, Learn, System pages; compare, writing-style cues, source check
+  and word explanation shown openly; Google Fonts link kept (Bricolage Grotesque / Hind Siliguri, offline
+  fallbacks). Changed only: verdict text (stamp LIKELY REAL / LIKELY FAKE / NOT JUDGED + line "Likely fake ·
+  Low confidence (58% fake)"), Uncertain removed from verdict, history filter, Dashboard (4th tile = Low
+  confidence; chart grey = not judged) and Models page (50% rule + confidence table + link steps); link gate
+  box #gate (.lgate: amber --un / red --no) under the link field with "Analyze anyway"; System page row
+  "Source check list"; phone CSS in @media(max-width:600px) only (model list full row, which removed the
+  492 px sideways scroll at 375 px; buttons/chips/tabs/theme dots >= 44 px tall). Desktop CSS unchanged.
+  Logo, tip of the day and hero emoji were already hidden on phones in the original design (still are).
+  Quiz stays removed. The "Clean Newsroom" redesign (one column, "More details", About page) is kept ONLY on
+  branch app-verdict-linkgate-redesign (commit 1b37957); do not use it for screenshots.
 - Bangla interface (2026-11-24): the "বাংলা" button now translates the WHOLE page, not just the menu. Static
   text: `data-bn` / `data-bn-ph` attributes in index.html; JS text: T()/F() with the BNS dictionary; server
   messages (errors, notice, compare note) translated client-side by regex table SRV/trS(); Source check label
@@ -349,7 +353,7 @@ request. Models unchanged (no retraining).
    still lacks its article body from archive.is; fill it in data/ood_links.csv and re-run 10_ then 9_.
 2. (M5 done for text and URL input, see Status.)
 3. Web app (Nakib): automated tests cover check text/URL, link gate, compare, history search/filter, Bangla
-   UI, layout at 375/1280 px (tests/test_app.py). Still for a PERSON: click through once in a normal browser
+   UI, every old page/panel + layout at 375/1280 px (tests/test_app.py). Still for a PERSON: click through once in a normal browser
    and on a real phone (dark mode, CSV export download, Print/PDF) and read the Bangla wording (written by
    Claude, not yet checked by a native speaker). Decide on the 2 M7 false alarms (news24.com, mtnews24.com). Old apps are archived in _archive/ (delete later if wanted).
 4. Optional only if ahead: Google Fact Check Tools API lookup; public deployment.

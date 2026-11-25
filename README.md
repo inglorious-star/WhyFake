@@ -146,8 +146,12 @@ a red warning; a site that is not on the list gets an amber warning. In both cas
 words). The outlet list grew to about 100 real outlets, and near-misspellings are only checked for outlet
 names of 6 or more letters.
 
-**New look.** A calm, newspaper-like page that works on phones and offline: one column, one verdict card,
-the top words for and against, and everything else in a closed "More details" section.
+**Same interface as before.** The app keeps its original interface: the banner, clock, XP levels, the
+writing-style radar, and the separate Analyze, Dashboard, Claims, History, Models, Learn and System pages,
+with compare mode, source check and the word explanation shown openly. Only the verdict text, the link
+warnings and the phone layout changed (at 375 px wide: no sideways scrolling, buttons at least 44 px tall).
+A redesigned "Clean Newsroom" page was tried on 2026-11-25 and dropped; it is kept only on the git branch
+`app-verdict-linkgate-redesign`.
 
 ## Data
 

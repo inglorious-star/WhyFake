@@ -12,9 +12,9 @@ WhyFake is the web app of our Final Year Design Project (FYDP Phase-II, Dept. of
 | URL input | Three checks before the model runs: (1) is it a valid link (http/https, a real domain)? (2) source check, **before downloading**: a known outlet goes on; a lookalike of an outlet or a known satire/fake site stops with a red warning ("This link imitates X. It is not X's official website.") and a small "Analyze the text anyway" link; a site not on the list stops with an amber warning ("This site is not in our list of recognised news portals.") and an "Analyze anyway" button; (3) after the download (10-second limit, private/local addresses refused, trafilatura extraction): a headline and at least 120 words of text, else "This page doesn't look like a news article." |
 | Default model | **v2 Logistic Regression** from the thesis (`../models/v2/`): Reuters dateline and every "reuters" removed before training. Thesis experiment M4 found it transfers best to news from other sources. |
 | Verdict | Likely real if the model's P(real) is 50% or more, else Likely fake (the threshold of every thesis metric). Confidence: High (P ≥ 80% or ≤ 20%), Medium (65–80% or 20–35%), Low (35–65%). If the model knows fewer than 4 words of the text: *Not enough text to judge*, no verdict. |
-| Word-level explanation | For each word of the text the model knows: TF-IDF value × the model's coefficient. "Why" shows the top 5 words toward real and toward fake; "More details" shows up to 10 per side with their values. |
-| Compare mode | Inside "More details": the original LR (trained on ISOT as downloaded) and the v2 LR side by side for the same English text or link, each with its own verdict, confidence and words. |
-| History | Every check is saved in the browser only (search, filter, delete, CSV export). The server stores nothing. |
+| Word-level explanation | For each word of the text the model knows: TF-IDF value × the model's coefficient. "Why this result" lists up to 10 words toward real and 10 toward fake (hover a word for its value). |
+| Compare mode | Tick "Compare original vs v2": the original LR (trained on ISOT as downloaded) and the v2 LR side by side for the same English text or link, each with its own verdict, confidence and words. |
+| History and Dashboard | Every check is saved in the browser only (search, filter by Likely real / Likely fake / Low confidence / Not judged, delete, CSV export). The Dashboard counts them. Old "Uncertain" entries are converted with the 50% rule. The server stores nothing. |
 | Source check | For a link: who published it, from the web address only (no extra download), checked against `trusted_sources.json` (about 100 real outlets: major international and Bangladesh outlets in English and Bangla; 7 satire/fake sites): *Known outlet*, *Lookalike of X* (fake sub-names like `prothomalo.com.fake-site.net`, extra words, another ending, 1/l 0/o rn/m swaps, near-misspellings, non-Latin look-alike letters), *Known satire/fake source* or *Unknown source* (most real sites are not listed, so this is an amber "check it" warning, not a "fake" label). It decides whether the link is downloaded (see URL input); it never changes the model's verdict. A button searches the headline on Google News. Tested in thesis experiment M7 (`../scripts/15_source_check.py`). |
 | Model choices tested | Thesis experiments M8 (calibrated probabilities) and M9 (a "v3" model trained on ISOT + McIntire) did not meet their decision rules, so the app keeps the v2 LR. The Uncertain band that M8 also tested was removed on 2026-11-25. See `../README.md`. |
 | Optional model | The short-view model (trained on articles plus titles and opening sentences, `models/app_model.pkl`). Not the default: out of distribution it is worse than v2 LR. |
@@ -38,9 +38,12 @@ text, or link -> valid link? -> source check (red/amber warning stops here) -> d
 Shown next to the verdict, never changing it: writing-style cues from hand-written rules in the page
 ("sensational wording": ALL CAPS, "!", clickbait phrases, emotional words; "attribution wording": named
 sources, "said", figures). They are untested advice, not the model, and say nothing about truth.
-Colours ("Clean Newsroom" design, 2026-11-25): red and green only for the model's verdict (and the red
-link warning); amber for warnings and low confidence; blue-grey for the writing-style cues. System fonts
-only, so the page works offline. The cues sit inside "More details", closed by default.
+Interface: the original WhyFake page (banner, clock, XP levels, radar chart, separate Dashboard, Claims,
+History, Models, Learn and System pages, five colour themes). Red and green only for the model's verdict
+(and the red link warning); amber for the writing-style cues and the amber link warning; blue-grey for
+attribution wording. On phones (up to 600 px wide) the model list takes a full row and every button is at
+least 44 px tall; nothing is hidden. The "Clean Newsroom" redesign of 2026-11-25 is NOT used; it is kept
+only on the git branch app-verdict-linkgate-redesign.
 Without the server there is no verdict (the page says the server is not reachable).
 ```
 
@@ -50,7 +53,7 @@ Without the server there is no verdict (the page says the server is not reachabl
 | `thesis_prep.py` | Exact copies of the training `preprocess_text()` and the v2 Reuters rule |
 | `source_check.py`, `trusted_sources.json` | Source check of a link (Known outlet / Lookalike / Satire / Unknown) and its list of outlets |
 | `url_fetch.py` | Link format check, download (10 s limit, clear errors), trafilatura extraction, news-article check |
-| `templates/index.html` | The interface: Check, History, About (English and বাংলা UI, light/dark) |
+| `templates/index.html` | The interface: Analyze, Dashboard, Claims, History, Models, Learn, System (English and বাংলা UI, 5 themes) |
 | `textprep.py` | Cleaning used only by the optional short-view model |
 | `training/train_app_model.py` | Rebuilds the short-view model and `results/app_model_metrics.csv` |
 | `models/` | Short-view model only. The thesis models are loaded from `../models/v2/` and `../models/original/`. |

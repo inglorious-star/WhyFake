@@ -179,3 +179,6 @@ against the images; the others were written from the scripts, so glance at each 
 - Tables touched: `bangla_recent_check.csv` (new column `app_confidence`), `bangla_recent_summary.csv` (confidence
   counts replace the old Uncertain counts), `source_check_items.csv`, `source_check_results.csv` (new set
   `now_listed`).
+- **Interface:** the app keeps its original interface (all pages and panels); only the verdict text, the link
+  warnings and the phone layout changed. The "Clean Newsroom" redesign is kept only on the git branch
+  `app-verdict-linkgate-redesign` (not used for screenshots).

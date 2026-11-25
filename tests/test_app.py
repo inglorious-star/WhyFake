@@ -17,13 +17,15 @@ What it does
        ".invalid" ending: reserved names that can never exist, so no real site is contacted.
      The news-article check (url_fetch.not_article_reason) is tested on made-up page data.
   3. Browser tests (only if Microsoft Edge is installed): opens the page in headless Edge and
-     clicks through it with JavaScript: verdict card with confidence, Low confidence, Not enough
-     text, compare inside "More details" (closed by default), the Bangla notice, the red and
-     amber link warnings and "Analyze anyway", the browser history (saved, searched, filtered;
-     old "Uncertain" entries converted), the whole interface in Bangla, and the layout at
-     375 px (phone) and 1280 px (laptop) width: no horizontal scrolling, nothing wider than
-     the screen, tap targets at least 44 px, the verdict card fully on screen after Check.
-     Edge runs with a throw-away profile, so the user's own browser data is never touched.
+     clicks through it with JavaScript: verdict card with confidence ("Likely fake · Low
+     confidence (58% fake)"), Low confidence, Not enough text, compare columns, the Bangla notice,
+     the red and amber link warnings and "Analyze anyway", the browser history (saved, searched,
+     filtered; old "Uncertain" entries converted), the dashboard tiles, the whole interface in
+     Bangla, and, at 375 px (phone) and 1280 px (laptop) width, every page and panel of the
+     original interface (Analyze with hero, clock, XP, radar, source check, compare, claims;
+     Claims; Dashboard; History; Models; Learn; System) plus the layout: no horizontal scrolling,
+     nothing wider than the screen, and on the phone buttons at least 44 px tall and panels in
+     one column. Edge runs with a throw-away profile, so the user's own browser data is never touched.
   4. The preprocessing self-test (python whyfake_app/app.py --selftest), only if data/ exists.
 
 What it reads: nothing from data/ except for the self-test. What it writes: nothing in the
@@ -319,15 +321,18 @@ EDGE_PATHS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
               r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"]
 
 # English UI phrases that must NOT be visible anywhere once the interface is Bangla.
-ENGLISH_UI = ["Is this story real", "Check a story", "Headline or full article", "Change model", "Try:",
-              "News report", "Viral claim", "More details", "Full explanation", "Writing-style cues",
-              "Source check", "Search this headline", "Toward real", "Toward fake", "Copy report", "Check another",
-              "Likely real", "Likely fake", "confidence", "Not enough text", "Uncertain", "Search history",
-              "Export CSV", "Clear all", "All results", "Low confidence", "How the verdict is decided",
-              "Checking a link", "How good are the models", "System status", "Your data", "Delete all my data",
-              "Five habits", "Lookalike of", "Known outlet", "Unknown source", "Could not find", "imitates",
-              "not in our list", "Analyze anyway", "words of this text", "History", "About"]
+ENGLISH_UI = ["Check a story", "Headline or article", "Check news", "Verdict", "Writing-style cues",
+              "Source check", "Search this headline", "Your text", "Why this result", "Claims to verify",
+              "Copy report", "Check another", "Likely real", "Likely fake", "Uncertain", "confidence",
+              "Not enough text", "Not judged", "Total checks", "Last 7 days", "Recent checks", "Export CSV",
+              "Clear all", "All results", "Low confidence", "Default model", "How the verdict is decided",
+              "Checking a link", "System status", "Privacy", "Delete all my data", "How to spot fake news",
+              "Tip of the day", "Lookalike of", "Known outlet", "Unknown source", "Could not find", "imitates",
+              "not in our list", "Analyze anyway", "words of this text", "Source check list"]
 
+# Every page and panel of the original interface. The browser test opens each page and records which of
+# these are missing (not in the page, or not visible). "desktop" parts were already hidden on phones in the
+# original design (side-menu logo, tip of the day, hero emoji), so they are checked at 1280 px only.
 HARNESS = r"""<!doctype html><meta charset="utf-8"><title>running</title>
 <iframe id="f" style="width:1280px;height:900px;border:0"></iframe>
 <script>
@@ -351,19 +356,19 @@ async function load(width, height) {
 }
 const done = () => !$('#go').disabled && ($('#res').classList.contains('show') || $('#uerr').textContent || !$('#gate').hidden);
 function state() {
-  return {head: $('#stampBox').textContent.trim(), conf: $('#pct').textContent, conf_low: $('#pct').classList.contains('low'),
-          v: $('#vcard').dataset.v, res: $('#res').classList.contains('show'), lang: $('#langline').textContent,
+  return {stamp: $('#stampBox').textContent.trim(), pct: $('#pct').textContent, line: $('#vt').textContent,
+          v: $('.verdict').dataset.v, res: $('#res').classList.contains('show'), lang: $('#langline').textContent,
           notice_hidden: $('#bnnote').hidden, notice: $('#bnnote').textContent, vsub: $('#vsub').textContent,
           uerr: $('#uerr').textContent, gate_hidden: $('#gate').hidden, gate: $('#gate').innerText,
           gate_danger: $('#gate').classList.contains('danger'), cmp_cols: d.querySelectorAll('#cmp .cmpcol').length,
-          cmp_hidden: $('#cmpcard').hidden, src: $('#srcbox').textContent, srcstatus: $('#srcstatus').textContent,
-          why_real: d.querySelectorAll('#both .cols > div:first-child li').length,
-          why_fake: d.querySelectorAll('#both .cols > div:last-child li').length,
-          more_open: $('#more').open, pbar_hidden: $('#pbar').hidden};
+          cmp_hidden: $('#cmpcard').hidden, cmp: $('#cmp').innerText, src: $('#srcbox').textContent,
+          why_real: d.querySelectorAll('#both .toreal').length, why_fake: d.querySelectorAll('#both .tofake').length,
+          radar: d.querySelectorAll('#radar polygon').length, claims: d.querySelectorAll('#claims .claim').length};
 }
-async function check(input, isUrl) {
+async function check(input, isUrl, compare) {
   $('#mode [data-m=' + (isUrl ? 'url' : 'text') + ']').click();
   if (isUrl) $('#url').value = input; else { $('#txt').value = input; $('#txt').dispatchEvent(new Event('input')) }
+  $('#cmpchk').checked = !!compare;
   $('#go').click();
   await sleep(50);
   await until(done, 'result');
@@ -373,59 +378,102 @@ async function check(input, isUrl) {
 async function anyway() {               // press "Analyze anyway" / "Analyze the text anyway" on the gate
   $('#gatego').click(); await sleep(50); await until(done, 'result after Analyze anyway'); await sleep(200); return state();
 }
-const view = v => { w.location.hash = v; return sleep(400) };
-const visible = () => [...d.querySelectorAll('.view.on, header, footer')].map(e => e.innerText).join('\n');
-// Layout at one screen size: horizontal scrolling, elements sticking out, tap targets under 44 px,
-// and whether the whole verdict card is on screen after a check (the page scrolls to it).
+const view = async v => { w.location.hash = v; await sleep(400); if (v === 'models' || v === 'admin') await sleep(1200) };
+const visible = () => [...d.querySelectorAll('.view.on, aside, .top')].map(e => e.innerText).join('\n');
+const vis = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' };
+const all = (s, n) => { const l = [...d.querySelectorAll(s)]; return (n == null ? l.length > 0 : l.length === n) && l.every(vis) };
+const PARTS = {
+  every: {'side/bottom menu with 7 pages': () => all('#nav button', 7), 'clock': () => vis($('#clock')) && /\d/.test($('#clock').textContent),
+          'XP level, streak and bar': () => vis($('.xp')) && /\d/.test($('#lvl').textContent) && /\d/.test($('#strk').textContent),
+          'EN/বাংলা button': () => vis($('#lang')), '5 theme swatches': () => all('#sw button', 5)},
+  desktop: {'brand logo in the side menu': () => vis($('aside .brand')), 'tip of the day': () => vis($('.tipc')) && $('#dtip').textContent.length > 10,
+            'hero emoji': () => vis($('.hero .emo'))},
+  analyze: {'hero banner': () => vis($('.hero')), 'News text | Article URL tabs': () => all('#mode button', 2), 'text box': () => vis($('#txt')),
+            'model choice': () => vis($('#model')), 'compare checkbox': () => vis($('.cmpchk')), 'Clear + Check news buttons': () => vis($('#clear')) && vis($('#go')),
+            '3 example chips': () => all('[data-ex]', 3), 'verdict card with stamp': () => vis($('#stampBox .stamp')) && vis($('#pct')),
+            'Real / Fake bars': () => vis($('#rb')) && vis($('#fb')), 'writing-style radar': () => vis($('#radar')) && d.querySelectorAll('#radar polygon').length >= 4,
+            'source check card + Google News button': () => vis($('#srccard')) && vis($('#gnews')), 'compare card, 2 columns': () => all('#cmp .cmpcol', 2),
+            'your text with highlights': () => vis($('#marked')), 'why this result: words toward real and fake': () => all('#both .chip'),
+            'writing-style pills': () => all('#signals .pill'), 'claims to verify': () => all('#claims .claim'), 'copy report + check another': () => vis($('#copy')) && vis($('#again')),
+            'model note': () => vis($('#demo'))},
+  claims: {'claim explorer': () => all('#claims2 .claim')},
+  dashboard: {'4 stat tiles': () => all('#stats .stat', 4), '7-day chart': () => all('#chart .col', 7), 'recent checks': () => all('#recent tr')},
+  history: {'search box': () => vis($('#hq')), 'filter': () => vis($('#hf')), 'Export CSV': () => vis($('#csv')), 'Clear all': () => vis($('#hclear')), 'history items': () => all('#hlist .item')},
+  models: {'M4 table': () => all('#oodtab tr') && !/Loading/.test($('#oodtab').textContent), 'short-view table': () => all('#mtab tr') && !/Loading/.test($('#mtab').textContent),
+           'bias audit table': () => all('#cvtab tr') && !/Loading/.test($('#cvtab').textContent), 'Bangla table': () => all('#bntab tr') && !/Loading/.test($('#bntab').textContent),
+           'verdict rule card with confidence table': () => /80% or more/.test($('#v-models').innerText)},
+  learn: {'5 habit cards': () => all('#learn .card', 5)},
+  admin: {'system status rows': () => d.querySelectorAll('#sysrows tr').length >= 6 && vis($('#sysrows')), 'Export / Print / Delete buttons': () => vis($('#csv2')) && vis($('#wipe'))}
+};
+const PAGES = ['analyze', 'claims', 'dashboard', 'history', 'models', 'learn', 'admin'];
+// Layout at one screen size: horizontal scrolling and elements sticking out (both sizes); on a phone also
+// tap targets under 44 px tall and cards that sit side by side instead of in one column.
 function layout(page) {
-  const vw = d.documentElement.clientWidth, o = {page, scroll_x: d.documentElement.scrollWidth - vw, wide: [], small: []};
+  const vw = d.documentElement.clientWidth, phone = vw <= 600, o = {page, scroll_x: d.documentElement.scrollWidth - vw, wide: [], small: [], side_by_side: []};
   for (const e of d.querySelectorAll('body *')) {
     const r = e.getBoundingClientRect(); if (!r.width || e.closest('[hidden]') || getComputedStyle(e).visibility === 'hidden') continue;
-    if (r.right > vw + 1 && !e.closest('.tw')) o.wide.push(e.tagName + '#' + e.id + '.' + e.className + ' ' + Math.round(r.right));
-    const tap = e.matches('button, select, input, textarea, summary, nav a, a.brand') && !e.closest('details:not([open]) > :not(summary)');
-    if (tap && (r.height < 44 || r.width < 44)) o.small.push(e.tagName + '#' + e.id + ' "' + (e.textContent || '').trim().slice(0, 20) + '" ' + Math.round(r.width) + 'x' + Math.round(r.height));
+    if (r.right > vw + 1 || r.left < -1) o.wide.push(e.tagName + '#' + e.id + '.' + e.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right));
+    let t = e.matches('button, select, input, textarea, label.cmpchk') ? e : null;
+    if (t && t.matches('input[type=checkbox]')) t = null;            // its label is the tap target
+    if (phone && t && r.height < 44) o.small.push(e.tagName + '#' + e.id + '.' + e.className + ' "' + (e.textContent || '').trim().slice(0, 20) + '" ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  }
+  if (phone) {
+    const cards = [...d.querySelectorAll('.view.on .card:not(.stat), .view.on .stat')].filter(vis).filter(c => !c.parentElement.closest('.card'));
+    for (const a of cards) for (const b of cards) { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+      if (a !== b && p.left < q.left && p.right > q.left - 1 && !(p.bottom <= q.top || q.bottom <= p.top) && !(a.classList.contains('stat') && b.classList.contains('stat'))) o.side_by_side.push((a.id || a.className) + ' | ' + (b.id || b.className)) }
   }
   return o;
 }
+// One screen size: fill the page (checks + compare), then open every page, record missing panels and layout.
 async function screen(width, height) {
   await load(width, height); w.localStorage.clear(); await load(width, height);
-  const L = {width, pages: []};
-  L.pages.push(layout('check (empty)'));
-  $('#mode [data-m=url]').click(); L.pages.push(layout('check (link tab)'));
-  await check(CFG.english, false);
-  await sleep(900);                                      // smooth scroll to the verdict card
-  const r = $('#vcard').getBoundingClientRect();
+  const L = {width, pages: [], missing: {}, checked: {}};
+  L.pages.push(layout('analyze (empty)'));
+  $('#mode [data-m=url]').click(); L.pages.push(layout('analyze (link tab)')); $('#mode [data-m=text]').click();
+  await check(CFG.lowconf, false, false);
+  await check(CFG.reuters, false, true);                 // compare on: both columns shown
+  await sleep(900);                                      // smooth scroll to the result
+  const r = d.querySelector('.verdict').getBoundingClientRect();
   L.verdict = {top: Math.round(r.top), bottom: Math.round(r.bottom), viewport: w.innerHeight};
-  L.pages.push(layout('check (result)'));
-  $('#more').open = true; await sleep(100); L.pages.push(layout('check (more details open)'));
-  await check(CFG.lookalike, true); L.pages.push(layout('check (red link warning)'));
-  for (const v of ['history', 'about']) { await view(v); if (v === 'about') await sleep(1200); L.pages.push(layout(v)) }
+  for (const p of PAGES) {
+    if (p !== 'analyze') await view(p);
+    const groups = ['every', p].concat(width > 860 ? ['desktop'] : []).filter(g => g !== 'desktop' || p === 'analyze');
+    L.missing[p] = []; L.checked[p] = [];
+    for (const g of groups) for (const [name, fn] of Object.entries(PARTS[g])) { L.checked[p].push(name); let ok = false; try { ok = fn() } catch (e) {} if (!ok) L.missing[p].push(name) }
+    L.pages.push(layout(p));
+  }
+  await view('analyze');
+  await check(CFG.lookalike, true, false); L.pages.push(layout('analyze (red link warning)'));
+  await check(CFG.unknown, true, false); L.pages.push(layout('analyze (amber link warning)'));
+  L.gate_button = (() => { const b = $('#gatego').getBoundingClientRect(); return Math.round(b.height) })();
   return L;
 }
 async function run() {
   await load(1280, 900);
   w.localStorage.clear();                       // throw-away profile anyway; start with empty history
   await load();
-  OUT.english = await check(CFG.english, false);
-  OUT.lowconf = await check(CFG.lowconf, false);
-  OUT.compare = await check(CFG.reuters, false);
-  OUT.bangla = await check(CFG.bangla, false);
-  OUT.short = await check(CFG.short, false);
-  OUT.lookalike = await check(CFG.lookalike, true);
+  OUT.english = await check(CFG.english, false, false);
+  OUT.lowconf = await check(CFG.lowconf, false, false);
+  OUT.compare = await check(CFG.reuters, false, true);
+  OUT.bangla = await check(CFG.bangla, false, false);
+  OUT.short = await check(CFG.short, false, false);
+  OUT.lookalike = await check(CFG.lookalike, true, false);
   OUT.lookalike_forced = await anyway();
-  OUT.unknown = await check(CFG.unknown, true);
+  OUT.unknown = await check(CFG.unknown, true, false);
   OUT.unknown_forced = await anyway();
-  OUT.bad_link = await check('not a link', true);
+  OUT.bad_link = await check('not a link', true, false);
   // history: the 5 text checks are saved, newest first; gate warnings and failed links are not
   const H = JSON.parse(w.localStorage.getItem('whyfake_history_v1') || '[]');
   OUT.history_store = H.map(h => ({v: h.v, c: h.c, lang: h.lang, text: h.text.slice(0, 30), cmp: !!h.cmp}));
   await view('history');
   const n = () => d.querySelectorAll('#hlist .item').length, setf = v => { $('#hf').value = v; $('#hf').dispatchEvent(new Event('change')); return n() };
-  OUT.history_items = n(); OUT.history_sum = $('#hsum').textContent;
+  OUT.history_items = n();
   $('#hq').value = 'Senators'; $('#hq').dispatchEvent(new Event('input')); OUT.history_search = n();
   $('#hq').value = ''; OUT.history_filter = {real: setf('real'), fake: setf('fake'), low: setf('low'), none: setf('none')};
   OUT.history_options = [...d.querySelectorAll('#hf option')].map(o => o.textContent);
   setf('all');
+  await view('dashboard');
+  OUT.dashboard = [...d.querySelectorAll('#stats .stat span')].map(e => e.textContent);
   // old history entries with the retired "Uncertain" verdict are converted with the 0.50 rule
   w.localStorage.setItem('whyfake_history_v1', JSON.stringify([{id: 1, ts: Date.now(), text: 'old', v: 'unsure', conf: 55, real_conf: 55, fake_conf: 45, model: 'v2'},
                                                                {id: 2, ts: Date.now(), text: 'old2', v: 'unsure', conf: 58, real_conf: 42, fake_conf: 58, model: 'v2'}]));
@@ -433,24 +481,23 @@ async function run() {
   OUT.migrated = [...d.querySelectorAll('#hlist .meta')].map(e => e.textContent.split(' · ').slice(0, 2).join(' · '));
   w.localStorage.clear(); await load();
   // switch the interface to Bangla
-  await check(CFG.bangla, false);              // a result on screen, then switch: it must be redrawn
+  await check(CFG.bangla, false, false);       // a result on screen, then switch: it must be redrawn
   $('#lang').click(); await sleep(300);
   OUT.bn_redrawn = state();
-  OUT.bn_lookalike = await check(CFG.lookalike, true);
+  OUT.bn_lookalike = await check(CFG.lookalike, true, false);
   OUT.bn_lookalike_forced = await anyway();
-  OUT.bn_bangla = await check(CFG.bangla, false);
-  OUT.bn_short = await check(CFG.short, false);
-  OUT.bn_lowconf = await check(CFG.lowconf, false);
-  $('#more').open = true; await sleep(100);
-  OUT.bn_text = {check: visible()};
-  OUT.bn_unknown = await check(CFG.unknown, true);
+  OUT.bn_bangla = await check(CFG.bangla, false, false);
+  OUT.bn_short = await check(CFG.short, false, false);
+  OUT.bn_lowconf = await check(CFG.lowconf, false, true);
+  OUT.bn_text = {analyze: visible()};
+  OUT.bn_unknown = await check(CFG.unknown, true, false);
   OUT.bn_text.gate = visible();
-  for (const v of ['history', 'about']) { await view(v); if (v === 'about') await sleep(1500); OUT.bn_text[v] = visible() }
+  for (const v of ['dashboard', 'claims', 'history', 'models', 'learn', 'admin']) { await view(v); OUT.bn_text[v] = visible() }
   OUT.bn_src = CFG.src.map(x => w.srcT(x));
   const trS = w.eval('trS'); OUT.bn_trS = CFG.server_msgs.map(m => trS(m));
   $('#lang').click(); await sleep(200);
-  OUT.back_to_english = $('#nav [data-v=check]').textContent;
-  // layout at a phone width and a laptop width
+  OUT.back_to_english = $('#nav [data-v=analyze] b').textContent;
+  // every page and panel, and the layout, at a phone width and a laptop width
   OUT.layout = [await screen(375, 812), await screen(1280, 900)];
 }
 run().catch(e => OUT.error = String(e && e.stack || e)).finally(() =>
@@ -536,7 +583,7 @@ class BrowserTests(unittest.TestCase):
                "--window-size=1400,1000", f"--user-data-dir={os.path.join(tmp, 'profile')}", url]
         edge_proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
-            finished = result["done"].wait(300)
+            finished = result["done"].wait(400)
         finally:
             edge_proc.kill()
             edge_proc.wait(20)
@@ -545,7 +592,7 @@ class BrowserTests(unittest.TestCase):
             time.sleep(1)                              # let Edge release the profile folder
             shutil.rmtree(tmp, ignore_errors=True)
         if not finished:
-            raise RuntimeError("the test page did not finish in Edge within 300 s")
+            raise RuntimeError("the test page did not finish in Edge within 400 s")
         cls.out = result["out"]
         if os.environ.get("WHYFAKE_TEST_DUMP"):        # for debugging: save everything the page recorded
             with open(os.environ["WHYFAKE_TEST_DUMP"], "w", encoding="utf-8") as fh:
@@ -557,44 +604,46 @@ class BrowserTests(unittest.TestCase):
 
     def test_verdict_card(self):
         r = self.out["english"]
-        self.assertIn(r["head"], ("Likely real", "Likely fake"))
-        self.assertRegex(r["conf"], r"^(High|Medium|Low) confidence \(\d+(\.\d)?% (real|fake)\)$")
-        self.assertEqual(r["v"], "real" if r["head"] == "Likely real" else "fake")
+        self.assertIn(r["stamp"], ("LIKELY REAL", "LIKELY FAKE"))
+        self.assertRegex(r["line"], r"^Likely (real|fake) · (High|Medium|Low) confidence \(\d+(\.\d)?% (real|fake)\)$")
+        self.assertEqual(r["v"], "real" if r["stamp"] == "LIKELY REAL" else "fake")
+        self.assertRegex(r["pct"], r"^\d+(\.\d)?%$")
         self.assertIn("English", r["lang"])
         self.assertTrue(r["notice_hidden"])
-        self.assertFalse(r["more_open"], "More details must be closed by default")
         self.assertGreater(r["why_real"] + r["why_fake"], 0)
-        self.assertLessEqual(max(r["why_real"], r["why_fake"]), 5, "Why shows the top 5 words per side")
-        self.assertEqual(r["srcstatus"], "")             # text input: no source line
+        self.assertGreaterEqual(r["radar"], 4, "the writing-style radar is drawn")
+        self.assertGreater(r["claims"], 0)
+        self.assertTrue(r["cmp_hidden"], "compare card only when the checkbox is ticked")
 
     def test_low_confidence_has_a_verdict(self):
         r = self.out["lowconf"]
-        self.assertIn(r["head"], ("Likely real", "Likely fake"))
-        self.assertTrue(r["conf"].startswith("Low confidence ("), r["conf"])
-        self.assertTrue(r["conf_low"], "low confidence is shown in amber")
+        self.assertIn(r["stamp"], ("LIKELY REAL", "LIKELY FAKE"))
+        self.assertIn(" · Low confidence (", r["line"])
         for k, o in self.out.items():
-            if isinstance(o, dict) and "head" in o:
-                self.assertNotIn("Uncertain", o["head"] + o["conf"] + o["vsub"], k)
+            if isinstance(o, dict) and "stamp" in o:
+                self.assertNotIn("UNCERTAIN", o["stamp"], k)
+                self.assertNotIn("ncertain", o["line"] + o["vsub"] + o["cmp"], k)
 
     def test_not_enough_text(self):
         r = self.out["short"]
-        self.assertEqual(r["head"], "Not enough text to judge")
+        self.assertEqual(r["stamp"], "NOT JUDGED")
+        self.assertEqual(r["line"], "Not enough text to judge")
         self.assertEqual(r["v"], "none")
-        self.assertEqual(r["conf"], "")
+        self.assertEqual(r["pct"], "—")
         self.assertIn("fewer than 4", r["vsub"])
 
-    def test_compare_inside_more_details(self):
+    def test_compare_columns(self):
         r = self.out["compare"]
         self.assertFalse(r["cmp_hidden"])
         self.assertEqual(r["cmp_cols"], 2)
-        self.assertFalse(r["more_open"])
+        self.assertIn("confidence (", r["cmp"])
+        self.assertIn("50% or more", r["cmp"])
 
     def test_bangla_notice_shown(self):
         r = self.out["bangla"]
         self.assertIn("Bangla", r["lang"])
         self.assertFalse(r["notice_hidden"])
         self.assertIn("2018-2020", r["notice"])
-        self.assertEqual(r["cmp_cols"], 0)               # compare is English-only: a note instead
 
     def test_link_gate(self):
         o = self.out
@@ -602,10 +651,12 @@ class BrowserTests(unittest.TestCase):
         self.assertFalse(r["gate_hidden"])
         self.assertTrue(r["gate_danger"])
         self.assertIn("This link imitates Prothom Alo. It is not Prothom Alo's official website.", r["gate"])
+        self.assertIn("Lookalike of Prothom Alo", r["gate"])
         self.assertIn("Analyze the text anyway", r["gate"])
         self.assertFalse(r["res"])
         self.assertIn("Could not find the website", o["lookalike_forced"]["uerr"])   # after "anyway"
         self.assertIn("Lookalike of Prothom Alo", o["lookalike_forced"]["uerr"])
+        self.assertTrue(o["lookalike_forced"]["gate_hidden"])
         r = o["unknown"]                                 # amber warning
         self.assertFalse(r["gate_hidden"])
         self.assertFalse(r["gate_danger"])
@@ -614,7 +665,7 @@ class BrowserTests(unittest.TestCase):
         self.assertIn("Could not find the website", o["unknown_forced"]["uerr"])
         self.assertIn("not a valid web address", o["bad_link"]["uerr"])
 
-    def test_history_saved_searchable_filterable(self):
+    def test_history_dashboard_and_migration(self):
         o, store = self.out, self.out["history_store"]
         self.assertEqual(len(store), 5, store)             # 5 text checks; gates and failed links are not saved
         self.assertEqual(store[1]["lang"], "bn")           # newest first: [short, bangla, reuters, lowconf, english]
@@ -630,34 +681,44 @@ class BrowserTests(unittest.TestCase):
         self.assertGreaterEqual(f["low"], 1)
         self.assertEqual(f["none"], 1)
         self.assertNotIn("Uncertain", " ".join(o["history_options"]))
+        self.assertEqual(o["dashboard"], ["Total checks", "Likely real", "Likely fake", "Low confidence"])
         self.assertEqual(o["migrated"], ["Likely real · Low confidence (55% real)",
                                          "Likely fake · Low confidence (58% fake)"])
 
     def test_bangla_interface_everywhere(self):
         o = self.out
-        bn_head = {"Likely real": "সম্ভবত আসল", "Likely fake": "সম্ভবত ভুয়া"}
-        self.assertEqual(o["bn_redrawn"]["head"], bn_head[o["bangla"]["head"]])
-        self.assertIn("আস্থা", o["bn_redrawn"]["conf"])
+        bn_stamp = {"LIKELY REAL": "সম্ভবত আসল", "LIKELY FAKE": "সম্ভবত ভুয়া"}
+        self.assertEqual(o["bn_redrawn"]["stamp"], bn_stamp[o["bangla"]["stamp"]])
+        self.assertIn("আস্থা", o["bn_redrawn"]["line"])
         self.assertIn("বাংলা মডেলটি", o["bn_redrawn"]["notice"])
         self.assertIn("নকল", o["bn_lookalike"]["gate"])
         self.assertIn("খুঁজে পাওয়া যায়নি", o["bn_lookalike_forced"]["uerr"])
-        self.assertEqual(o["bn_short"]["head"], "বিচার করার মতো যথেষ্ট লেখা নেই")
-        self.assertIn("কম আস্থা", o["bn_lowconf"]["conf"])
+        self.assertEqual(o["bn_short"]["line"], "বিচার করার মতো যথেষ্ট লেখা নেই")
+        self.assertIn("কম আস্থা", o["bn_lowconf"]["line"])
         self.assertIn("তালিকায় নেই", o["bn_unknown"]["gate"])
         for page, text in o["bn_text"].items():
             for phrase in ENGLISH_UI:
                 with self.subTest(page=page, phrase=phrase):
                     self.assertNotIn(phrase, text)
-        self.assertEqual(o["back_to_english"], "Check")
+        self.assertEqual(o["back_to_english"], "Analyze")
 
     def test_bangla_source_check_text(self):
         for x, t in zip([source_check.check_url(u) for u in SRC_EXAMPLES], self.out["bn_src"]):
             with self.subTest(url=x["host"] or x["label"]):
                 self.assertNotEqual(t["reason"], x["reason"], "reason was not translated")
                 self.assertNotEqual(t["label"], x["label"], "label was not translated")
-                self.assertRegex(t["reason"], "[\u0980-\u09FF]")
+                self.assertRegex(t["reason"], "[ঀ-৿]")
         for m in self.out["bn_trS"]:
-            self.assertRegex(m, "[\u0980-\u09FF]", m)
+            self.assertRegex(m, "[ঀ-৿]", m)
+
+    def test_every_old_page_and_panel_present(self):
+        """The original interface is kept: every page and panel is there and visible, on a phone and a laptop."""
+        for L in self.out["layout"]:
+            self.assertEqual(sorted(L["checked"]), sorted(["analyze", "claims", "dashboard", "history", "models",
+                                                          "learn", "admin"]))
+            for page, missing in L["missing"].items():
+                with self.subTest(width=L["width"], page=page):
+                    self.assertEqual(missing, [], f"missing at {L['width']} px on {page}")
 
     def test_layout_phone_and_laptop(self):
         for L in self.out["layout"]:
@@ -665,12 +726,10 @@ class BrowserTests(unittest.TestCase):
                 with self.subTest(width=L["width"], page=p["page"]):
                     self.assertLessEqual(p["scroll_x"], 0, "horizontal scrolling")
                     self.assertEqual(p["wide"], [], "elements wider than the screen")
-                    self.assertEqual(p["small"], [], "tap targets smaller than 44 px")
-            with self.subTest(width=L["width"], check="verdict card on screen after Check"):
-                v = L["verdict"]
-                self.assertGreaterEqual(v["top"], 0, v)
-                self.assertLessEqual(v["bottom"], v["viewport"], v)
-
+                    self.assertEqual(p["small"], [], "buttons less than 44 px tall (phone)")
+                    self.assertEqual(p["side_by_side"], [], "panels must stack in one column (phone)")
+        phone = self.out["layout"][0]
+        self.assertGreaterEqual(phone["gate_button"], 44)
 
 # ==================================================================================================
 # 3. Preprocessing self-test (needs data/)

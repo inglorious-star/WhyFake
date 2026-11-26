@@ -41,6 +41,15 @@ Tested on Windows 11 with Python 3.14.7 (plain `python`, no virtual environment)
 
 To re-run the experiments, see "Reproduce the results" below.
 
+## Online version (Render)
+
+WhyFake can run as a free web service on [Render](https://render.com). The repository has a
+`render.yaml` Blueprint and a `.python-version` file (3.14): on Render choose **New > Blueprint**, pick this
+repository and click **Apply**. The build installs `requirements.txt` plus gunicorn and downloads the NLTK
+data; the app starts with `gunicorn --chdir whyfake_app app:app`. Every push to `main` re-deploys it.
+The free plan sleeps after about 15 minutes without visitors, so the first page after a pause takes
+about a minute to load.
+
 ## Reproduce the results
 
 Run the scripts **from the `scripts/` folder, in this order** (later scripts read what earlier ones write).

@@ -132,9 +132,10 @@ window.__t = {
     const $ = s => document.querySelector(s);
     $('#mode [data-m=' + (isUrl ? 'url' : 'text') + ']').click();
     if (isUrl) $('#url').value = input; else { $('#txt').value = input; $('#txt').dispatchEvent(new Event('input')) }
-    $('#cmpchk').checked = !!compare; $('#go').click(); await __t.sleep(60);
+    $('#go').click(); await __t.sleep(60);
     await __t.until(() => !$('#go').disabled && ($('#res').classList.contains('show') || $('#uerr').textContent || !$('#gate').hidden), 'result');
     await __t.sleep(700);
+    if (compare) { $('#cmptxt').value = input; $('#cmpgo').click(); await __t.sleep(60); await __t.until(() => !$('#cmpgo').disabled && !$('#cmpcard').hidden, 'compare'); }
   },
   async view(v) { location.hash = v; await __t.sleep(v === 'models' || v === 'admin' ? 1500 : 500) }
 };

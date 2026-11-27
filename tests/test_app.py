@@ -372,11 +372,14 @@ function state() {
 async function check(input, isUrl, compare) {
   $('#mode [data-m=' + (isUrl ? 'url' : 'text') + ']').click();
   if (isUrl) $('#url').value = input; else { $('#txt').value = input; $('#txt').dispatchEvent(new Event('input')) }
-  $('#cmpchk').checked = !!compare;
   $('#go').click();
   await sleep(50);
   await until(done, 'result');
   await sleep(300);
+  if (compare) {                        // 2026-11-27: the comparison lives on the Models tab, not on Analyze
+    $('#cmptxt').value = input; $('#cmpgo').click(); await sleep(50);
+    await until(() => !$('#cmpgo').disabled && !$('#cmpcard').hidden, 'compare'); await sleep(200);
+  }
   return state();
 }
 async function anyway() {               // press "Analyze anyway" / "Analyze the text anyway" on the gate
@@ -394,17 +397,17 @@ const PARTS = {
   desktop: {'brand logo in the side menu': () => vis($('aside .brand')), 'tip of the day': () => vis($('.tipc')) && $('#dtip').textContent.length > 10,
             'hero emoji': () => vis($('.hero .emo'))},
   analyze: {'hero banner': () => vis($('.hero')), 'News text | Article URL tabs': () => all('#mode button', 2), 'text box': () => vis($('#txt')),
-            'model choice': () => vis($('#model')), 'compare checkbox': () => vis($('.cmpchk')), 'Clear + Check news buttons': () => vis($('#clear')) && vis($('#go')),
+            'model choice': () => vis($('#model')), 'no compare checkbox on Analyze': () => !$('#cmpchk'), 'Clear + Check news buttons': () => vis($('#clear')) && vis($('#go')),
             '3 example chips': () => all('[data-ex]', 3), 'verdict card with stamp': () => vis($('#stampBox .stamp')) && vis($('#pct')),
             'Real / Fake bars': () => vis($('#rb')) && vis($('#fb')), 'writing-style radar': () => vis($('#radar')) && d.querySelectorAll('#radar polygon').length >= 4,
-            'source check card + Google News button': () => vis($('#srccard')) && vis($('#gnews')), 'compare card, 2 columns': () => all('#cmp .cmpcol', 2),
+            'source check card + Google News button': () => vis($('#srccard')) && vis($('#gnews')),
             'your text with highlights': () => vis($('#marked')), 'why this result: words toward real and fake': () => all('#both .chip'),
             'writing-style pills': () => all('#signals .pill'), 'claims to verify': () => all('#claims .claim'), 'copy report + check another': () => vis($('#copy')) && vis($('#again')),
             'model note': () => vis($('#demo'))},
   claims: {'claim explorer': () => all('#claims2 .claim')},
   dashboard: {'4 stat tiles': () => all('#stats .stat', 4), '7-day chart': () => all('#chart .col', 7), 'recent checks': () => all('#recent tr')},
   history: {'search box': () => vis($('#hq')), 'filter': () => vis($('#hf')), 'Export CSV': () => vis($('#csv')), 'Clear all': () => vis($('#hclear')), 'history items': () => all('#hlist .item')},
-  models: {'M4 table': () => all('#oodtab tr') && !/Loading/.test($('#oodtab').textContent), 'short-view table': () => all('#mtab tr') && !/Loading/.test($('#mtab').textContent),
+  models: {'M4 table': () => all('#oodtab tr') && !/Loading/.test($('#oodtab').textContent), 'compare box (text + Compare button)': () => vis($('#cmptxt')) && vis($('#cmpgo')), 'compare card, 2 columns': () => all('#cmp .cmpcol', 2), 'short-view table': () => all('#mtab tr') && !/Loading/.test($('#mtab').textContent),
            'bias audit table': () => all('#cvtab tr') && !/Loading/.test($('#cvtab').textContent), 'Bangla table': () => all('#bntab tr') && !/Loading/.test($('#bntab').textContent),
            'verdict rule card with confidence table': () => /80% or more/.test($('#v-models').innerText)},
   learn: {'5 habit cards': () => all('#learn .card', 5)},
@@ -635,7 +638,7 @@ class BrowserTests(unittest.TestCase):
         self.assertGreater(r["why_real"] + r["why_fake"], 0)
         self.assertGreaterEqual(r["radar"], 4, "the writing-style radar is drawn")
         self.assertGreater(r["claims"], 0)
-        self.assertTrue(r["cmp_hidden"], "compare card only when the checkbox is ticked")
+        self.assertTrue(r["cmp_hidden"], "compare result only after Compare on the Models tab")
 
     def test_low_confidence_has_a_verdict(self):
         r = self.out["lowconf"]
@@ -692,7 +695,7 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(len(store), 5, store)             # 5 text checks; gates and failed links are not saved
         self.assertEqual(store[1]["lang"], "bn")           # newest first: [short, bangla, reuters, lowconf, english]
         self.assertEqual(store[0]["v"], "none")
-        self.assertTrue(store[2]["cmp"])                   # compare result kept
+        self.assertFalse(store[2].get("cmp"))           # Analyze no longer compares (moved to Models, 2026-11-27)
         self.assertTrue(all(h["v"] in ("real", "fake", "none") for h in store))
         self.assertEqual(o["history_items"], 5)
         self.assertEqual(o["history_search"], 1)           # search "Senators"

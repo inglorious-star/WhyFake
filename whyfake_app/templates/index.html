@@ -136,6 +136,11 @@ nav button.on{background:linear-gradient(100deg,color-mix(in srgb,var(--a) 18%,v
 main{min-width:0}.row select{flex:1 1 100%;min-width:0;width:100%}
 .btn,.chip,.seg button,.linkbtn,.cmpchk,select,input:not([type=checkbox]){min-height:44px}
 .chip,.cmpchk{display:inline-flex;align-items:center}.x{min-width:44px;min-height:44px}}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px}
+.tm{display:flex;gap:14px;align-items:center;border:1px solid var(--ln);border-radius:14px;padding:14px}
+.tm img{width:76px;height:76px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--ln)}
+.tm b{display:block;font-size:16px}.tm .role{font-size:13px;color:var(--mu);margin:2px 0 6px}
+.tm a{font-size:13px;font-weight:600;margin-right:12px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/></symbol>
@@ -204,7 +209,14 @@ main{min-width:0}.row select{flex:1 1 100%;min-width:0;width:100%}
 <div class="wm disp" style="font-size:26px;font-weight:800;margin-bottom:10px">WhyFake<span class="q">?</span></div>
 <h3 data-bn="সিস্টেমের অবস্থা">System status</h3><table><tbody id="sysrows"><tr><td>Frontend</td><td><b style="color:var(--ok)">Ready</b></td></tr></tbody></table>
 <h3 style="margin-top:18px" data-bn="গোপনীয়তা">Privacy</h3><p class="tip" data-bn="সার্ভার আপনার লেখা শুধু মেমোরিতে যাচাই করে, সংরক্ষণ বা লগ করে না। আপনার ইতিহাস শুধু এই ব্রাউজারে থাকে, এবং এখান থেকে মুছে ফেলতে পারেন।">The server checks your text in memory and does not store or log it. Your history is kept only in this browser, and you can delete it here.</p>
-<div class="row"><button class="btn" id="csv2" data-bn="CSV এক্সপোর্ট">Export CSV</button><button class="btn" onclick="window.print()" data-bn="প্রিন্ট / PDF সংরক্ষণ">Print / Save PDF</button><button class="btn dg" id="wipe" data-bn="আমার সব ডেটা মুছুন">Delete all my data</button></div></div></section>
+<div class="row"><button class="btn" id="csv2" data-bn="CSV এক্সপোর্ট">Export CSV</button><button class="btn" onclick="window.print()" data-bn="প্রিন্ট / PDF সংরক্ষণ">Print / Save PDF</button><button class="btn dg" id="wipe" data-bn="আমার সব ডেটা মুছুন">Delete all my data</button></div></div><div class="card" id="about" style="margin-top:16px"><h3 data-bn="আমাদের সম্পর্কে">About</h3>
+<p data-bn="WhyFake আমাদের ফাইনাল ইয়ার ডিজাইন প্রজেক্ট: &quot;NLP ও মেশিন লার্নিং ব্যবহার করে রিয়েল-টাইম ভুয়া খবর শনাক্তকরণ ব্যবস্থা&quot;, কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং বিভাগ, ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি।">WhyFake is our Final Year Design Project, “Real-Time Fake News Detection System Using NLP and Machine Learning”, Department of Computer Science and Engineering, Daffodil International University.</p>
+<div class="team">
+<div class="tm"><img src="/static/team/fahim.jpg" alt="Fahim Montasir" loading="lazy"><div><b>Fahim Montasir</b><div class="role" data-bn="ডেটা প্রস্তুতি, মডেল ট্রেনিং ও পরীক্ষা">Data preparation, model training &amp; experiments</div><a href="https://www.linkedin.com/in/fahim-montasir-678025283" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/inglorious-star" target="_blank" rel="noopener">GitHub</a></div></div>
+<div class="tm"><img src="/static/team/nakib.jpg" alt="Ahsanur Rahman Nakib" loading="lazy"><div><b>Ahsanur Rahman Nakib</b><div class="role" data-bn="ওয়েব অ্যাপ ও ইন্টারফেস">Web app &amp; interface</div><a href="https://www.linkedin.com/in/nuhashx" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/nakibx" target="_blank" rel="noopener">GitHub</a></div></div>
+</div>
+<p class="tip" style="margin-top:12px" data-bn="সুপারভাইজার: শাহ মো. তানভীর সিদ্দিকী, সহকারী অধ্যাপক, সিএসই, ডিআইইউ · কো-সুপারভাইজার: মো. আল-মামুন, প্রভাষক, সিএসই, ডিআইইউ">Supervisor: Shah Md. Tanvir Siddiquee, Assistant Professor, CSE, DIU · Co-supervisor: Md. Al-Mamun, Lecturer, CSE, DIU</p>
+<p class="tip" data-bn="সোর্স কোড: <a href=&quot;https://github.com/inglorious-star/WhyFake&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>github.com/inglorious-star/WhyFake</a>">Source code: <a href="https://github.com/inglorious-star/WhyFake" target="_blank" rel="noopener">github.com/inglorious-star/WhyFake</a></p></div></section>
 </main></div><div class="toast" id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];

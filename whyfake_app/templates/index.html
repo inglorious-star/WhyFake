@@ -245,7 +245,7 @@ const BNS={'Light':'লাইট','Dark':'ডার্ক','Light theme: switch 
 'The model is fairly sure. A verdict is still a signal, not proof: check a trusted source before sharing.':'মডেল বেশ নিশ্চিত। তবুও রায় একটি সংকেত, প্রমাণ নয়: শেয়ার করার আগে একটি বিশ্বস্ত সূত্র দেখুন।',
 'The model leans this way. Check another source before sharing.':'মডেল এদিকে ঝুঁকছে। শেয়ার করার আগে আরেকটি সূত্রে যাচাই করুন।',
 "The model's score is close to 50%: treat this as a weak signal and check trusted sources.":'মডেলের স্কোর ৫০%-এর কাছাকাছি: এটিকে দুর্বল সংকেত ধরুন এবং বিশ্বস্ত সূত্রে যাচাই করুন।',
-'The model knows only {n} word of this text. Paste the full article or a longer paragraph.':'মডেল এই লেখার মাত্র {n}টি শব্দ চেনে। পুরো খবর বা আরও বড় একটি অনুচ্ছেদ পেস্ট করুন।','short text':'ছোট লেখা','Short text: the model knows only {n} words of it, so this is a weak signal. Paste the full article for a better check.':'ছোট লেখা: মডেল এর মাত্র {n}টি শব্দ চেনে, তাই এটি দুর্বল সংকেত। ভালোভাবে যাচাইয়ের জন্য পুরো খবর পেস্ট করুন।',
+'The model knows only {n} word of this text. Paste the full article or a longer paragraph.':'মডেল এই লেখার মাত্র {n}টি শব্দ চেনে। পুরো খবর বা আরও বড় একটি অনুচ্ছেদ পেস্ট করুন।','Low confidence (short text)':'কম আস্থা (ছোট লেখা)','Short text: the model knows only {n} words of it, so its score is not reliable, however high it looks. Paste the full article for a better check.':'ছোট লেখা: মডেল এর মাত্র {n}টি শব্দ চেনে, তাই স্কোর যত বেশিই দেখাক, এটি নির্ভরযোগ্য নয়। ভালোভাবে যাচাইয়ের জন্য পুরো খবর পেস্ট করুন।',
 'Analyze anyway':'তবুও বিশ্লেষণ করুন','Analyze the text anyway':'তবুও লেখাটি বিশ্লেষণ করুন',
 'This link imitates {o}. It is not {o}\'s official website.':'এই লিংকটি {o}-এর নকল। এটি {o}-এর অফিসিয়াল ওয়েবসাইট নয়।',
 'This link is from {o}, a known satire or fake-news site. It is not a news report.':'এই লিংকটি {o}-এর, যা একটি পরিচিত ব্যঙ্গ বা ভুয়া খবরের সাইট। এটি কোনো সংবাদ প্রতিবেদন নয়।',
@@ -411,8 +411,8 @@ function gate(j,inp,model,cmp){pending={j,inp,model,cmp};const g=j.gate,box=$('#
 function decide(r){if(r.unsupported==='language')return{v:'none',c:null,p:null,head:T('English and Bangla only'),sub:trS(r.message)};
  if(r.unsupported||r.verdict==='not_enough_text'||r.low_coverage)return{v:'none',c:null,p:null,head:T('Not enough text to judge'),sub:r.unsupported||!r.known_terms?trS(r.message):F('The model knows only {n} word of this text. Paste the full article or a longer paragraph.',{n:r.known_terms})};
  const v=r.verdict==='real'||r.verdict==='fake'?r.verdict:r.real_conf>=50?'real':'fake',c=r.confidence||confOf(r.real_conf/100),p=v==='real'?r.real_conf:r.fake_conf;
- if(r.short_text)return{v,c,p,head:T(LBL[v]),line:summary({v,c,real_conf:r.real_conf,fake_conf:r.fake_conf})+' · '+T('short text'),
-  sub:F('Short text: the model knows only {n} words of it, so this is a weak signal. Paste the full article for a better check.',{n:r.known_terms})};
+ if(r.short_text)return{v,c,p,head:T(LBL[v]),line:T(LBL[v])+' · '+T('Low confidence (short text)'),
+  sub:F('Short text: the model knows only {n} words of it, so its score is not reliable, however high it looks. Paste the full article for a better check.',{n:r.known_terms})};
  return{v,c,p,head:T(LBL[v]),line:summary({v,c,real_conf:r.real_conf,fake_conf:r.fake_conf}),
   sub:T(c==='high'?'The model is fairly sure. A verdict is still a signal, not proof: check a trusted source before sharing.':c==='medium'?'The model leans this way. Check another source before sharing.':"The model's score is close to 50%: treat this as a weak signal and check trusted sources.")}}
 // "Likely fake · Low confidence (58% fake)"; used by the verdict card, compare, history and the copied report.

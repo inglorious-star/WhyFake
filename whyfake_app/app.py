@@ -218,7 +218,11 @@ def classify(key, title, body):
 def home():
     # Served as a plain file, not through Jinja: the page's JavaScript uses "{{" and
     # "${{...}}", which Jinja would try (and fail) to parse as template code.
-    return send_from_directory(os.path.join(HERE, "templates"), "index.html")
+    # no-cache (2026-11-27): browsers must re-check the page on every visit, so after a redeploy
+    # nobody keeps an old page that misreads the new server answers.
+    resp = send_from_directory(os.path.join(HERE, "templates"), "index.html", max_age=0)
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
 
 
 @app.route("/api/health")

@@ -10,7 +10,7 @@ What it does
   2. API tests: sends requests to /api/predict like the page does and checks the answers:
        English text, Bangla text (language detected + 2018-2020 notice), a real news link,
        compare mode, a Low-confidence case (P(real) between 0.35 and 0.65: still a verdict),
-       "Not enough text to judge" (fewer than 4 known words), very short text, a language
+       "Not enough text to judge" (fewer than 2 known words), short text (2-3 known words: Low confidence), very short text, a language
        WhyFake does not read, and the link gate (2026-11-25): bad link formats, lookalike links
        and a satire site (red warning, nothing downloaded), an unlisted site (amber warning),
        "Analyze anyway" (force), a private address. Lookalike and unlisted links use the
@@ -225,12 +225,22 @@ class ApiTests(unittest.TestCase):
         code, j = predict(text="Hi")                          # under 10 characters
         self.assertEqual(code, 400)
         self.assertIn("at least 10 characters", j["error"])
-        code, j = predict(text="Breaking news today")         # too few known words -> no verdict
+        code, j = predict(text="Zorblat quixtar news")        # fewer than 2 known words -> no verdict
         self.assertEqual(code, 200, j)
         self.assertTrue(j["low_coverage"])
-        self.assertLess(j["known_terms"], 4)
+        self.assertLess(j["known_terms"], 2)
         self.assertEqual(j["verdict"], "not_enough_text")
         self.assertIsNone(j["confidence"])
+
+    def test_short_text_gets_low_confidence_verdict(self):
+        """2026-11-27: 2-3 known words -> a verdict, always Low confidence, marked short_text."""
+        code, j = predict(text="Breaking news today")
+        self.assertEqual(code, 200, j)
+        self.assertIn(j["known_terms"], (2, 3), j)
+        self.assertIn(j["verdict"], ("real", "fake"))
+        self.assertEqual(j["confidence"], "low")
+        self.assertTrue(j["short_text"])
+        self.assertFalse(j["low_coverage"])
 
     def test_invalid_url(self):
         """Gate step 1: the link format is checked before anything else."""
@@ -585,7 +595,7 @@ class BrowserTests(unittest.TestCase):
         edge = next(p for p in EDGE_PATHS if os.path.exists(p))
         tmp = tempfile.mkdtemp(prefix="whyfake_test_")
         cfg = {"base": "", "english": ENGLISH_TEXT, "lowconf": LOW_CONF_TEXT, "reuters": REUTERS_TEXT,
-               "bangla": BANGLA_TEXT, "short": "Breaking news today", "lookalike": next(iter(LOOKALIKES)),
+               "bangla": BANGLA_TEXT, "short": "Zorblat quixtar news", "lookalike": next(iter(LOOKALIKES)),
                "unknown": "https://news.example.invalid/story/1",
                "src": [source_check.check_url(u) for u in SRC_EXAMPLES],
                "server_msgs": ["Could not find the website x.invalid. Check the link for typos.",
@@ -655,7 +665,7 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(r["line"], "Not enough text to judge")
         self.assertEqual(r["v"], "none")
         self.assertEqual(r["pct"], "—")
-        self.assertIn("fewer than 4", r["vsub"])
+        self.assertIn("Paste the full article", r["vsub"])
 
     def test_compare_columns(self):
         r = self.out["compare"]

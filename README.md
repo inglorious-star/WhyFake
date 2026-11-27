@@ -144,8 +144,9 @@ a signal, and the source check and the "search trusted news" button help users v
 more) or *Likely fake* (below 50%), the same 50% line that every number in the thesis uses. Next to it, a
 confidence level says how far the probability is from 50%: High (80% or more, or 20% or less), Medium
 (65-80% or 20-35%), Low (35-65%), e.g. "Likely fake · Low confidence (58% fake)". The old "Uncertain" answer
-is gone. The only time there is no verdict is when the model knows fewer than 4 words of the text ("Not
-enough text to judge"). The models did not change. On the 20 recent Bangla items (`14_bangla_recent_check.py`)
+is gone. If the model knows only 2-3 words of the text (a short headline), it still gives a verdict, always with
+Low confidence and marked "short text" (since 2026-11-27; before, it refused below 4 known words). The only
+time there is no verdict is when it knows fewer than 2 words ("Not enough text to judge"). The models did not change. On the 20 recent Bangla items (`14_bangla_recent_check.py`)
 High-confidence answers were right 6 of 8 times, Medium 5 of 6, Low 2 of 6.
 
 **Links are checked first.** Before WhyFake downloads a link it checks (1) that it is a real web address and

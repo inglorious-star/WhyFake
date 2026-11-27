@@ -7,9 +7,10 @@ Low) and shows which words drove the decision.
 
 Verdict (since 2026-11-25): real if the model's P(real) >= 0.50, else fake: the same
 threshold as every metric in the thesis. Confidence: High if P >= 0.80 or <= 0.20,
-Medium if 0.65-0.80 or 0.20-0.35, Low if 0.35-0.65. Only exception: if the model
-knows fewer than 4 words of the text, the verdict is "not_enough_text" ("Not enough
-text to judge"). There is no "uncertain" verdict any more.
+Medium if 0.65-0.80 or 0.20-0.35, Low if 0.35-0.65. Short text (2026-11-27): if the
+model knows only 2-3 words of the text it still gives a verdict, but always with Low
+confidence and short_text = true. Only if it knows fewer than 2 words is the verdict
+"not_enough_text" ("Not enough text to judge"). There is no "uncertain" verdict any more.
 
 Pages and API
     /                    the single-page interface (templates/index.html)
@@ -92,7 +93,9 @@ import url_fetch     # noqa: E402
 import source_check  # noqa: E402
 
 DEFAULT_MODEL = "v2"
-MIN_KNOWN_TERMS = 4      # fewer known words than this -> "Not enough text to judge", no verdict
+MIN_KNOWN_TERMS = 2      # fewer known words than this -> "Not enough text to judge", no verdict
+SHORT_TEXT_TERMS = 4     # 2-3 known words -> verdict, but Low confidence + short_text (2026-11-27;
+                         # was "no verdict below 4" until then, which refused most short headlines)
 MAX_CHARS = 100_000      # longer input is cut (a very long article is still ~15,000 words)
 BANGLA_THRESHOLD = 0.30  # > 30% of the letters in U+0980-U+09FF -> Bangla model
 # Verdict (2026-11-25, same for every model and language): the 0.50 threshold that every
@@ -102,7 +105,8 @@ BANGLA_THRESHOLD = 0.30  # > 30% of the letters in U+0980-U+09FF -> Bangla model
 #   high    p >= 0.80 or p <= 0.20
 #   medium  0.65 <= p < 0.80 or 0.20 < p <= 0.35
 #   low     0.35 < p < 0.65
-# Exception: the model knows fewer than MIN_KNOWN_TERMS words of the text ->
+# Short text: MIN_KNOWN_TERMS <= known < SHORT_TEXT_TERMS -> verdict as usual, confidence forced to
+# "low" and short_text = true. Exception: fewer than MIN_KNOWN_TERMS known words ->
 # verdict "not_enough_text" and no confidence ("Not enough text to judge").
 VERDICT_THRESHOLD = 0.50
 BANGLA_NOTICE = ("Bangla model is trained on news from 2018-2020; "
@@ -188,14 +192,17 @@ def classify(key, title, body):
         out.update(unsupported="vocabulary", verdict="not_enough_text", confidence=None, real_conf=None,
                    fake_conf=None, top_tokens=[], explanation=[], toward_real=[], toward_fake=[],
                    low_coverage=True, message="None of these words are in the model's vocabulary, "
-                                               "so it cannot judge this text.")
+                                               "so it cannot judge this text. Paste the full "
+                                               "article or a longer paragraph.")
         return out
     p_fake, p_real = (float(p) for p in m["model"].predict_proba(X)[0])
     t2 = time.perf_counter()
     expl = explain(m, X[0], toward_real=p_real >= VERDICT_THRESHOLD)
     enough = known >= MIN_KNOWN_TERMS
+    short = enough and known < SHORT_TEXT_TERMS
     out.update(verdict=verdict_from(p_real) if enough else "not_enough_text",
-               confidence=confidence_from(p_real) if enough else None,
+               confidence=("low" if short else confidence_from(p_real)) if enough else None,
+               short_text=short,
                real_conf=round(p_real * 100, 1), fake_conf=round(p_fake * 100, 1),
                explanation=expl, top_tokens=[e["word"] for e in expl],
                toward_real=explain(m, X[0], True, k=10), toward_fake=explain(m, X[0], False, k=10),

@@ -1,0 +1,33 @@
+{
+ "method": "vocabulary pruning (250,002 -> 31,008 tokens seen in our EN+BN corpora; unseen -> <unk>) + ONNX export + 8-bit weight-only block quantisation (onnxruntime MatMulNBits, block 32, symmetric; activations stay float32)",
+ "pruning_check_max_abs_dp": {
+  "dev": 0.0,
+  "fresh": 0.0
+ },
+ "deployed": {
+  "bits": 8,
+  "file_mb": 195.6,
+  "dev_mean_abs_dp": 0.0049,
+  "dev_same_verdict": 120,
+  "fresh_mean_abs_dp": 0.0049,
+  "fresh_same_verdict": 60,
+  "fresh_acc": 73.3,
+  "model_rss_mb": 210,
+  "process_peak_mb": 355
+ },
+ "rejected": {
+  "fp16": "identical verdicts but ~520 MB RAM on CPU (weights expanded to fp32)",
+  "dynamic_int8": "changed 12-15 of 120 dev verdicts",
+  "4bit": {
+   "bits": 4,
+   "file_mb": 153.2,
+   "dev_mean_abs_dp": 0.0949,
+   "dev_same_verdict": 108,
+   "fresh_mean_abs_dp": 0.0905,
+   "fresh_same_verdict": 56,
+   "fresh_acc": 66.7,
+   "model_rss_mb": 168,
+   "process_peak_mb": 313
+  }
+ }
+}

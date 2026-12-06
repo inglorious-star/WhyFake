@@ -91,6 +91,12 @@ import bangla_prep   # noqa: E402
 import textprep      # noqa: E402
 import url_fetch     # noqa: E402
 import source_check  # noqa: E402
+try:                 # revision Dec 2026: XLM-R + evidence + learned fusion (see pipeline.py)
+    import pipeline              # noqa: E402
+    import domain_reputation     # noqa: E402
+    PIPELINE_ERROR = ""
+except Exception as _e:          # missing file / package -> the app still runs with the old model only
+    pipeline, domain_reputation, PIPELINE_ERROR = None, None, f"{type(_e).__name__}: {_e}"
 
 DEFAULT_MODEL = "v2"
 MIN_KNOWN_TERMS = 2      # fewer known words than this -> "Not enough text to judge", no verdict
@@ -233,7 +239,8 @@ def health():
                     "source_check_satire": len(source_check.SATIRE),
                     "languages": {"en": "v2 (default), original, short_view", "bn": "bangla (automatic)"},
                     "bangla_threshold": BANGLA_THRESHOLD,
-                    "url_timeout_s": url_fetch.TIMEOUT_S, "stores_text": False})
+                    "url_timeout_s": url_fetch.TIMEOUT_S, "stores_text": False,
+                    "pipeline": pipeline.status() if pipeline else {"engine": "baseline_only", "error": PIPELINE_ERROR}})
 
 
 @app.route("/api/models")
@@ -321,7 +328,9 @@ def predict():
             return jsonify({"error": str(e), "stage": "format",
                             "source_check": source_check.check_url(url)}), 422
         src = source_check.check_url(url)
-        if not force and src["status"] != "known":
+        # Dec 2026 revision: only lookalikes and known satire/fake sites are stopped. Unknown sources
+        # are now CHECKED (evidence + 11,520-domain reputation) instead of being turned away.
+        if not force and src["status"] in ("lookalike", "satire"):
             return jsonify(gate_answer(src))
         try:
             article = url_fetch.fetch_article(url)
@@ -330,7 +339,7 @@ def predict():
         final = source_check.check_url(article.get("final_url") or url)
         if final["host"] != src["host"]:
             src["redirected_to"] = final      # the page came from another site after redirects
-            if not force and final["status"] != "known":
+            if not force and final["status"] in ("lookalike", "satire"):
                 return jsonify(gate_answer(src, final))
         why = url_fetch.not_article_reason(article)
         if why:
@@ -375,6 +384,35 @@ def predict():
     if article:
         out["article"] = article
         out["source_check"] = src          # separate panel; does not touch out["verdict"]
+    if article and domain_reputation:
+        out["reputation"] = domain_reputation.reputation_for_url(article.get("final_url") or url)
+        out["reputation"].pop("source_check", None)
+    # Dec 2026 revision: the verdict comes from the learned fusion (XLM-R + fact-checks + news coverage).
+    # The TF-IDF + LR result above is kept as "baseline" (shown in the Evidence card), never mixed in by hand.
+    if pipeline and not data.get("baseline_only"):
+        try:
+            dom = (out.get("reputation") or {}).get("domain") if article else None
+            ev = pipeline.check(title, body, url_domain=dom)
+            p = ev["p_real"]
+            if p is None:        # evidence unreachable in light mode: keep the old model's verdict, say so
+                out["evidence"] = ev
+                out["evidence_error"] = "The news search could not be reached, so the verdict below is the old text model's."
+                raise StopIteration
+            out["baseline"] = {k: out.get(k) for k in ("model", "verdict", "confidence", "real_conf", "fake_conf",
+                                                         "known_terms", "low_coverage", "short_text")}
+            for k in ("unsupported", "message", "notice"):
+                out.pop(k, None)     # the "Bangla model 2018-2020" notice is about the old model only
+            out.update(verdict=verdict_from(p), confidence=confidence_from(p), real_conf=round(p * 100, 1),
+                       fake_conf=round(100 - p * 100, 1), low_coverage=False, short_text=False, evidence=ev,
+                       model_label={"full": "WhyFake fusion: XLM-RoBERTa + fact-checks + news coverage",
+                                    "evidence_only": "WhyFake fusion (light mode): fact-checks + news coverage",
+                                    "model_only": "XLM-RoBERTa only (news search unreachable)"}[ev["engine"]])
+            out["model"] = out["model_label"]
+        except StopIteration:
+            pass
+        except Exception as e:
+            app.logger.exception("pipeline failed")
+            out["evidence_error"] = f"{type(e).__name__}: {str(e)[:120]}"
     out["total_ms"] = round((time.perf_counter() - t_start) * 1000, 1)
     return jsonify(out)
 
@@ -419,6 +457,9 @@ def selftest(n=2000):
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
         sys.exit(0 if selftest() else 1)
+    if pipeline:   # load XLM-R in the background so the first check is fast
+        import threading
+        threading.Thread(target=pipeline.status, daemon=True).start()
     port = int(os.environ.get("PORT", 5000))
     print(f"WhyFake running -> http://localhost:{port}  (default model: {MODELS[DEFAULT_MODEL]['label']})")
     app.run(host=os.environ.get("HOST", "127.0.0.1"), port=port, debug=False)

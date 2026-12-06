@@ -1,0 +1,86 @@
+{
+ "trained_on": "dev set (120 items: 100 hand-collected + 20 Bangla recent), standard evidence; selection and test in results/revision/REVISION_RESULTS.md",
+ "date": "2026-12-06",
+ "full": {
+  "features": [
+   "p_xlmr",
+   "fc_vote",
+   "fc_n_match",
+   "fc_best_sim",
+   "co_n_reliable",
+   "co_n_unreliable",
+   "co_n_debunks",
+   "co_best_sim"
+  ],
+  "mean": [
+   0.70918,
+   -0.125,
+   0.25,
+   0.125417,
+   2.183333,
+   0.133333,
+   0.175,
+   0.696917
+  ],
+  "scale": [
+   0.371317,
+   0.330719,
+   0.829156,
+   0.266389,
+   3.667386,
+   0.406885,
+   0.494343,
+   0.307362
+  ],
+  "coef": [
+   0.511761,
+   0.320098,
+   -0.439627,
+   -1.084115,
+   0.493629,
+   -0.371054,
+   -1.427351,
+   1.64275
+  ],
+  "intercept": -0.522083
+ },
+ "evidence_only": {
+  "features": [
+   "fc_vote",
+   "fc_n_match",
+   "fc_best_sim",
+   "co_n_reliable",
+   "co_n_unreliable",
+   "co_n_debunks",
+   "co_best_sim"
+  ],
+  "mean": [
+   -0.125,
+   0.25,
+   0.125417,
+   2.183333,
+   0.133333,
+   0.175,
+   0.696917
+  ],
+  "scale": [
+   0.330719,
+   0.829156,
+   0.266389,
+   3.667386,
+   0.406885,
+   0.494343,
+   0.307362
+  ],
+  "coef": [
+   0.26406,
+   -0.415012,
+   -1.18777,
+   0.406646,
+   -0.370071,
+   -1.29989,
+   1.660429
+  ],
+  "intercept": -0.537551
+ }
+}

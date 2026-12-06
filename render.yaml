@@ -1,17 +1,24 @@
-# Render Blueprint for WhyFake (free web service).
-# Render reads this file when you choose New > Blueprint and pick this repository.
+# Render Blueprint for WhyFake (free plan, 512 MB).
+# Revision Dec 2026: XLM-RoBERTa (small ONNX copy, ~210 MB RAM, no PyTorch) + fact-checks + news coverage + learned fusion.
+# Whole app measured at ~470 MB on the development laptop (measure: prune_tokenizer.py / tok_log.txt).
+# Memory: 1 worker, the transformer is loaded first (wsgi.py), MALLOC_ARENA_MAX limits glibc memory fragmentation.
+# FACTCHECK_API_KEY must be set once in the Render dashboard (Environment); it is never stored in the repository.
 services:
   - type: web
     name: whyfake
     runtime: python
     plan: free
-    # Install the pinned packages + gunicorn, then download the NLTK data
-    # (stopwords, punkt, punkt_tab) into whyfake_app/nltk_data at build time,
-    # so the app does not download it on every start.
     buildCommand: >-
       pip install -r requirements.txt gunicorn==23.0.0 &&
-      python -c "import sys; sys.path.insert(0, 'whyfake_app'); import thesis_prep"
-    # One worker keeps memory under the free plan's 512 MB; models load once at start.
-    startCommand: gunicorn --chdir whyfake_app app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+      python -c "import sys; sys.path.insert(0, 'whyfake_app'); import thesis_prep" &&
+      python -c "import sys; sys.path.insert(0, 'whyfake_app'); import pipeline; pipeline._join_parts('models/whyfake_xlmr_short_onnx/model.onnx')"
+    startCommand: gunicorn --chdir whyfake_app wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120
     healthCheckPath: /api/health
     autoDeploy: true
+    envVars:
+      - key: FACTCHECK_API_KEY
+        sync: false
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: WHYFAKE_THREADS
+        value: "1"

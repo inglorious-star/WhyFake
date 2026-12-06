@@ -38,3 +38,18 @@ desktop.ini
 
 # Screenshots made by tests/ui_screenshots.py (about 15 MB; re-create them with that script). Its CSVs are kept.
 results/ui_screenshots/*/
+
+# secrets and large training artifacts (added Dec 2026)
+.env
+**/.env
+training/train_mix.csv
+training/train_mix.csv.gz
+models/whyfake_xlmr/
+models/*.zip
+# Revision Dec 2026: the small transformer copy is kept (as <100 MB parts; the joined model.onnx is rebuilt on deploy)
+!/models/whyfake_xlmr_short_onnx/
+/models/whyfake_xlmr_short_onnx/model.onnx
+/models/whyfake_xlmr_short_onnx/tokenizer_full.json.bak
+/models/whyfake_xlmr_short/
+/training/train_short.csv
+/training/train_short.csv.gz

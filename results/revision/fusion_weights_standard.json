@@ -1,0 +1,10 @@
+{
+ "p_xlmr": 0.512,
+ "fc_vote": 0.32,
+ "fc_n_match": -0.44,
+ "fc_best_sim": -1.084,
+ "co_n_reliable": 0.494,
+ "co_n_unreliable": -0.371,
+ "co_n_debunks": -1.427,
+ "co_best_sim": 1.643
+}

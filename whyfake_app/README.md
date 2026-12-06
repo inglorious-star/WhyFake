@@ -1,5 +1,7 @@
 # WhyFake: fake news detection that shows its reasoning
 
+**Try it: https://whyfake.onrender.com** (free plan: the first visit after a quiet spell takes up to a minute to load).
+
 WhyFake checks an English or Bangla news headline, article or article link and says **Likely real** or **Likely fake**, with a confidence level (High / Medium / Low), for example *Likely fake · Low confidence (58% fake)*. It shows the words that drove the model's decision. The verdict comes only from the ML model.
 
 WhyFake is the web app of our Final Year Design Project (FYDP Phase-II, Dept. of CSE, Daffodil International University): *Real-Time Fake News Detection System Using NLP and Machine Learning*. It started as our International AI Builders Congress 2026 entry (CivicSphere AI, Team Glory Hunters) and now lives inside the thesis project folder, so it serves the thesis models directly.
@@ -70,12 +72,19 @@ Without the server there is no verdict (the page says the server is not reachabl
 
 `python app.py --selftest` rebuilds 2,000 ISOT articles with `thesis_prep.py` and checks they are identical to the cached training texts (`../data/clean_original.csv`, `../data/clean_v2.csv`).
 
-## Run locally (Windows)
+## Online version
 
-From the `fake_news_detection` folder:
+WhyFake runs at **https://whyfake.onrender.com** on Render's free plan, deployed from the `render.yaml`
+Blueprint at the repository root (Python 3.14, gunicorn, health check `/api/health`). Every push to `main`
+re-deploys it in about 3-5 minutes. Free instances sleep after about 15 minutes without visitors, so the first
+visit after that can take about a minute. Details: "How the online version is deployed" in the main README.
+
+## Run locally (optional, Windows)
+
+For development only. From the repository folder:
 
 ```powershell
-python -m pip install -r whyfake_app\requirements.txt    # once
+python -m pip install -r requirements.txt    # once
 python whyfake_app\app.py
 ```
 
@@ -88,21 +97,13 @@ cd whyfake_app
 python training\train_app_model.py
 ```
 
-## Deploy (Render, free)
-
-The app needs the thesis `models/` and `results/` folders next to it, so deploy the whole `fake_news_detection` folder (without `data/`, which is large and not needed to serve).
-
-1. Build command: `pip install -r whyfake_app/requirements.txt`
-2. Start command: `gunicorn --chdir whyfake_app app:app`
-3. Free instances sleep when idle, so the first visit can take about a minute.
-
 ## Roadmap
 
 - Evidence lookup: related coverage from trusted outlets (Google Fact Check Tools API)
-- Bangla model (the interface already has a Bangla mode)
+- More recent, multi-source training data (English and Bangla)
 
 ## Team
 
-Fahim Montasir (research/experiments) and Md. Ahsanur Rahman Nakib (web app/system), *(add other members)*. Supervisor: Shah Md. Tanvir Siddiquee, Assistant Professor, Dept. of CSE, DIU.
+Fahim Montasir (data preparation, model training and experiments) and Ahsanur Rahman Nakib (web app and interface). Supervisor: Shah Md. Tanvir Siddiquee, Assistant Professor, Dept. of CSE, DIU.
 
 AI assistance: Claude (Anthropic) was used as a coding and writing assistant. All code and results were reviewed and run by the team.

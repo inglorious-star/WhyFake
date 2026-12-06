@@ -1,16 +1,46 @@
 # Real-Time Fake News Detection System Using NLP and Machine Learning
 
 Final Year Design Project (FYDP Phase-II), Dept. of CSE, Daffodil International University.
-The web app is **WhyFake** (`whyfake_app/`, see its own README).
+The web app is **WhyFake** (`whyfake_app/`, see its own README), live at **https://whyfake.onrender.com**.
 
 **Research question:** how well do classical ML models with TF-IDF features detect fake news, and how much
 of their score comes from real content versus dataset-specific style (e.g. the Reuters byline in ISOT)?
 
-## How to run
+## Use it online
 
-Tested on Windows 11 with Python 3.14.7 (plain `python`, no virtual environment). No GPU needed.
+**Live app: https://whyfake.onrender.com**: nothing to install. Paste an English or Bangla headline or
+article, or switch to **Article URL** and paste a link, then press **Check news**.
 
-1. **Install the packages** (once), from the `fake_news_detection` folder:
+- It runs on Render's free plan, which sleeps after about 15 minutes without visitors. The first visit after a
+  pause takes up to a minute to load; after that it is fast.
+- Server status (JSON): https://whyfake.onrender.com/api/health. `"status": "ok"` means the models are loaded.
+- The API takes the same input as the page: `POST https://whyfake.onrender.com/api/predict` with JSON
+  `{"text": "..."}` or `{"url": "https://..."}`.
+- Texts are checked in memory and not stored; the check history stays only in your own browser.
+
+## How the online version is deployed
+
+The live app is a free web service on [Render](https://render.com), built from this repository with the
+`render.yaml` Blueprint:
+
+| Setting | Value |
+|---|---|
+| Python | 3.14 (from `.python-version`) |
+| Build | `pip install -r requirements.txt gunicorn==23.0.0`, then the NLTK word lists are downloaded into `whyfake_app/nltk_data` |
+| Start | `gunicorn --chdir whyfake_app app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120` |
+| Health check | `/api/health` |
+| Updates | every push to `main` re-deploys automatically (about 3-5 minutes) |
+
+To run your own copy: on Render choose **New > Blueprint**, pick your fork of this repository and click
+**Deploy Blueprint**. The models in `models/` and `whyfake_app/models/` are in the repository; `data/` is not
+needed to serve the app.
+
+## Run it on your own computer (optional)
+
+Only needed for development or to re-run the experiments. Tested on Windows 11 with Python 3.14.7 (plain
+`python`, no virtual environment). No GPU needed.
+
+1. **Install the packages** (once), from the repository folder:
 
    ```powershell
    python -m pip install -r requirements.txt
@@ -34,21 +64,12 @@ Tested on Windows 11 with Python 3.14.7 (plain `python`, no virtual environment)
    python tests/test_app.py
    ```
 
-   runs the app tests (English, Bangla, links and the link warnings, compare mode, history, confidence
-   levels, layout at phone and laptop width, errors; see the top of
-   the file). `python whyfake_app/app.py --selftest` checks that the app cleans text exactly like the
-   training scripts (needs `data/`).
+   runs the app tests (English, Bangla, links and the link warnings, the model comparison on the Models tab,
+   history, confidence levels, layout at phone and laptop width, errors; see the top of the file).
+   `python whyfake_app/app.py --selftest` checks that the app cleans text exactly like the training scripts
+   (needs `data/`, which is not in the repository).
 
 To re-run the experiments, see "Reproduce the results" below.
-
-## Online version (Render)
-
-WhyFake can run as a free web service on [Render](https://render.com). The repository has a
-`render.yaml` Blueprint and a `.python-version` file (3.14): on Render choose **New > Blueprint**, pick this
-repository and click **Apply**. The build installs `requirements.txt` plus gunicorn and downloads the NLTK
-data; the app starts with `gunicorn --chdir whyfake_app app:app`. Every push to `main` re-deploys it.
-The free plan sleeps after about 15 minutes without visitors, so the first page after a pause takes
-about a minute to load.
 
 ## Reproduce the results
 

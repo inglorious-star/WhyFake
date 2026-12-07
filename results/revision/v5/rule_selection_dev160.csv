@@ -1,0 +1,5 @@
+rule,dev_cv_std,val_std,val_std_verified_acc,val_std_unverified_n,val_std_ev_only,dev_cv_strict,val_strict,val_strict_verified_acc,val_strict_unverified_n,val_strict_ev_only,select
+"v5 default (0.5, alt 3 words/0.34 + name)",90.6,96.7,98.3,1,95.0,73.8,80.0,81.5,6,68.3,85.3
+v5 strict share only (0.5),89.4,95.0,96.4,4,95.0,74.4,76.7,82.6,14,71.7,83.05
+"v5 looser (0.4, alt 3/0.3)",90.6,96.7,98.3,1,95.0,73.8,80.0,81.5,6,68.3,85.3
+"v5 tighter (0.6, alt 4/0.4)",88.8,95.0,96.4,4,95.0,76.2,75.0,82.2,15,71.7,81.9

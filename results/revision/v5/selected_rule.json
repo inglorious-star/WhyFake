@@ -1,0 +1,1 @@
+{"selected": "v5 looser (0.4, alt 3/0.3)", "rule": {"share": 0.4, "alt_shared": 3, "alt_share": 0.3}, "chosen_on": "dev 160 (5-fold CV, standard) + set 1 strict (validation); test set 2 not used"}

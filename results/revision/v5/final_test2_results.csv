@@ -1,0 +1,9 @@
+test,system,accuracy,95% CI,fake_recall,real_recall,EN,BN,unverified_n,acc_on_verified
+standard,Old system (TF-IDF + LR),51.7,40.0-63.3,66.7,36.7,53.3,50.0,,
+standard,XLM-R (short texts) alone,68.3,56.7-80.0,53.3,83.3,53.3,83.3,,
+standard,Evidence only,90.0,81.7-96.7,83.3,96.7,93.3,86.7,,
+standard,"Full fusion (XLM-R + evidence), deployed",91.7,85.0-98.3,86.7,96.7,93.3,90.0,3.0,91.2
+strict,Old system (TF-IDF + LR),51.7,40.0-63.3,66.7,36.7,53.3,50.0,,
+strict,XLM-R (short texts) alone,68.3,56.7-80.0,53.3,83.3,53.3,83.3,,
+strict,Evidence only,66.7,55.0-78.3,56.7,76.7,80.0,53.3,,
+strict,"Full fusion (XLM-R + evidence), deployed",80.0,70.0-90.0,80.0,80.0,86.7,73.3,14.0,87.0

@@ -251,7 +251,7 @@ const LBL={real:'Likely real',fake:'Likely fake',none:'Not judged'},CONF={high:'
 // also fills {k} placeholders, trS(m) translates messages the server sends (errors, notices).
 let bn=st.get('whyfake_lang','en')==='bn';
 const BNS={'Light':'লাইট','Dark':'ডার্ক','Light theme: switch to dark':'লাইট থিম: ডার্ক থিমে যেতে চাপুন','Dark theme: switch to light':'ডার্ক থিম: লাইট থিমে যেতে চাপুন','Real':'আসল','Fake':'ভুয়া','LIKELY REAL':'সম্ভবত আসল','LIKELY FAKE':'সম্ভবত ভুয়া','NOT JUDGED':'বিচার হয়নি',
-'Likely real':'সম্ভবত আসল','Likely fake':'সম্ভবত ভুয়া','Not judged':'বিচার হয়নি','Not enough text to judge':'বিচার করার মতো যথেষ্ট লেখা নেই','English and Bangla only':'শুধু ইংরেজি ও বাংলা',
+'UNVERIFIED':'যাচাই হয়নি','Unverified: no fact-check or news coverage found':'যাচাই হয়নি: কোনো ফ্যাক্টচেক বা সংবাদ কভারেজ পাওয়া যায়নি','No fact-checker has reviewed this claim and no news outlet reports a matching story, so WhyFake can neither confirm nor debunk it. The language model alone leans {lean} ({p}% real), which is not reliable on its own.':'কোনো ফ্যাক্টচেকার দাবিটি যাচাই করেনি এবং কোনো সংবাদমাধ্যমে মিলে যাওয়া খবর নেই, তাই WhyFake এটিকে সত্য বা মিথ্যা বলতে পারছে না। শুধু ল্যাঙ্গুয়েজ মডেল {lean}-এর দিকে ঝুঁকছে ({p}% আসল), যা একা নির্ভরযোগ্য নয়।','Likely real':'সম্ভবত আসল','Likely fake':'সম্ভবত ভুয়া','Not judged':'বিচার হয়নি','Not enough text to judge':'বিচার করার মতো যথেষ্ট লেখা নেই','English and Bangla only':'শুধু ইংরেজি ও বাংলা',
 'High':'বেশি','Medium':'মাঝারি','Low':'কম','{c} confidence ({p}% {s})':'{c} আস্থা ({p}% {s})','Low confidence':'কম আস্থা',
 'The model is fairly sure. A verdict is still a signal, not proof: check a trusted source before sharing.':'মডেল বেশ নিশ্চিত। তবুও রায় একটি সংকেত, প্রমাণ নয়: শেয়ার করার আগে একটি বিশ্বস্ত সূত্র দেখুন।',
 'The model leans this way. Check another source before sharing.':'মডেল এদিকে ঝুঁকছে। শেয়ার করার আগে আরেকটি সূত্রে যাচাই করুন।',
@@ -419,7 +419,7 @@ function gate(j,inp,model,cmp){pending={j,inp,model,cmp};const g=j.gate,box=$('#
  $('#gatego').onclick=()=>run({...inp,force:true},model,cmp)}
 // The verdict comes only from the server (the model's P(real)): real if >= 0.50, else fake, with the confidence
 // level of app.py (high / medium / low). The writing-style cues (demo()) never change it. v = real | fake | none.
-function decide(r){if(r.unsupported==='language')return{v:'none',c:null,p:null,head:T('English and Bangla only'),sub:trS(r.message)};
+function decide(r){if(r.unverified)return{v:'none',c:null,p:null,stamp:'UNVERIFIED',head:T('Unverified: no fact-check or news coverage found'),sub:F('No fact-checker has reviewed this claim and no news outlet reports a matching story, so WhyFake can neither confirm nor debunk it. The language model alone leans {lean} ({p}% real), which is not reliable on its own.',{lean:T(r.lean==='real'?'real':'fake'),p:r.real_conf})};if(r.unsupported==='language')return{v:'none',c:null,p:null,head:T('English and Bangla only'),sub:trS(r.message)};
  if(r.unsupported||r.verdict==='not_enough_text'||r.low_coverage)return{v:'none',c:null,p:null,head:T('Not enough text to judge'),sub:r.unsupported||!r.known_terms?trS(r.message):F('The model knows only {n} word of this text. Paste the full article or a longer paragraph.',{n:r.known_terms})};
  const v=r.verdict==='real'||r.verdict==='fake'?r.verdict:r.real_conf>=50?'real':'fake',c=r.confidence||confOf(r.real_conf/100),p=v==='real'?r.real_conf:r.fake_conf;
  if(r.short_text)return{v,c,p,head:T(LBL[v]),line:T(LBL[v])+' · '+T('Low confidence (short text)'),
@@ -466,7 +466,7 @@ function rSrc(s,head,forced){HEAD=head;$('#srcbox').innerHTML=srcHtml(s)+(forced
 $('#gnews').onclick=()=>{if(!HEAD)return toast(T('No headline to search'));const b=/[\u0980-\u09FF]/.test(HEAD);window.open('https://news.google.com/search?q='+encodeURIComponent(HEAD)+(b?'&hl=bn&gl=BD&ceid=BD:bn':'&hl=en-US&gl=US&ceid=US:en'),'_blank','noopener')};
 function result(r,text,model,replay){const D=decide(r),v=D.v,conf=D.p;last={...r,v,c:D.c,text,model,ts:replay&&last?last.ts:Date.now()};
  rSrc(r.source_check,r.article&&r.article.title?r.article.title:headline(text),r.forced&&r.source_check&&r.source_check.status!=='known');
- $('#res').classList.add('show');$('#stampBox').innerHTML=`<div class="stamp ${v}">${T(STAMP[v])}</div>`;
+ $('#res').classList.add('show');$('#stampBox').innerHTML=`<div class="stamp ${v}">${T(D.stamp||STAMP[v])}</div>`;
  $('#pct').textContent=v==='none'?'—':conf+'%';$('#pct').style.color=`var(--${v==='real'?'ok':v==='fake'?'no':'mu'})`;$('#vt').textContent=v==='none'?D.head:D.line;
  const bnn=$('#bnnote');bnn.hidden=!r.notice;bnn.textContent=trS(r.notice);
  $('#vsub').textContent=v==='none'?D.sub+T(' Verify the claims below before sharing.'):D.sub;

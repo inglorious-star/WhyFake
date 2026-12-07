@@ -192,13 +192,16 @@ def check(title, body, url_domain=None):
                                                    "label": FEATURE_TEXT["p_xlmr"][0], "label_bn": FEATURE_TEXT["p_xlmr"][1]}]
     else:                    # light mode and no news search -> no fusion verdict
         which, p_real, pushes = "unavailable", None, []
+    # No fact-check, no matching news story and no debunk: there is no evidence either way, and the fused score then
+    # rests on "nobody reports it" + the language model. The page shows "Unverified" instead of a confident verdict.
+    unverified = bool(fc.get("ok") and co.get("ok") and not fc.get("n_match") and not co.get("n_matching") and not co.get("n_debunks"))
     return {
-        "engine": which, "claim": text, "p_real": None if p_real is None else round(p_real, 4), "p_model": None if p is None else round(p, 4),
+        "engine": which, "claim": text, "unverified": unverified, "p_real": None if p_real is None else round(p_real, 4), "p_model": None if p is None else round(p, 4),
         "features": feats, "pushes": pushes,
         "fact_check": {"ok": fc.get("ok"), "error": fc.get("error"), "query": fc.get("query"), "n_match": fc.get("n_match", 0),
                        "vote": fc.get("vote", 0), "matches": [m for m in fc.get("matches", []) if m.get("similarity", 0) >= 0.35][:3]},
-        "news": {"ok": co.get("ok"), "error": co.get("error"), "query": co.get("query"), "n_results": co.get("n_results", 0),
-                 "n_reliable": co.get("n_reliable_outlets", 0), "n_unreliable": co.get("n_unreliable_outlets", 0),
+        "news": {"ok": co.get("ok"), "error": co.get("error"), "query": co.get("query"), "queries": co.get("queries"), "n_results": co.get("n_results", 0),
+                 "n_matching": co.get("n_matching", 0), "n_reliable": co.get("n_reliable_outlets", 0), "n_unreliable": co.get("n_unreliable_outlets", 0),
                  "n_debunks": co.get("n_debunks", 0), "items": co.get("items", [])[:5], "debunks": co.get("debunk_items", [])[:3],
                  "excluded_domain": url_domain},
         "model_ms": round((t1 - t0) * 1000), "evidence_ms": ev.get("evidence_ms"),

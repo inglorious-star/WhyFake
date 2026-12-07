@@ -3,13 +3,13 @@
   "case": "EN fake (fresh, Full Fact)",
   "http": 200,
   "verdict": "fake",
-  "real_conf": 3.1,
+  "real_conf": 8.4,
   "confidence": "high",
   "engine": "full",
   "p_model": 0.9761,
   "baseline": "real",
   "fc_matches": 1,
-  "news_reliable": 3,
+  "news_reliable": 10,
   "debunks": 0,
   "gate": null,
   "error": null,
@@ -19,79 +19,111 @@
    "Up to 50 Labour MPs could rebel over cut to winter fuel allowance",
    "MPs to vote on winter fuel allowance cuts as Labour backbench unease grows"
   ],
-  "seconds": 1.2
+  "unverified": null,
+  "ev_unverified": false,
+  "n_matching": 28,
+  "fc_ok": true,
+  "fc_n": 1,
+  "queries": [
+   "MPs getting winter fuel allowance year"
+  ],
+  "seconds": 1.1
  },
  {
   "case": "EN real (fresh, BBC)",
   "http": 200,
   "verdict": "real",
-  "real_conf": 99.4,
+  "real_conf": 98.8,
   "confidence": "high",
   "engine": "full",
   "p_model": 0.9912,
   "baseline": "real",
   "fc_matches": 0,
-  "news_reliable": 14,
+  "news_reliable": 16,
   "debunks": 0,
   "gate": null,
   "error": null,
-  "top_push": "Reliable outlets reporting the same story",
+  "top_push": "How closely news headlines match the text",
   "news_titles": [
    "Surfer dies in shark attack in eastern Australia",
    "Surfer dies in shark attack in eastern Australia",
    "Surfer dies in shark attack in eastern Australia. #SharkAttack #Australia #BBCNews"
   ],
-  "seconds": 1.1
+  "unverified": null,
+  "ev_unverified": false,
+  "n_matching": 58,
+  "fc_ok": true,
+  "fc_n": 0,
+  "queries": [
+   "Surfer dies shark attack eastern Australia"
+  ],
+  "seconds": 1.5
  },
  {
   "case": "BN fake (fresh, Rumor Scanner)",
   "http": 200,
-  "verdict": "real",
-  "real_conf": 78.4,
-  "confidence": "medium",
+  "verdict": "fake",
+  "real_conf": 3.9,
+  "confidence": "high",
   "engine": "full",
   "p_model": 0.8403,
   "baseline": "real",
-  "fc_matches": 0,
-  "news_reliable": 3,
-  "debunks": 0,
+  "fc_matches": 1,
+  "news_reliable": 5,
+  "debunks": 1,
   "gate": null,
   "error": null,
-  "top_push": "Closeness to an already fact-checked claim",
+  "top_push": "Fact-checker rating of a matching claim",
   "news_titles": [
+   "আরও পাঁচ সংসদ সদস্যের পদত্যাগের গুঞ্জনে সয়লাব ফেসবুক, কী বলছে বিএনপি?",
    "সংসদ সদস্য পদ থেকে পদত্যাগ করেছেন ওসমান ফারুক : স্পিকার",
-   "পদত্যাগ করেছেন বিএনপির এমপি ফেরদৌসী আহমেদ মিষ্টি, আসন শূন্য ঘোষণা",
-   "পদত্যাগ করেছেন বিএনপির এমপি ফেরদৌসী আহমেদ মিষ্টি, আসন শূন্য ঘোষণা"
+   "টুঙ্গিপাড়ায় পাঁচ দিনে বিএনপি, এনসিপি ও গণঅধিকারের ১৫ নেতার পদত্যাগ"
   ],
-  "seconds": 1.2
+  "unverified": null,
+  "ev_unverified": false,
+  "n_matching": 9,
+  "fc_ok": true,
+  "fc_n": 1,
+  "queries": [
+   "বিএনপির পাঁচ সংসদ সদস্য পদত্যাগ করেছেন"
+  ],
+  "seconds": 1.7
  },
  {
   "case": "BN real (fresh, Bangla Tribune)",
   "http": 200,
   "verdict": "real",
-  "real_conf": 95.2,
+  "real_conf": 99.0,
   "confidence": "high",
   "engine": "full",
   "p_model": 0.9236,
   "baseline": "real",
   "fc_matches": 0,
-  "news_reliable": 11,
+  "news_reliable": 12,
   "debunks": 0,
   "gate": null,
   "error": null,
-  "top_push": "Reliable outlets reporting the same story",
+  "top_push": "How closely news headlines match the text",
   "news_titles": [
    "সুন্দরবনে নিখোঁজ পর্যটকের ১৮ ঘণ্টা পর মরদেহ উদ্ধার",
-   "সুন্দরবনে নিখোঁজ হওয়ার ১৮ ঘণ্টা পর পর্যটকের মরদেহ উদ্ধার",
-   "১৮ ঘণ্টা পর সুন্দরবনে নিখোঁজ পর্যটকের মরদেহ উদ্ধার"
+   "সুন্দরবনে নিখোঁজের ১৮ ঘণ্টা পর পর্যটকের মরদেহ উদ্ধার",
+   "সুন্দরবনে নিখোঁজ হওয়ার ১৮ ঘণ্টা পর পর্যটকের মরদেহ উদ্ধার"
   ],
-  "seconds": 2.0
+  "unverified": null,
+  "ev_unverified": false,
+  "n_matching": 50,
+  "fc_ok": true,
+  "fc_n": 0,
+  "queries": [
+   "সুন্দরবনে নিখোঁজ পর্যটকের ঘণ্টা মরদেহ উদ্ধার"
+  ],
+  "seconds": 1.6
  },
  {
   "case": "EN user test 7 Dec (UK-EU)",
   "http": 200,
   "verdict": "fake",
-  "real_conf": 6.5,
+  "real_conf": 4.0,
   "confidence": "high",
   "engine": "full",
   "p_model": 0.4957,
@@ -101,20 +133,60 @@
   "debunks": 0,
   "gate": null,
   "error": null,
-  "top_push": "Closeness to an already fact-checked claim",
+  "top_push": "Number of matching fact-checks",
   "news_titles": [
    "How long does it take to join the EU? Why the UK in 2026 isn’t Finland in 1992",
    "Majority of Britons support the UK applying to join the EU",
-   "Scottish Labour leader says the UK should re-join EU"
+   "How the UK joins the EU, and how long it would take"
   ],
-  "seconds": 2.1
+  "unverified": null,
+  "ev_unverified": false,
+  "n_matching": 68,
+  "fc_ok": true,
+  "fc_n": 5,
+  "queries": [
+   "UK join EU"
+  ],
+  "seconds": 1.2
+ },
+ {
+  "case": "BN user test 7 Dec (KNF, true story, reworded)",
+  "http": 200,
+  "verdict": "real",
+  "real_conf": 77.0,
+  "confidence": "medium",
+  "engine": "full",
+  "p_model": 0.136,
+  "baseline": "fake",
+  "fc_matches": 0,
+  "news_reliable": 14,
+  "debunks": 0,
+  "gate": null,
+  "error": null,
+  "top_push": "Reliable outlets reporting the same story",
+  "news_titles": [
+   "সীমান্তে কেএনএফের সঙ্গে গোলাগুলি: নিহত সেনা ও ৩ বিজিবি সদস্যের পরিচয় মিলল",
+   "সীমান্তে কেএনএফের হামলায় নিহত সেনা ও বিজিবি সদস্যদের প্রতি প্রধানমন্ত্রীর শ্রদ্ধা",
+   "সীমান্তে কেএনএফের সঙ্গে গোলাগুলি, নিহত সেনা ও ৩ বিজিবি সদস্যের পরিচয় শনাক্ত"
+  ],
+  "unverified": null,
+  "ev_unverified": false,
+  "n_matching": 58,
+  "fc_ok": true,
+  "fc_n": 0,
+  "queries": [
+   "সীমান্তে নিষিদ্ধ সংগঠন কুকিচিন মারা সেনা সদস্য",
+   "সীমান্তে নিষিদ্ধ সংগঠন কুকিচিন",
+   "কেএনএফ নিহত সেনা সীমান্তে"
+  ],
+  "seconds": 1.6
  },
  {
   "case": "Link, known outlet",
   "http": 200,
   "verdict": "fake",
-  "real_conf": 5.2,
-  "confidence": "high",
+  "real_conf": 1.6,
+  "confidence": "low",
   "engine": "full",
   "p_model": 0.0326,
   "baseline": "real",
@@ -125,6 +197,14 @@
   "error": null,
   "top_push": "How closely news headlines match the text",
   "news_titles": [],
-  "seconds": 4.2
+  "unverified": true,
+  "ev_unverified": true,
+  "n_matching": 0,
+  "fc_ok": true,
+  "fc_n": 0,
+  "queries": [
+   "BBC top stories"
+  ],
+  "seconds": 2.6
  }
 ]

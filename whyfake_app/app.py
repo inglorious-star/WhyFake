@@ -408,6 +408,8 @@ def predict():
                                     "evidence_only": "WhyFake fusion (light mode): fact-checks + news coverage",
                                     "model_only": "XLM-RoBERTa only (news search unreachable)"}[ev["engine"]])
             out["model"] = out["model_label"]
+            if ev.get("unverified"):   # no evidence either way -> shown as "Unverified", the lean kept for the record
+                out.update(unverified=True, lean=verdict_from(p), confidence="low")
         except StopIteration:
             pass
         except Exception as e:

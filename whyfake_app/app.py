@@ -231,6 +231,21 @@ def home():
     return resp
 
 
+@app.route("/manifest.webmanifest")
+def manifest():
+    # 8 Dec 2026: lets phones install WhyFake as an app; its share_target puts WhyFake in the Share menu, so a
+    # shared article arrives with its headline (the page title) even when the site blocks our server.
+    resp = send_from_directory(os.path.join(HERE, "static"), "manifest.webmanifest", mimetype="application/manifest+json", max_age=0)
+    return resp
+
+
+@app.route("/sw.js")
+def service_worker():
+    resp = send_from_directory(os.path.join(HERE, "static"), "sw.js", mimetype="application/javascript", max_age=0)
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 @app.route("/api/health")
 def health():
     return jsonify({"status": "ok", "models": {k: v["label"] for k, v in MODELS.items()},

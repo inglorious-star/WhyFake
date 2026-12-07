@@ -8,7 +8,7 @@
 <meta property="og:image" content="https://whyfake.onrender.com/static/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WhyFake question-mark logo">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://whyfake.onrender.com/static/og-image.png">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="512x512" href="/static/icon-512.png"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f3ead7'/%3E%3Ctext x='16' y='26' font-family='Georgia,serif' font-weight='700' font-size='28' text-anchor='middle' fill='%23c0262d'%3E%3F%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1f2a44"><link rel="apple-touch-icon" href="/static/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="512x512" href="/static/icon-512.png"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f3ead7'/%3E%3Ctext x='16' y='26' font-family='Georgia,serif' font-weight='700' font-size='28' text-anchor='middle' fill='%23c0262d'%3E%3F%3C/text%3E%3C/svg%3E">
 <script>/* Theme before the page is drawn (no flash). Only Light and Dark exist since 2026-11-25. A choice saved by an older
    version (day/ocean/sunset -> light, midnight/neon -> dark) is converted; no saved choice -> the computer's setting. */
 function themeOf(t){t={day:"light",ocean:"light",sunset:"light",midnight:"dark",neon:"dark"}[t]||t;return t==="light"||t==="dark"?t:null}
@@ -558,5 +558,18 @@ function rEv(r){const c=$('#evcard');if(!c)return;const e=r&&r.evidence;if(!e){c
  $('#evbox').innerHTML=h}
 const _r=result;result=function(r,...a){const o=_r(r,...a);try{rEv(r)}catch(x){console.error(x)}return o};
 })();
+
+// 8 Dec 2026: a story shared from another app (phone Share menu -> WhyFake) arrives as ?shared_title=&shared_text=&shared_url=.
+// The page title is the headline, so a site that blocks our server can still be checked: link + headline are sent together.
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}catch(e){}
+(()=>{try{const q=new URLSearchParams(location.search);if(!q.has('shared_url')&&!q.has('shared_text')&&!q.has('shared_title'))return;
+ const tx=(q.get('shared_text')||'').trim();let u=(q.get('shared_url')||'').trim();const m=tx.match(/https?:\/\/\S+/);if(!u&&m)u=m[0];
+ let t=(q.get('shared_title')||'').trim()||tx.replace(/https?:\/\/\S+/g,'').trim();
+ t=t.replace(/\s+[|\-–—]\s+[^|\-–—]{2,40}$/,'').trim();   // "Headline | banglanews24.com" -> "Headline"
+ history.replaceState(null,'',location.pathname+location.hash);
+ const model=$('#model').value;
+ if(u){$$('#mode button')[1].click();$('#url').value=u;run(t.split(/\s+/).filter(Boolean).length>=3?{url:u,text:t}:{url:u},model,false)}
+ else if(t){$$('#mode button')[0].click();$('#txt').value=t;try{wc()}catch(e){};run({text:t},model,false)}
+}catch(e){console.error(e)}})();
 </script></body></html>
 

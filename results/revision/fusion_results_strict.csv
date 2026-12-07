@@ -2,8 +2,8 @@ evidence,system,dev_cv_accuracy,dev_cv_macro_f1,fresh_accuracy,fresh_macro_f1,fr
 strict,Old system (TF-IDF + LR),82.5,82.4,66.7,66.1,80.0,53.3,70.0,63.3
 strict,XLM-R attempt 1 (long articles) alone,50.8,42.8,51.7,43.3,13.3,90.0,53.3,50.0
 strict,XLM-R attempt 2 (short texts) alone,56.7,54.9,73.3,72.9,60.0,86.7,73.3,73.3
-strict,Evidence only (fact-check + news),72.5,72.5,78.3,78.3,73.3,83.3,76.7,80.0
-strict,Fusion without fact-check API,71.7,71.6,76.7,76.7,76.7,76.7,73.3,80.0
-strict,Fusion without news corroboration,65.0,64.5,78.3,78.2,70.0,86.7,80.0,76.7
-strict,Full fusion (XLM-R + all evidence),71.7,71.6,78.3,78.3,76.7,80.0,76.7,80.0
-strict,Full fusion + old TF-IDF score,89.2,89.2,71.7,69.8,96.7,46.7,76.7,66.7
+strict,Evidence only (fact-check + news),70.8,70.7,75.0,75.0,73.3,76.7,70.0,80.0
+strict,Fusion without fact-check API,66.7,66.7,75.0,75.0,73.3,76.7,66.7,83.3
+strict,Fusion without news corroboration,64.2,63.6,78.3,78.2,70.0,86.7,80.0,76.7
+strict,Full fusion (XLM-R + all evidence),70.8,70.8,78.3,78.3,76.7,80.0,80.0,76.7
+strict,Full fusion + old TF-IDF score,87.5,87.5,75.0,74.1,93.3,56.7,76.7,73.3

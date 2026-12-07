@@ -1,10 +1,10 @@
 {
- "p_xlmr": 0.512,
- "fc_vote": 0.32,
- "fc_n_match": -0.44,
- "fc_best_sim": -1.084,
- "co_n_reliable": 0.494,
- "co_n_unreliable": -0.371,
- "co_n_debunks": -1.427,
- "co_best_sim": 1.643
+ "p_xlmr": 0.45,
+ "fc_vote": 0.285,
+ "fc_n_match": -0.476,
+ "fc_best_sim": -1.23,
+ "co_n_reliable": 0.718,
+ "co_n_unreliable": -0.446,
+ "co_n_debunks": -1.334,
+ "co_best_sim": 1.559
 }

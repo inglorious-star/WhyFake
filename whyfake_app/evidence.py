@@ -24,19 +24,61 @@ STOP_EN = set("a an the of to in on for and or but is are was were be been with 
 STOP_BN = set("এবং ও যে এই সেই করে করা হয় হয়েছে হবে না কি একটি থেকে জন্য তার তিনি আর বলে বলেন বলেছেন নিয়ে সঙ্গে সাথে এর".split())
 
 def lang_of(t): return "bn" if len(BN.findall(t)) > 0.3 * max(1, len(re.findall(r"\w", t))) else "en"
+# Revision 7 Dec 2026 (bug fix): 2-letter acronyms (UK, EU, US, UN) and numbers used to be dropped with the
+# short words, so "The UK plans to join EU" was searched as "plans join". Filler words that say nothing about
+# WHICH story it is (again, yet, plans, media ...) are now ignored when matching.
+FILLER_EN = set("again yet still just also now new plans plan planning published publish media news report reports reported today latest breaking update viral video photo watch know".split())
 def tokens(t):
-    t = t.lower(); stop = STOP_BN | STOP_EN
-    return [w for w in re.findall(r"[ঀ-৿]+|[a-z0-9]+", t) if w not in stop and len(w) > 2]
+    stop = STOP_BN | STOP_EN | FILLER_EN
+    out = []
+    for w in re.findall(r"[ঀ-৿]+|[A-Za-z0-9]+", t):
+        lw = w.lower()
+        if lw in stop:
+            continue
+        if len(w) > 2 or w.isdigit() or (len(w) == 2 and w.isupper()):
+            out.append(lw)
+    return out
+def entities(t):
+    """Names, acronyms and numbers in English text: capitalised words not at a sentence start, ALL-CAPS words, digits."""
+    out = set()
+    for m in re.finditer(r"(?<![.!?]\s)(?<!^)\b([A-Z][a-zA-Z]+|[A-Z]{2,}|\d+)\b", t.strip()):
+        w = m.group(1).lower()
+        if w not in STOP_EN and w not in FILLER_EN:
+            out.add(w)
+    out |= {w.lower() for w in re.findall(r"\b[A-Z]{2,}\b|\b\d+\b", t)}
+    return out
 def query_from(text, n=10):
     first = re.split(r"(?<=[.!?।])\s+|\n", text.strip())[0]
     toks = tokens(first) or tokens(text)
+    words = [w for w in toks if not w.isdigit()]   # "22.54%" would be searched as "22 54" and find nothing;
+    if len(words) >= 3: toks = words                # numbers still count when matching headlines (sim)
     seen, out = set(), []
     for w in toks:
         if w not in seen: seen.add(w); out.append(w)
     return " ".join(out[:n])
+def claim_head(text):
+    """The claim's headline: its first sentence or line (plus the next one if the first is very short).
+    Matching compares THIS with a news headline, so a long article body does not dilute the match."""
+    parts = [p for p in re.split(r"(?<=[.!?।])\s+|\n", text.strip()) if p.strip()]
+    h = parts[0] if parts else text
+    if len(tokens(h)) < 4 and len(parts) > 1:
+        h = h + " " + parts[1]
+    return h[:300]
+
 def sim(a, b):
+    """Share of the CLAIM's key words (a) found in the headline (b). A match needs at least 2 shared key words,
+    and when the overlap is weak (fewer than 3 words) in English text that names people, places, acronyms or
+    numbers, at least one of those."""
     A, B = set(tokens(a)), set(tokens(b))
-    return len(A & B) / max(1, min(len(A), len(B))) if A and B else 0.0
+    if not A or not B:
+        return 0.0
+    shared = A & B
+    if len(shared) < min(2, len(A)):
+        return round(len(shared) / len(A) * 0.5, 2)       # one shared word = weak, below the 0.5 match line
+    ents = entities(a)
+    if len(shared) < 3 and ents and not (ents & B):
+        return round(min(0.45, len(shared) / len(A)), 2)  # names/acronyms in the claim but none in the headline
+    return len(shared) / len(A)
 
 FAKE_WORDS = re.compile(r"false|fake|incorrect|misleading|pants on fire|fabricated|doctored|altered|no evidence|unproven|satire|scam|hoax|mostly false|partly false|out of context|miscaptioned|মিথ্যা|ভুয়া|বিভ্রান্তিকর|গুজব|বানোয়াট|সম্পাদিত|ভুল|আংশিক", re.I)
 TRUE_WORDS = re.compile(r"^(true|correct|accurate|mostly true)$|^সত্য$|^সঠিক$", re.I)
@@ -62,7 +104,7 @@ def fact_check(text, max_age_days=None):
         return {"ok": False, "error": str(e)[:120], "matches": [], "query": q}
     ms = []
     for c in data.get("claims", []):
-        s = sim(text[:400], c.get("text", ""))
+        s = sim(claim_head(text), c.get("text", ""))
         for rv in c.get("claimReview", [])[:1]:
             ms.append({"claim": c.get("text", ""), "similarity": round(s, 2), "rating": rv.get("textualRating", ""),
                        "vote": rating_to_vote(rv.get("textualRating", "")), "publisher": (rv.get("publisher") or {}).get("name", ""),
@@ -92,7 +134,7 @@ def corroborate(text, exclude_domain=None):
         host = urllib.parse.urlsplit(su).hostname or ""
         rep = rate_domain(host) if host else {"band": "unknown", "score": None, "domain": ""}
         items.append({"title": t, "source": sname, "domain": rep["domain"], "band": rep["band"], "score": rep["score"],
-                      "similarity": round(sim(text[:400], t), 2), "link": it.findtext("link") or "", "date": (it.findtext("pubDate") or "")[:16]})
+                      "similarity": round(sim(claim_head(text), t), 2), "link": it.findtext("link") or "", "date": (it.findtext("pubDate") or "")[:16]})
     items.sort(key=lambda x: -x["similarity"])
     for x in items: x["debunk"] = bool(DEBUNK.search(x["title"]))
     match = [x for x in items if x["similarity"] >= 0.5 and x["domain"] != exclude_domain]

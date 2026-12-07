@@ -62,3 +62,32 @@ Fresh test, accuracy % (macro-F1 / fake recall / real recall / EN acc / BN acc):
 - Smoke test (`test_revision_app.py` → results/revision/app_smoke_test.json): XLM-R loaded, API key OK, 1.1–2.9 s per check; EN fake (Full Fact) → fake high; EN real (BBC) → real high (17 reliable outlets); BN real → real high; BN fake (Rumor Scanner) → real low (miss: no fact-check/debunk found).
 - Known limitation seen in the UI: Bangladeshi outlets (Prothom Alo, Bangla Tribune …) are "not rated" in the corroboration count because Lin 2023 barely covers BD; the curated list is used only for the link's own reputation. Not changed (would invalidate the evaluated features) → report as limitation / future work.
 - TODO: restart the running server to load the last app.py edit (notice/model line); light build for Render; report, "Changes after Pre-Defense", slides, viva answers.
+
+### R8 — Fully online on Render free (7 Dec 2026, 00:00–01:00)
+- Problem: Render free = 512 MB RAM; original XLM-R (556 MB file, PyTorch) does not fit. HF Spaces free CPU effectively paywalled since Jul 2026.
+- Same trained model made small, NO retraining (scripts/revision/shrink_model.py, shrink_variants.py, finalize_onnx.py, try_nbits.py, install_w8.py, prune_tokenizer.py):
+  1. vocabulary pruning 250,002 → 31,008 tokens (all tokens seen in 113,172 EN+BN training/dev/fresh texts); pruned vs original max |dP| = 0.0 on dev and fresh;
+  2. ONNX export; compression compared by FIDELITY to the original on DEV (not by labels): dynamic int8 changed 12–15/120 dev verdicts (rejected); fp16 identical but ~520 MB RAM on CPU (rejected); 4-bit weight-only 108/120 (rejected); **8-bit weight-only (MatMulNBits, block 32): 120/120 dev and 60/60 fresh identical verdicts, mean |dP| 0.005, fresh accuracy 73.3% (= original)** → deployed (196 MB file in 3 parts < 100 MB for GitHub);
+  3. tokenizer pruned to the same 31,008 pieces (17 MB → 1.4 MB; 262 MB → ~0 RAM); 0 of 20,180 texts tokenised differently; 180/180 verdicts unchanged.
+- Memory, whole app (laptop, Windows): before 897 MB → after ~470 MB (peak 479). No PyTorch in the app (onnxruntime + tokenizers).
+- Deploy: deploy_render.bat (temporary clone of github.com/inglorious-star/WhyFake; aborts if GitHub's app.py/index.html/requirements changed). First run correctly aborted: GitHub had Nov 27 changes (short-text rule, About/team photos, link preview) that the laptop lacked → revision re-applied on top of GitHub's app.py and index.html; laptop synced to GitHub's whyfake_app (sync_static.bat) and re-tested; then pushed. Only summary results pushed (no article/claim texts: licences).
+- render.yaml: wsgi.py entry (transformer loaded first), 1 worker, 2 threads, MALLOC_ARENA_MAX=2, WHYFAKE_THREADS=1, model parts joined at build, FACTCHECK_API_KEY as dashboard secret (sync: false).
+- Live check (7 Dec 00:50): /api/health → engine fusion, xlmr_backend onnx, xlmr_loaded true; checks ~3 s each; same P_model as laptop (0.9912, 0.9236). Fact-check API key not yet set on Render (fc_ok false) → TODO in dashboard.
+
+### R9 — News-coverage matching fix (7 Dec 2026, evening; found by user testing, not by test scores)
+- Problem seen in the live app: for "The UK plans to join EU again" the News coverage list showed unrelated headlines. Causes in `evidence.py`: (1) 2-letter words were dropped, so UK/EU/US/UN never reached the search or the matching; (2) `sim()` divided by the SHORTER of claim and headline, so a short unrelated headline sharing 1–2 generic words ("plans", "again") counted as a match.
+- Fix (`whyfake_app/evidence.py`, `strict_evidence.py`): acronyms and numbers kept; filler words (again, plans, viral, video …) ignored; a headline now matches when it contains at least half of the CLAIM's key words (claim = its own headline / first sentence, `claim_head()`), with ≥ 2 shared words, and — when the overlap is weak — at least one of the claim's names/acronyms/numbers; numbers stay out of the search query ("22.54%" was searched as "22 54" and found nothing). `domain_reputation.py`: when Lin et al. (2023) has no rating, the curated outlet list is used (reliable 0.85) and known satire sites are unreliable (0.0) → 11,567 rated domains. Lin still wins where it has a rating (e.g. bdnews24.com 0.32 "unreliable"; kept as is, noted as a limitation).
+- Two intermediate runs had bugs and were NOT used (kept for transparency): run 1 compared the first 400 characters of the item with a one-line headline (dev real items lost all matches; full fusion fell to 46.7%) → `results/revision/fix_attempt1/`; run 2 still had numbers in the query → `fix_attempt2/`. Original evidence: `before_fix/`.
+- All evidence re-collected (standard + strict), fusion refitted on dev only, then evaluated once on fresh. This is the third look at the fresh set; the change is a bug fix of the matching rule, not tuned on fresh results.
+- Matches after the fix — real items with ≥ 1 reliable outlet reporting the story: dev 36 → 54 / 60, fresh 14 → 29 / 30; fake items with such a match: dev 17 → 15 / 60, fresh 11 → 11 / 30.
+
+| System (fresh, n = 60) | Standard before → after | Strict before → after | Dev-CV (std / strict) after |
+|---|---|---|---|
+| Evidence only | 95.0 → 95.0 | 78.3 → 75.0 | 87.5 / 70.8 |
+| Fusion without fact-check API | 88.3 → 85.0 | 76.7 → 75.0 | 83.3 / 66.7 |
+| Fusion without news corroboration | 85.0 → 85.0 | 78.3 → 78.3 | 70.0 / 64.2 |
+| **Full fusion (deployed)** | **95.0 → 95.0** | **78.3 → 78.3** | **89.2 / 70.8** |
+
+- Full fusion after the fix, fresh: standard macro-F1 95.0, fake recall 93.3, real recall 96.7, EN 96.7, BN 93.3; strict macro-F1 78.3, fake recall 76.7, real recall 80.0, EN 80.0, BN 76.7. Accuracy is unchanged; what improved is that the listed news matches are about the same story, and real Bangladeshi news is now confirmed by rated outlets.
+- New standard weights: co_best_sim +1.56, co_n_debunks −1.33, fc_best_sim −1.23, co_n_reliable +0.72, fc_n_match −0.48, p_xlmr +0.45, co_n_unreliable −0.45, fc_vote +0.29. Exported to `whyfake_app/data/fusion_params.json`.
+- UI: old TF-IDF models are labelled "Old comparison model" (dropdown and word chips) with a note that they do not decide the verdict; an unreadable server answer now says "The server is restarting or busy. Please try again in a minute."

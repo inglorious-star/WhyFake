@@ -9,6 +9,7 @@ cases = [
     ("EN real (fresh, BBC)", {"text": "Surfer dies in shark attack in eastern Australia"}),
     ("BN fake (fresh, Rumor Scanner)", {"text": "বিএনপির পাঁচ সংসদ সদস্য পদত্যাগ করেছেন।"}),
     ("BN real (fresh, Bangla Tribune)", {"text": "সুন্দরবনে নিখোঁজ পর্যটকের ১৮ ঘণ্টা পর মরদেহ উদ্ধার"}),
+    ("EN user test 7 Dec (UK-EU)", {"text": "The UK plans to join EU again"}),
     ("Link, known outlet", {"url": "https://www.bbc.com/news"}),
 ]
 out = []
@@ -19,7 +20,8 @@ for name, payload in cases:
            "engine": ev.get("engine"), "p_model": ev.get("p_model"), "baseline": (j.get("baseline") or {}).get("verdict"),
            "fc_matches": len((ev.get("fact_check") or {}).get("matches") or []), "news_reliable": (ev.get("news") or {}).get("n_reliable"),
            "debunks": (ev.get("news") or {}).get("n_debunks"), "gate": j.get("gate"), "error": j.get("error") or j.get("evidence_error"),
-           "top_push": (ev.get("pushes") or [{}])[0].get("label"), "seconds": round(time.time() - t, 1)}
+           "top_push": (ev.get("pushes") or [{}])[0].get("label"),
+           "news_titles": [x.get("title") for x in ((ev.get("news") or {}).get("items") or [])[:3]], "seconds": round(time.time() - t, 1)}
     out.append(row); print(json.dumps(row, ensure_ascii=False), flush=True)
 os.makedirs("results/revision", exist_ok=True)
 json.dump(out, open("results/revision/app_smoke_test.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

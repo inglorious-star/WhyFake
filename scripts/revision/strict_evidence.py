@@ -31,7 +31,7 @@ def co_strict(text, own):
         host = urllib.parse.urlsplit(src.get("url") if src is not None else "").hostname or ""
         rep = E.rate_domain(host) if host else {"band": "unknown", "domain": ""}
         if own and rep["domain"] == own: continue
-        items.append({"title": t, "domain": rep["domain"], "band": rep["band"], "similarity": round(E.sim(text[:400], t), 2), "debunk": bool(E.DEBUNK.search(t))})
+        items.append({"title": t, "domain": rep["domain"], "band": rep["band"], "similarity": round(E.sim(E.claim_head(text), t), 2), "debunk": bool(E.DEBUNK.search(t))})
     match = [x for x in items if x["similarity"] >= 0.5]
     deb = [x for x in match if x["debunk"]]; match = [x for x in match if not x["debunk"]]
     return {"ok": True, "n_reliable_outlets": len({x["domain"] for x in match if x["band"] == "reliable"}),

@@ -24,7 +24,12 @@ def _load_pc1():
                 except Exception: pass
     return out
 PC1 = _load_pc1()
-N_RATED = len(PC1) + len(_SRC.get("trusted", []))
+# Revision 7 Dec 2026: the curated list now also counts in the NEWS check, but only for domains the Lin et al.
+# ratings do not cover (47 of our 99 outlets, mostly Bangladeshi: Prothom Alo, The Daily Star, Dhaka Tribune ...).
+# Where Lin et al. has a rating, that rating wins.
+CURATED = {t["domain"].lower(): t.get("name", "") for t in _SRC.get("trusted", [])}
+SATIRE = {t["domain"].lower(): t.get("name", "") for t in _SRC.get("satire_or_fake", [])}
+N_RATED = len(PC1) + len([d for d in CURATED if d not in PC1])
 
 def band(score):
     if score is None: return "unknown"
@@ -37,6 +42,11 @@ def rate_domain(host):
     for cand in (h, reg):
         if cand in PC1:
             s = PC1[cand]; return {"domain": reg, "score": round(s, 3), "band": band(s), "basis": "Lin et al. 2023 expert ratings (11,520 domains)"}
+    for cand in (h, reg):
+        if cand in SATIRE:
+            return {"domain": reg, "score": 0.0, "band": "unreliable", "basis": "WhyFake list: known satire/fake site"}
+        if cand in CURATED:
+            return {"domain": reg, "score": 0.85, "band": "reliable", "basis": "WhyFake curated outlet list (not rated by Lin et al.)"}
     return {"domain": reg, "score": None, "band": "unknown", "basis": "not in rating sets"}
 
 def reputation_for_url(url):

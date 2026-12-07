@@ -3,61 +3,120 @@
   "case": "EN fake (fresh, Full Fact)",
   "http": 200,
   "verdict": "fake",
-  "real_conf": 6.9,
+  "real_conf": 3.1,
   "confidence": "high",
   "engine": "full",
   "p_model": 0.9761,
   "baseline": "real",
   "fc_matches": 1,
-  "news_reliable": 1,
+  "news_reliable": 3,
   "debunks": 0,
   "gate": null,
   "error": null,
   "top_push": "Closeness to an already fact-checked claim",
-  "seconds": 1.7
+  "news_titles": [
+   "There is no £500 winter fuel allowance for MPs",
+   "Up to 50 Labour MPs could rebel over cut to winter fuel allowance",
+   "MPs to vote on winter fuel allowance cuts as Labour backbench unease grows"
+  ],
+  "seconds": 1.2
  },
  {
   "case": "EN real (fresh, BBC)",
   "http": 200,
   "verdict": "real",
-  "real_conf": 99.3,
+  "real_conf": 99.4,
   "confidence": "high",
   "engine": "full",
   "p_model": 0.9912,
   "baseline": "real",
   "fc_matches": 0,
-  "news_reliable": 18,
+  "news_reliable": 14,
   "debunks": 0,
   "gate": null,
   "error": null,
   "top_push": "Reliable outlets reporting the same story",
-  "seconds": 1.5
+  "news_titles": [
+   "Surfer dies in shark attack in eastern Australia",
+   "Surfer dies in shark attack in eastern Australia",
+   "Surfer dies in shark attack in eastern Australia. #SharkAttack #Australia #BBCNews"
+  ],
+  "seconds": 1.1
  },
  {
   "case": "BN fake (fresh, Rumor Scanner)",
   "http": 200,
   "verdict": "real",
-  "real_conf": 64.8,
-  "confidence": "low",
+  "real_conf": 78.4,
+  "confidence": "medium",
   "engine": "full",
   "p_model": 0.8403,
   "baseline": "real",
   "fc_matches": 0,
-  "news_reliable": 0,
+  "news_reliable": 3,
   "debunks": 0,
   "gate": null,
   "error": null,
   "top_push": "Closeness to an already fact-checked claim",
-  "seconds": 1.5
+  "news_titles": [
+   "সংসদ সদস্য পদ থেকে পদত্যাগ করেছেন ওসমান ফারুক : স্পিকার",
+   "পদত্যাগ করেছেন বিএনপির এমপি ফেরদৌসী আহমেদ মিষ্টি, আসন শূন্য ঘোষণা",
+   "পদত্যাগ করেছেন বিএনপির এমপি ফেরদৌসী আহমেদ মিষ্টি, আসন শূন্য ঘোষণা"
+  ],
+  "seconds": 1.2
  },
  {
   "case": "BN real (fresh, Bangla Tribune)",
   "http": 200,
   "verdict": "real",
-  "real_conf": 82.9,
+  "real_conf": 95.2,
   "confidence": "high",
   "engine": "full",
   "p_model": 0.9236,
+  "baseline": "real",
+  "fc_matches": 0,
+  "news_reliable": 11,
+  "debunks": 0,
+  "gate": null,
+  "error": null,
+  "top_push": "Reliable outlets reporting the same story",
+  "news_titles": [
+   "সুন্দরবনে নিখোঁজ পর্যটকের ১৮ ঘণ্টা পর মরদেহ উদ্ধার",
+   "সুন্দরবনে নিখোঁজ হওয়ার ১৮ ঘণ্টা পর পর্যটকের মরদেহ উদ্ধার",
+   "১৮ ঘণ্টা পর সুন্দরবনে নিখোঁজ পর্যটকের মরদেহ উদ্ধার"
+  ],
+  "seconds": 2.0
+ },
+ {
+  "case": "EN user test 7 Dec (UK-EU)",
+  "http": 200,
+  "verdict": "fake",
+  "real_conf": 6.5,
+  "confidence": "high",
+  "engine": "full",
+  "p_model": 0.4957,
+  "baseline": "fake",
+  "fc_matches": 3,
+  "news_reliable": 13,
+  "debunks": 0,
+  "gate": null,
+  "error": null,
+  "top_push": "Closeness to an already fact-checked claim",
+  "news_titles": [
+   "How long does it take to join the EU? Why the UK in 2026 isn’t Finland in 1992",
+   "Majority of Britons support the UK applying to join the EU",
+   "Scottish Labour leader says the UK should re-join EU"
+  ],
+  "seconds": 2.1
+ },
+ {
+  "case": "Link, known outlet",
+  "http": 200,
+  "verdict": "fake",
+  "real_conf": 5.2,
+  "confidence": "high",
+  "engine": "full",
+  "p_model": 0.0326,
   "baseline": "real",
   "fc_matches": 0,
   "news_reliable": 0,
@@ -65,23 +124,7 @@
   "gate": null,
   "error": null,
   "top_push": "How closely news headlines match the text",
-  "seconds": 1.3
- },
- {
-  "case": "Link, known outlet",
-  "http": 200,
-  "verdict": "fake",
-  "real_conf": 47.7,
-  "confidence": "low",
-  "engine": "full",
-  "p_model": 0.9886,
-  "baseline": "fake",
-  "fc_matches": 0,
-  "news_reliable": 0,
-  "debunks": 0,
-  "gate": null,
-  "error": null,
-  "top_push": "How closely news headlines match the text",
-  "seconds": 2.4
+  "news_titles": [],
+  "seconds": 4.2
  }
 ]

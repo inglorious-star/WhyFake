@@ -332,19 +332,31 @@ def predict():
         # are now CHECKED (evidence + 11,520-domain reputation) instead of being turned away.
         if not force and src["status"] in ("lookalike", "satire"):
             return jsonify(gate_answer(src))
-        try:
-            article = url_fetch.fetch_article(url)
-        except url_fetch.FetchError as e:
-            return jsonify({"error": str(e), "stage": "fetch", "source_check": src}), 422
+        pasted = (data.get("text") or "").strip()
+        if pasted:
+            # 8 Dec 2026: some outlets (e.g. behind Cloudflare bot protection) refuse every automated download.
+            # WhyFake does not get around that; the user pastes the headline/first lines instead, and the link
+            # is still used for the source check, the reputation and leaving the outlet's own site out of the
+            # news-coverage count.
+            if len(pasted) < 10:
+                return jsonify({"error": "Please paste at least the headline of the article.", "stage": "paste",
+                                "source_check": src}), 400
+            article = {"url": url, "final_url": url, "title": "", "text": pasted[:MAX_CHARS], "date": "", "pagetype": "",
+                       "words": len(pasted.split()), "pasted": True}
+        else:
+            try:
+                article = url_fetch.fetch_article(url)
+            except url_fetch.FetchError as e:
+                return jsonify({"error": str(e), "stage": "fetch", "source_check": src, "can_paste": True}), 422
         final = source_check.check_url(article.get("final_url") or url)
         if final["host"] != src["host"]:
             src["redirected_to"] = final      # the page came from another site after redirects
             if not force and final["status"] in ("lookalike", "satire"):
                 return jsonify(gate_answer(src, final))
-        why = url_fetch.not_article_reason(article)
+        why = None if article.get("pasted") else url_fetch.not_article_reason(article)
         if why:
             return jsonify({"error": f"{url_fetch.NOT_ARTICLE}: {why}. Paste the article text instead.",
-                            "stage": "not_article", "source_check": src}), 422
+                            "stage": "not_article", "source_check": src, "can_paste": True}), 422
         title, body = article["title"], article["text"][:MAX_CHARS]
     else:
         title, body = "", (data.get("text") or "").strip()[:MAX_CHARS]

@@ -288,6 +288,11 @@ def check_url(url):
         return {**out, "status": "satire", "label": "Known satire/fake source", "outlet": e["name"],
                 "reason": f"{e['name']} is on WhyFake's list of satire or fake sites ({e['note']})."}
     e = _listed(host, path, TRUSTED)
+    if e and e.get("type") == "fact_checker":
+        return {**out, "status": "known", "kind": "fact_checker", "label": "Known fact-checker", "outlet": e["name"],
+                "reason": f"This link is from {e['name']} ({e['domain']}), a fact-checking organisation on WhyFake's list. "
+                          "Its articles usually explain a claim and give their own rating; read that rating too. "
+                          "WhyFake checks the headline as a claim and leaves this site out of the news-coverage count."}
     if e:
         return {**out, "status": "known", "label": "Known outlet", "outlet": e["name"],
                 "reason": f"This link is from {e['name']} ({e['domain']}{e.get('path', '')}), a news outlet on "

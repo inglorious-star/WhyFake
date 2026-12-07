@@ -42,7 +42,7 @@ returns only None on any failure. Doing it here gives the user the reason.
 import re
 import time
 import warnings
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 import certifi
 import urllib3
@@ -236,3 +236,23 @@ def fetch_article(url, timeout=TIMEOUT_S):
             "pagetype": ((doc or {}).get("pagetype") or ""),  # og:type if the page has one
             "words": words + len(title.split()),
             "fetch_ms": round((t1 - t0) * 1000, 1), "extract_ms": round((t2 - t1) * 1000, 1)}
+
+
+def headline_from_link(url):
+    """Many news links carry the headline in the address itself (e.g. parbattanews.com/সীমান্তে-...-নিহত/).
+    When the site refuses the download, this reads that text from the link only (nothing is downloaded),
+    so the page can offer it as the headline to check. Returns "" when the link has no readable headline."""
+    try:
+        path = unquote(urlsplit(url).path or "")
+    except Exception:
+        return ""
+    parts = [p for p in path.split("/") if p.strip()]
+    best = ""
+    for p in parts:
+        p = re.sub(r"\.(html?|php|aspx?|details)$", "", p, flags=re.I)
+        words = [w for w in re.split(r"[-_+\s]+", p) if w and not w.isdigit()]
+        if len(words) >= 3 and any(re.search(r"[A-Za-zঀ-৿]{2,}", w) for w in words):
+            cand = " ".join(words)
+            if len(cand) > len(best):
+                best = cand
+    return best[:300]

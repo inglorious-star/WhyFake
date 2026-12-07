@@ -27,7 +27,7 @@ PC1 = _load_pc1()
 # Revision 7 Dec 2026: the curated list now also counts in the NEWS check, but only for domains the Lin et al.
 # ratings do not cover (47 of our 99 outlets, mostly Bangladeshi: Prothom Alo, The Daily Star, Dhaka Tribune ...).
 # Where Lin et al. has a rating, that rating wins.
-CURATED = {t["domain"].lower(): t.get("name", "") for t in _SRC.get("trusted", [])}
+CURATED = {t["domain"].lower(): t.get("name", "") for t in _SRC.get("trusted", []) if t.get("type") != "fact_checker"}   # fact-checkers: source check only
 SATIRE = {t["domain"].lower(): t.get("name", "") for t in _SRC.get("satire_or_fake", [])}
 N_RATED = len(PC1) + len([d for d in CURATED if d not in PC1])
 

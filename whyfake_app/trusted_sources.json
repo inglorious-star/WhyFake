@@ -1,120 +1,624 @@
 {
-  "_about": "WhyFake source check (experiment M7, scripts/15_source_check.py; code: whyfake_app/source_check.py). 'trusted' = real news outlets; a link from one of them is shown as 'Known outlet' and is analysed directly. 'satire_or_fake' = sites that call themselves satire, or are documented fake/impersonation sites. A 'Known outlet' does not prove that an article is true, and an unlisted site is not fake: the check only says WHO published the page. 'path' (optional) narrows an entry to part of a site, e.g. BBC Bangla is bbc.com/bengali. 'lookalike_check': false = recognised, but not used as a name to compare other sites against (its registered domain is shared, e.g. go.com). List made by the WhyFake team 2026-11-24, expanded to about 100 outlets 2026-11-25 (real domains only).",
-  "trusted": [
-    {"domain": "reuters.com", "name": "Reuters", "language": "en"},
-    {"domain": "apnews.com", "name": "Associated Press", "language": "en"},
-    {"domain": "afp.com", "name": "AFP (Agence France-Presse)", "language": "en"},
-    {"domain": "bbc.com", "name": "BBC", "language": "en"},
-    {"domain": "bbc.co.uk", "name": "BBC", "language": "en"},
-    {"domain": "cnn.com", "name": "CNN", "language": "en"},
-    {"domain": "cbsnews.com", "name": "CBS News", "language": "en"},
-    {"domain": "nbcnews.com", "name": "NBC News", "language": "en"},
-    {"domain": "abcnews.com", "name": "ABC News", "language": "en"},
-    {"domain": "abcnews.go.com", "name": "ABC News", "language": "en", "lookalike_check": false},
-    {"domain": "npr.org", "name": "NPR", "language": "en"},
-    {"domain": "pbs.org", "name": "PBS", "language": "en"},
-    {"domain": "nytimes.com", "name": "The New York Times", "language": "en"},
-    {"domain": "washingtonpost.com", "name": "The Washington Post", "language": "en"},
-    {"domain": "wsj.com", "name": "The Wall Street Journal", "language": "en"},
-    {"domain": "usatoday.com", "name": "USA Today", "language": "en"},
-    {"domain": "latimes.com", "name": "Los Angeles Times", "language": "en"},
-    {"domain": "politico.com", "name": "Politico", "language": "en"},
-    {"domain": "axios.com", "name": "Axios", "language": "en"},
-    {"domain": "cnbc.com", "name": "CNBC", "language": "en"},
-    {"domain": "foxnews.com", "name": "Fox News", "language": "en"},
-    {"domain": "csmonitor.com", "name": "The Christian Science Monitor", "language": "en"},
-    {"domain": "voanews.com", "name": "Voice of America", "language": "en"},
-    {"domain": "bloomberg.com", "name": "Bloomberg", "language": "en"},
-    {"domain": "theguardian.com", "name": "The Guardian", "language": "en"},
-    {"domain": "independent.co.uk", "name": "The Independent", "language": "en"},
-    {"domain": "telegraph.co.uk", "name": "The Telegraph", "language": "en"},
-    {"domain": "ft.com", "name": "Financial Times", "language": "en"},
-    {"domain": "economist.com", "name": "The Economist", "language": "en"},
-    {"domain": "news.sky.com", "name": "Sky News", "language": "en"},
-    {"domain": "aljazeera.com", "name": "Al Jazeera", "language": "en"},
-    {"domain": "dw.com", "name": "Deutsche Welle", "language": "en"},
-    {"domain": "france24.com", "name": "France 24", "language": "en"},
-    {"domain": "euronews.com", "name": "Euronews", "language": "en"},
-    {"domain": "arabnews.com", "name": "Arab News", "language": "en"},
-    {"domain": "cbc.ca", "name": "CBC News", "language": "en"},
-    {"domain": "abc.net.au", "name": "ABC News (Australia)", "language": "en"},
-    {"domain": "scmp.com", "name": "South China Morning Post", "language": "en"},
-    {"domain": "straitstimes.com", "name": "The Straits Times", "language": "en"},
-    {"domain": "japantimes.co.jp", "name": "The Japan Times", "language": "en"},
-    {"domain": "thehindu.com", "name": "The Hindu", "language": "en"},
-    {"domain": "timesofindia.indiatimes.com", "name": "The Times of India", "language": "en"},
-    {"domain": "hindustantimes.com", "name": "Hindustan Times", "language": "en"},
-    {"domain": "indianexpress.com", "name": "The Indian Express", "language": "en"},
-    {"domain": "ndtv.com", "name": "NDTV", "language": "en"},
-    {"domain": "theprint.in", "name": "ThePrint", "language": "en"},
-    {"domain": "dawn.com", "name": "Dawn", "language": "en"},
-    {"domain": "thenews.com.pk", "name": "The News International", "language": "en"},
-    {"domain": "thedailystar.net", "name": "The Daily Star", "language": "en"},
-    {"domain": "dhakatribune.com", "name": "Dhaka Tribune", "language": "en"},
-    {"domain": "tbsnews.net", "name": "The Business Standard", "language": "en"},
-    {"domain": "bdnews24.com", "name": "bdnews24.com", "language": "en"},
-    {"domain": "newagebd.net", "name": "New Age", "language": "en"},
-    {"domain": "thefinancialexpress.com.bd", "name": "The Financial Express", "language": "en"},
-    {"domain": "observerbd.com", "name": "The Daily Observer", "language": "en"},
-    {"domain": "daily-sun.com", "name": "Daily Sun", "language": "en"},
-    {"domain": "theindependentbd.com", "name": "The Independent (Bangladesh)", "language": "en"},
-    {"domain": "en.prothomalo.com", "name": "Prothom Alo English", "language": "en"},
-    {"domain": "bssnews.net", "name": "Bangladesh Sangbad Sangstha (BSS)", "language": "en"},
-    {"domain": "unb.com.bd", "name": "United News of Bangladesh (UNB)", "language": "en"},
-    {"domain": "prothomalo.com", "name": "Prothom Alo", "language": "bn"},
-    {"domain": "bangla.thedailystar.net", "name": "The Daily Star Bangla", "language": "bn"},
-    {"domain": "bbc.com", "path": "/bengali", "name": "BBC News Bangla", "language": "bn"},
-    {"domain": "dw.com", "path": "/bn", "name": "DW Bangla", "language": "bn"},
-    {"domain": "bangla.bdnews24.com", "name": "bdnews24.com Bangla", "language": "bn"},
-    {"domain": "bangla.dhakatribune.com", "name": "Dhaka Tribune Bangla", "language": "bn"},
-    {"domain": "kalerkantho.com", "name": "Kaler Kantho", "language": "bn"},
-    {"domain": "jugantor.com", "name": "Jugantor", "language": "bn"},
-    {"domain": "ittefaq.com.bd", "name": "The Daily Ittefaq", "language": "bn"},
-    {"domain": "samakal.com", "name": "Samakal", "language": "bn"},
-    {"domain": "bd-pratidin.com", "name": "Bangladesh Pratidin", "language": "bn"},
-    {"domain": "dailyjanakantha.com", "name": "Janakantha", "language": "bn"},
-    {"domain": "dailynayadiganta.com", "name": "Naya Diganta", "language": "bn"},
-    {"domain": "mzamin.com", "name": "Manab Zamin", "language": "bn"},
-    {"domain": "dailyinqilab.com", "name": "Inqilab", "language": "bn"},
-    {"domain": "bhorerkagoj.com", "name": "Bhorer Kagoj", "language": "bn"},
-    {"domain": "amadershomoy.com", "name": "Amader Shomoy", "language": "bn"},
-    {"domain": "sangbad.net.bd", "name": "Sangbad", "language": "bn"},
-    {"domain": "kalbela.com", "name": "Kalbela", "language": "bn"},
-    {"domain": "bonikbarta.com", "name": "Bonik Barta", "language": "bn"},
-    {"domain": "ajkerpatrika.com", "name": "Ajker Patrika", "language": "bn"},
-    {"domain": "deshrupantor.com", "name": "Desh Rupantor", "language": "bn"},
-    {"domain": "banglanews24.com", "name": "Banglanews24", "language": "bn"},
-    {"domain": "jagonews24.com", "name": "Jago News 24", "language": "bn"},
-    {"domain": "risingbd.com", "name": "Risingbd", "language": "bn"},
-    {"domain": "dhakapost.com", "name": "Dhaka Post", "language": "bn"},
-    {"domain": "banglatribune.com", "name": "Bangla Tribune", "language": "bn"},
-    {"domain": "newsbangla24.com", "name": "NewsBangla24", "language": "bn"},
-    {"domain": "sarabangla.net", "name": "Sarabangla", "language": "bn"},
-    {"domain": "somoynews.tv", "name": "Somoy TV", "language": "bn"},
-    {"domain": "channel24bd.tv", "name": "Channel 24", "language": "bn"},
-    {"domain": "jamuna.tv", "name": "Jamuna TV", "language": "bn"},
-    {"domain": "itvbd.com", "name": "Independent Television", "language": "bn"},
-    {"domain": "ntvbd.com", "name": "NTV", "language": "bn"},
-    {"domain": "rtvonline.com", "name": "RTV", "language": "bn"},
-    {"domain": "ekattor.tv", "name": "Ekattor TV", "language": "bn"},
-    {"domain": "channelionline.com", "name": "Channel i", "language": "bn"},
-    {"domain": "dbcnews.tv", "name": "DBC News", "language": "bn"},
-    {"domain": "ekushey-tv.com", "name": "Ekushey Television", "language": "bn"}
-  ],
-  "satire_or_fake": [
-    {"domain": "motikontho.wordpress.com", "name": "Motikontho", "type": "satire", "language": "bn",
-     "note": "Bangla satire site; its items are labelled fake in BanFakeNews-2.0 (byline 'মতিবেদক')"},
-    {"domain": "theonion.com", "name": "The Onion", "type": "satire", "language": "en",
-     "note": "self-declared satire"},
-    {"domain": "babylonbee.com", "name": "The Babylon Bee", "type": "satire", "language": "en",
-     "note": "self-declared satire"},
-    {"domain": "worldnewsdailyreport.com", "name": "World News Daily Report", "type": "satire", "language": "en",
-     "note": "its own disclaimer says the stories are satirical and fictional"},
-    {"domain": "nationalreport.net", "name": "National Report", "type": "satire", "language": "en",
-     "note": "self-declared satire"},
-    {"domain": "empirenews.net", "name": "Empire News", "type": "satire", "language": "en",
-     "note": "its own disclaimer says it is for entertainment (satire)"},
-    {"domain": "abcnews.com.co", "name": "abcnews.com.co", "type": "fake", "language": "en",
-     "note": "defunct site that imitated ABC News in 2016 (a lookalike domain)"}
-  ]
+ "_about": "WhyFake source check (experiment M7, scripts/15_source_check.py; code: whyfake_app/source_check.py). 'trusted' = real news outlets; a link from one of them is shown as 'Known outlet' and is analysed directly. 'satire_or_fake' = sites that call themselves satire, or are documented fake/impersonation sites. A 'Known outlet' does not prove that an article is true, and an unlisted site is not fake: the check only says WHO published the page. 'path' (optional) narrows an entry to part of a site, e.g. BBC Bangla is bbc.com/bengali. 'lookalike_check': false = recognised, but not used as a name to compare other sites against (its registered domain is shared, e.g. go.com). List made by the WhyFake team 2026-11-24, expanded to about 100 outlets 2026-11-25 (real domains only). 8 Dec 2026: well-known fact-checking organisations added with \"type\": \"fact_checker\" (shown as 'Known fact-checker'); they are NOT counted as news outlets in the evidence check (domain_reputation.py), so the evaluated features are unchanged.",
+ "trusted": [
+  {
+   "domain": "reuters.com",
+   "name": "Reuters",
+   "language": "en"
+  },
+  {
+   "domain": "apnews.com",
+   "name": "Associated Press",
+   "language": "en"
+  },
+  {
+   "domain": "afp.com",
+   "name": "AFP (Agence France-Presse)",
+   "language": "en"
+  },
+  {
+   "domain": "bbc.com",
+   "name": "BBC",
+   "language": "en"
+  },
+  {
+   "domain": "bbc.co.uk",
+   "name": "BBC",
+   "language": "en"
+  },
+  {
+   "domain": "cnn.com",
+   "name": "CNN",
+   "language": "en"
+  },
+  {
+   "domain": "cbsnews.com",
+   "name": "CBS News",
+   "language": "en"
+  },
+  {
+   "domain": "nbcnews.com",
+   "name": "NBC News",
+   "language": "en"
+  },
+  {
+   "domain": "abcnews.com",
+   "name": "ABC News",
+   "language": "en"
+  },
+  {
+   "domain": "abcnews.go.com",
+   "name": "ABC News",
+   "language": "en",
+   "lookalike_check": false
+  },
+  {
+   "domain": "npr.org",
+   "name": "NPR",
+   "language": "en"
+  },
+  {
+   "domain": "pbs.org",
+   "name": "PBS",
+   "language": "en"
+  },
+  {
+   "domain": "nytimes.com",
+   "name": "The New York Times",
+   "language": "en"
+  },
+  {
+   "domain": "washingtonpost.com",
+   "name": "The Washington Post",
+   "language": "en"
+  },
+  {
+   "domain": "wsj.com",
+   "name": "The Wall Street Journal",
+   "language": "en"
+  },
+  {
+   "domain": "usatoday.com",
+   "name": "USA Today",
+   "language": "en"
+  },
+  {
+   "domain": "latimes.com",
+   "name": "Los Angeles Times",
+   "language": "en"
+  },
+  {
+   "domain": "politico.com",
+   "name": "Politico",
+   "language": "en"
+  },
+  {
+   "domain": "axios.com",
+   "name": "Axios",
+   "language": "en"
+  },
+  {
+   "domain": "cnbc.com",
+   "name": "CNBC",
+   "language": "en"
+  },
+  {
+   "domain": "foxnews.com",
+   "name": "Fox News",
+   "language": "en"
+  },
+  {
+   "domain": "csmonitor.com",
+   "name": "The Christian Science Monitor",
+   "language": "en"
+  },
+  {
+   "domain": "voanews.com",
+   "name": "Voice of America",
+   "language": "en"
+  },
+  {
+   "domain": "bloomberg.com",
+   "name": "Bloomberg",
+   "language": "en"
+  },
+  {
+   "domain": "theguardian.com",
+   "name": "The Guardian",
+   "language": "en"
+  },
+  {
+   "domain": "independent.co.uk",
+   "name": "The Independent",
+   "language": "en"
+  },
+  {
+   "domain": "telegraph.co.uk",
+   "name": "The Telegraph",
+   "language": "en"
+  },
+  {
+   "domain": "ft.com",
+   "name": "Financial Times",
+   "language": "en"
+  },
+  {
+   "domain": "economist.com",
+   "name": "The Economist",
+   "language": "en"
+  },
+  {
+   "domain": "news.sky.com",
+   "name": "Sky News",
+   "language": "en"
+  },
+  {
+   "domain": "aljazeera.com",
+   "name": "Al Jazeera",
+   "language": "en"
+  },
+  {
+   "domain": "dw.com",
+   "name": "Deutsche Welle",
+   "language": "en"
+  },
+  {
+   "domain": "france24.com",
+   "name": "France 24",
+   "language": "en"
+  },
+  {
+   "domain": "euronews.com",
+   "name": "Euronews",
+   "language": "en"
+  },
+  {
+   "domain": "arabnews.com",
+   "name": "Arab News",
+   "language": "en"
+  },
+  {
+   "domain": "cbc.ca",
+   "name": "CBC News",
+   "language": "en"
+  },
+  {
+   "domain": "abc.net.au",
+   "name": "ABC News (Australia)",
+   "language": "en"
+  },
+  {
+   "domain": "scmp.com",
+   "name": "South China Morning Post",
+   "language": "en"
+  },
+  {
+   "domain": "straitstimes.com",
+   "name": "The Straits Times",
+   "language": "en"
+  },
+  {
+   "domain": "japantimes.co.jp",
+   "name": "The Japan Times",
+   "language": "en"
+  },
+  {
+   "domain": "thehindu.com",
+   "name": "The Hindu",
+   "language": "en"
+  },
+  {
+   "domain": "timesofindia.indiatimes.com",
+   "name": "The Times of India",
+   "language": "en"
+  },
+  {
+   "domain": "hindustantimes.com",
+   "name": "Hindustan Times",
+   "language": "en"
+  },
+  {
+   "domain": "indianexpress.com",
+   "name": "The Indian Express",
+   "language": "en"
+  },
+  {
+   "domain": "ndtv.com",
+   "name": "NDTV",
+   "language": "en"
+  },
+  {
+   "domain": "theprint.in",
+   "name": "ThePrint",
+   "language": "en"
+  },
+  {
+   "domain": "dawn.com",
+   "name": "Dawn",
+   "language": "en"
+  },
+  {
+   "domain": "thenews.com.pk",
+   "name": "The News International",
+   "language": "en"
+  },
+  {
+   "domain": "thedailystar.net",
+   "name": "The Daily Star",
+   "language": "en"
+  },
+  {
+   "domain": "dhakatribune.com",
+   "name": "Dhaka Tribune",
+   "language": "en"
+  },
+  {
+   "domain": "tbsnews.net",
+   "name": "The Business Standard",
+   "language": "en"
+  },
+  {
+   "domain": "bdnews24.com",
+   "name": "bdnews24.com",
+   "language": "en"
+  },
+  {
+   "domain": "newagebd.net",
+   "name": "New Age",
+   "language": "en"
+  },
+  {
+   "domain": "thefinancialexpress.com.bd",
+   "name": "The Financial Express",
+   "language": "en"
+  },
+  {
+   "domain": "observerbd.com",
+   "name": "The Daily Observer",
+   "language": "en"
+  },
+  {
+   "domain": "daily-sun.com",
+   "name": "Daily Sun",
+   "language": "en"
+  },
+  {
+   "domain": "theindependentbd.com",
+   "name": "The Independent (Bangladesh)",
+   "language": "en"
+  },
+  {
+   "domain": "en.prothomalo.com",
+   "name": "Prothom Alo English",
+   "language": "en"
+  },
+  {
+   "domain": "bssnews.net",
+   "name": "Bangladesh Sangbad Sangstha (BSS)",
+   "language": "en"
+  },
+  {
+   "domain": "unb.com.bd",
+   "name": "United News of Bangladesh (UNB)",
+   "language": "en"
+  },
+  {
+   "domain": "prothomalo.com",
+   "name": "Prothom Alo",
+   "language": "bn"
+  },
+  {
+   "domain": "bangla.thedailystar.net",
+   "name": "The Daily Star Bangla",
+   "language": "bn"
+  },
+  {
+   "domain": "bbc.com",
+   "path": "/bengali",
+   "name": "BBC News Bangla",
+   "language": "bn"
+  },
+  {
+   "domain": "dw.com",
+   "path": "/bn",
+   "name": "DW Bangla",
+   "language": "bn"
+  },
+  {
+   "domain": "bangla.bdnews24.com",
+   "name": "bdnews24.com Bangla",
+   "language": "bn"
+  },
+  {
+   "domain": "bangla.dhakatribune.com",
+   "name": "Dhaka Tribune Bangla",
+   "language": "bn"
+  },
+  {
+   "domain": "kalerkantho.com",
+   "name": "Kaler Kantho",
+   "language": "bn"
+  },
+  {
+   "domain": "jugantor.com",
+   "name": "Jugantor",
+   "language": "bn"
+  },
+  {
+   "domain": "ittefaq.com.bd",
+   "name": "The Daily Ittefaq",
+   "language": "bn"
+  },
+  {
+   "domain": "samakal.com",
+   "name": "Samakal",
+   "language": "bn"
+  },
+  {
+   "domain": "bd-pratidin.com",
+   "name": "Bangladesh Pratidin",
+   "language": "bn"
+  },
+  {
+   "domain": "dailyjanakantha.com",
+   "name": "Janakantha",
+   "language": "bn"
+  },
+  {
+   "domain": "dailynayadiganta.com",
+   "name": "Naya Diganta",
+   "language": "bn"
+  },
+  {
+   "domain": "mzamin.com",
+   "name": "Manab Zamin",
+   "language": "bn"
+  },
+  {
+   "domain": "dailyinqilab.com",
+   "name": "Inqilab",
+   "language": "bn"
+  },
+  {
+   "domain": "bhorerkagoj.com",
+   "name": "Bhorer Kagoj",
+   "language": "bn"
+  },
+  {
+   "domain": "amadershomoy.com",
+   "name": "Amader Shomoy",
+   "language": "bn"
+  },
+  {
+   "domain": "sangbad.net.bd",
+   "name": "Sangbad",
+   "language": "bn"
+  },
+  {
+   "domain": "kalbela.com",
+   "name": "Kalbela",
+   "language": "bn"
+  },
+  {
+   "domain": "bonikbarta.com",
+   "name": "Bonik Barta",
+   "language": "bn"
+  },
+  {
+   "domain": "ajkerpatrika.com",
+   "name": "Ajker Patrika",
+   "language": "bn"
+  },
+  {
+   "domain": "deshrupantor.com",
+   "name": "Desh Rupantor",
+   "language": "bn"
+  },
+  {
+   "domain": "banglanews24.com",
+   "name": "Banglanews24",
+   "language": "bn"
+  },
+  {
+   "domain": "jagonews24.com",
+   "name": "Jago News 24",
+   "language": "bn"
+  },
+  {
+   "domain": "risingbd.com",
+   "name": "Risingbd",
+   "language": "bn"
+  },
+  {
+   "domain": "dhakapost.com",
+   "name": "Dhaka Post",
+   "language": "bn"
+  },
+  {
+   "domain": "banglatribune.com",
+   "name": "Bangla Tribune",
+   "language": "bn"
+  },
+  {
+   "domain": "newsbangla24.com",
+   "name": "NewsBangla24",
+   "language": "bn"
+  },
+  {
+   "domain": "sarabangla.net",
+   "name": "Sarabangla",
+   "language": "bn"
+  },
+  {
+   "domain": "somoynews.tv",
+   "name": "Somoy TV",
+   "language": "bn"
+  },
+  {
+   "domain": "channel24bd.tv",
+   "name": "Channel 24",
+   "language": "bn"
+  },
+  {
+   "domain": "jamuna.tv",
+   "name": "Jamuna TV",
+   "language": "bn"
+  },
+  {
+   "domain": "itvbd.com",
+   "name": "Independent Television",
+   "language": "bn"
+  },
+  {
+   "domain": "ntvbd.com",
+   "name": "NTV",
+   "language": "bn"
+  },
+  {
+   "domain": "rtvonline.com",
+   "name": "RTV",
+   "language": "bn"
+  },
+  {
+   "domain": "ekattor.tv",
+   "name": "Ekattor TV",
+   "language": "bn"
+  },
+  {
+   "domain": "channelionline.com",
+   "name": "Channel i",
+   "language": "bn"
+  },
+  {
+   "domain": "dbcnews.tv",
+   "name": "DBC News",
+   "language": "bn"
+  },
+  {
+   "domain": "ekushey-tv.com",
+   "name": "Ekushey Television",
+   "language": "bn"
+  },
+  {
+   "domain": "rumorscanner.com",
+   "name": "Rumor Scanner",
+   "language": "bn",
+   "type": "fact_checker",
+   "lookalike_check": false
+  },
+  {
+   "domain": "fact-watch.org",
+   "name": "FactWatch",
+   "language": "bn",
+   "type": "fact_checker",
+   "lookalike_check": false
+  },
+  {
+   "domain": "dismislab.com",
+   "name": "Dismislab",
+   "language": "bn",
+   "type": "fact_checker",
+   "lookalike_check": false
+  },
+  {
+   "domain": "boombd.com",
+   "name": "BOOM Bangladesh",
+   "language": "bn",
+   "type": "fact_checker",
+   "lookalike_check": false
+  },
+  {
+   "domain": "boomlive.in",
+   "name": "BOOM",
+   "language": "en",
+   "type": "fact_checker",
+   "lookalike_check": false
+  },
+  {
+   "domain": "fullfact.org",
+   "name": "Full Fact",
+   "language": "en",
+   "type": "fact_checker",
+   "lookalike_check": false
+  },
+  {
+   "domain": "leadstories.com",
+   "name": "Lead Stories",
+   "language": "en",
+   "type": "fact_checker",
+   "lookalike_check": false
+  },
+  {
+   "domain": "snopes.com",
+   "name": "Snopes",
+   "language": "en",
+   "type": "fact_checker",
+   "lookalike_check": false
+  },
+  {
+   "domain": "politifact.com",
+   "name": "PolitiFact",
+   "language": "en",
+   "type": "fact_checker",
+   "lookalike_check": false
+  },
+  {
+   "domain": "factcheck.org",
+   "name": "FactCheck.org",
+   "language": "en",
+   "type": "fact_checker",
+   "lookalike_check": false
+  }
+ ],
+ "satire_or_fake": [
+  {
+   "domain": "motikontho.wordpress.com",
+   "name": "Motikontho",
+   "type": "satire",
+   "language": "bn",
+   "note": "Bangla satire site; its items are labelled fake in BanFakeNews-2.0 (byline 'মতিবেদক')"
+  },
+  {
+   "domain": "theonion.com",
+   "name": "The Onion",
+   "type": "satire",
+   "language": "en",
+   "note": "self-declared satire"
+  },
+  {
+   "domain": "babylonbee.com",
+   "name": "The Babylon Bee",
+   "type": "satire",
+   "language": "en",
+   "note": "self-declared satire"
+  },
+  {
+   "domain": "worldnewsdailyreport.com",
+   "name": "World News Daily Report",
+   "type": "satire",
+   "language": "en",
+   "note": "its own disclaimer says the stories are satirical and fictional"
+  },
+  {
+   "domain": "nationalreport.net",
+   "name": "National Report",
+   "type": "satire",
+   "language": "en",
+   "note": "self-declared satire"
+  },
+  {
+   "domain": "empirenews.net",
+   "name": "Empire News",
+   "type": "satire",
+   "language": "en",
+   "note": "its own disclaimer says it is for entertainment (satire)"
+  },
+  {
+   "domain": "abcnews.com.co",
+   "name": "abcnews.com.co",
+   "type": "fake",
+   "language": "en",
+   "note": "defunct site that imitated ABC News in 2016 (a lookalike domain)"
+  }
+ ]
 }

@@ -347,7 +347,8 @@ def predict():
             try:
                 article = url_fetch.fetch_article(url)
             except url_fetch.FetchError as e:
-                return jsonify({"error": str(e), "stage": "fetch", "source_check": src, "can_paste": True}), 422
+                return jsonify({"error": str(e), "stage": "fetch", "source_check": src, "can_paste": True,
+                                "slug_headline": url_fetch.headline_from_link(url)}), 422
         final = source_check.check_url(article.get("final_url") or url)
         if final["host"] != src["host"]:
             src["redirected_to"] = final      # the page came from another site after redirects

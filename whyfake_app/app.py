@@ -75,9 +75,9 @@ import os
 import re
 import sys
 import time
-import pickle
+import csv
+import math
 
-import pandas as pd
 from flask import Flask, request, jsonify, send_from_directory
 
 HERE = os.path.dirname(os.path.abspath(__file__))          # .../fake_news_detection/whyfake_app
@@ -91,6 +91,7 @@ import bangla_prep   # noqa: E402
 import textprep      # noqa: E402
 import url_fetch     # noqa: E402
 import source_check  # noqa: E402
+import lite_tfidf    # noqa: E402  (11 Dec 2026: old models without scikit-learn, saves ~110 MB)
 try:                 # revision Dec 2026: XLM-R + evidence + learned fusion (see pipeline.py)
     import pipeline              # noqa: E402
     import domain_reputation     # noqa: E402
@@ -136,9 +137,16 @@ app = Flask(__name__)
 # ---------------------------------------------------------------------------
 # Models
 # ---------------------------------------------------------------------------
-def _load(path):
-    with open(path, "rb") as f:
-        return pickle.load(f)
+LITE_DIR = os.path.join(HERE, "models", "lite")
+
+
+def _lite(key):
+    """(vectorizer, model) of an old TF-IDF + LR model, exported from the trained scikit-learn files by
+    export_lite_models.py; gives identical probabilities without importing scikit-learn (memory)."""
+    return lite_tfidf.load(os.path.join(LITE_DIR, f"{key}.npz"))
+
+
+_V2, _ORIG, _SHORT, _BN = _lite("v2"), _lite("original"), _lite("short_view"), _lite("bangla")
 
 
 def _short_view_raw(title, body):
@@ -150,22 +158,18 @@ def _short_view_raw(title, body):
 MODELS = {
     "v2": {"label": "v2 Logistic Regression (Reuters cues removed)", "short": "v2 LR",
            "raw": thesis_prep.raw_v2, "clean": thesis_prep.preprocess_text,
-           "model": _load(os.path.join(THESIS_MODELS, "v2", "logistic_regression.pkl")),
-           "vec": _load(os.path.join(THESIS_MODELS, "v2", "vectorizer.pkl"))},
+           "model": _V2[1], "vec": _V2[0]},
     "original": {"label": "Original Logistic Regression (ISOT as downloaded)", "short": "Original LR",
                  "raw": thesis_prep.raw_original, "clean": thesis_prep.preprocess_text,
-                 "model": _load(os.path.join(THESIS_MODELS, "original", "logistic_regression.pkl")),
-                 "vec": _load(os.path.join(THESIS_MODELS, "original", "vectorizer.pkl"))},
+                 "model": _ORIG[1], "vec": _ORIG[0]},
     "short_view": {"label": "Short-view model (trained on headlines too)", "short": "Short-view",
                    "raw": _short_view_raw, "clean": textprep.preprocess,
-                   "model": _load(os.path.join(HERE, "models", "app_model.pkl")),
-                   "vec": _load(os.path.join(HERE, "models", "app_vectorizer.pkl"))},
+                   "model": _SHORT[1], "vec": _SHORT[0]},
     # Bangla: chosen automatically for Bangla text (scripts/13_bangla.py, BanFakeNews-2.0).
     # Training text was Headline + " " + Content, the same join as raw_original().
     "bangla": {"label": "Bangla Logistic Regression (BanFakeNews-2.0)", "short": "Bangla LR",
                "raw": thesis_prep.raw_original, "clean": bangla_prep.preprocess_bangla,
-               "model": _load(os.path.join(THESIS_MODELS, "bangla", "logistic_regression.pkl")),
-               "vec": _load(os.path.join(THESIS_MODELS, "bangla", "vectorizer.pkl"))},
+               "model": _BN[1], "vec": _BN[0]},
 }
 ENGLISH_MODELS = ("v2", "original", "short_view")
 for _key, _m in MODELS.items():
@@ -258,36 +262,53 @@ def health():
                     "pipeline": pipeline.status() if pipeline else {"engine": "baseline_only", "error": PIPELINE_ERROR}})
 
 
+def _num(v):
+    """CSV cell -> int / float / None / str, like pandas did (NaN and empty -> None)."""
+    if v is None or v == "" or v.lower() == "nan":
+        return None
+    try:
+        return int(v)
+    except ValueError:
+        pass
+    try:
+        f = float(v)
+        return None if math.isnan(f) else f
+    except ValueError:
+        return v
+
+
+def _read_csv(path):
+    """Rows of a small results CSV as dicts (no pandas: keeps the server's memory low)."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return [{k: _num(v) for k, v in row.items()} for row in csv.DictReader(f)]
+
+
 @app.route("/api/models")
 def models_info():
     """Numbers shown on the Models page, read from CSVs (never typed by hand)."""
     out = {"app": [], "thesis_cv": [], "ood": [], "bangla": [], "bangla_data": []}
     path = os.path.join(HERE, "results", "app_model_metrics.csv")
     if os.path.exists(path):
-        out["app"] = pd.read_csv(path).to_dict(orient="records")
+        out["app"] = _read_csv(path)
     path = os.path.join(THESIS_RESULTS, "cv_summary.csv")
     if os.path.exists(path):
-        cv = pd.read_csv(path)
-        out["thesis_cv"] = cv[cv["model"] == "Logistic Regression"].to_dict(orient="records")
+        out["thesis_cv"] = [r for r in _read_csv(path) if r.get("model") == "Logistic Regression"]
     path = os.path.join(THESIS_RESULTS, "ood_results.csv")
     if os.path.exists(path):
-        ood = pd.read_csv(path)
-        keep = (ood["model"] == "Logistic Regression") & ood["model_family"].isin(["original", "v2"])
-        keep |= ood["model_family"] == "short_view_model"
         cols = ["test_set", "model_family", "n", "f1", "f1_ci_low", "f1_ci_high", "in_dataset_f1"]
-        out["ood"] = ood.loc[keep, cols].to_dict(orient="records")
+        out["ood"] = [{c: r.get(c) for c in cols} for r in _read_csv(path)
+                      if (r.get("model") == "Logistic Regression" and r.get("model_family") in ("original", "v2"))
+                      or r.get("model_family") == "short_view_model"]
     path = os.path.join(THESIS_RESULTS, "bangla_results.csv")
     if os.path.exists(path):
-        bn = pd.read_csv(path)
-        keep = (bn["evaluation"] == "cv5") | ((bn["evaluation"] == "holdout") &
-                                              (bn["model"] == "Logistic Regression"))
         cols = ["evaluation", "variant", "model", "accuracy", "macro_f1", "f1_fake", "f1_real",
                 "macro_f1_sd", "f1_fake_sd", "f1_real_sd"]
-        out["bangla"] = bn.loc[keep, cols].astype(object).where(bn.loc[keep, cols].notna(), None) \
-                          .to_dict(orient="records")
+        out["bangla"] = [{c: r.get(c) for c in cols} for r in _read_csv(path)
+                         if r.get("evaluation") == "cv5"
+                         or (r.get("evaluation") == "holdout" and r.get("model") == "Logistic Regression")]
     path = os.path.join(THESIS_RESULTS, "bangla_dataset_summary.csv")
     if os.path.exists(path):
-        out["bangla_data"] = pd.read_csv(path).to_dict(orient="records")
+        out["bangla_data"] = _read_csv(path)
     return jsonify(out)
 
 
@@ -454,6 +475,7 @@ def selftest(n=2000):
     """Rebuild n ISOT articles (spread over real and fake) with thesis_prep and compare
     with the cached training texts data/clean_original.csv and data/clean_v2.csv.
     Then the same for n BanFakeNews-2.0 articles with bangla_prep (data/clean_bangla.csv)."""
+    import pandas as pd   # only for this local self-test
     data = os.path.join(PROJECT_DIR, "data")
     t = pd.read_csv(os.path.join(data, "True.csv"))
     f = pd.read_csv(os.path.join(data, "Fake.csv"))
